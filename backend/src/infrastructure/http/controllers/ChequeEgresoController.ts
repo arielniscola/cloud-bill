@@ -36,6 +36,8 @@ const egresoSchema = z.object({
   reasonId: z.string().min(1, 'Elegí el motivo del egreso'),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   notes: z.string().trim().max(500).optional().nullable(),
+  recipientSupplierId: z.string().uuid().optional().nullable(),
+  recipientName: z.string().trim().max(150).optional().nullable(),
 });
 
 const cancelSchema = z.object({
@@ -238,13 +240,13 @@ export class ChequeEgresoController {
         ${q.dateFrom ? Prisma.sql`AND e.date >= ${q.dateFrom}::date` : Prisma.empty}
         ${q.dateTo ? Prisma.sql`AND e.date <= ${q.dateTo}::date` : Prisma.empty}
         ${q.search ? Prisma.sql`AND (e."checkNumber" ILIKE ${like} OR e.bank ILIKE ${like} OR e.holder ILIKE ${like}
-                                     OR e."reasonName" ILIKE ${like} OR e.notes ILIKE ${like} OR u.name ILIKE ${like})` : Prisma.empty}
+                                     OR e."reasonName" ILIKE ${like} OR e.notes ILIKE ${like} OR u.name ILIKE ${like} OR e."recipientName" ILIKE ${like})` : Prisma.empty}
       `;
       const [rows, [{ total }]] = await Promise.all([
         prisma.$queryRaw<any[]>`
           SELECT e.id, e.source, e."chequeId", e."reciboId", e."checkNumber", e.bank, e.amount::float AS amount, e.currency,
                  e."dueDate", e.holder, e."reasonId", e."reasonName", e.notes, to_char(e.date, 'YYYY-MM-DD') AS date,
-                 e.status, e."createdAt", e."cancelledAt", e."cancelReason",
+                 e.status, e."createdAt", e."cancelledAt", e."cancelReason", e."recipientName", e."recipientSupplierId",
                  json_build_object('id', u.id, 'name', u.name) AS "user",
                  CASE WHEN cu.id IS NULL THEN NULL ELSE json_build_object('id', cu.id, 'name', cu.name) END AS "cancelledBy",
                  COALESCE(c.number, r.number) AS "sourceNumber"
@@ -275,6 +277,18 @@ export class ChequeEgresoController {
       const reason = await findReason(data.reasonId, companyId);
       if (!reason) throw new NotFoundError('Motivo');
       if (!reason.isActive) throw new ConflictError(`El motivo "${reason.name}" está desactivado`);
+
+      // Destinatario: el proveedor elegido (validado contra la empresa) o el texto libre.
+      let recipientSupplierId: string | null = null;
+      let recipientName: string | null = data.recipientName || null;
+      if (data.recipientSupplierId) {
+        const sup = await prisma.$queryRaw<{ id: string; name: string }[]>`
+          SELECT id, name FROM "suppliers" WHERE id = ${data.recipientSupplierId} AND "companyId" = ${companyId} LIMIT 1
+        `;
+        if (!sup[0]) throw new NotFoundError('Proveedor');
+        recipientSupplierId = sup[0].id;
+        recipientName = sup[0].name;
+      }
 
       const egresoId = randomUUID();
       let label = '';
@@ -314,13 +328,13 @@ export class ChequeEgresoController {
         await tx.$executeRaw`
           INSERT INTO "cheque_egresos" (
             id, "companyId", source, "chequeId", "reciboId", "checkNumber", bank, amount, currency, "dueDate", holder,
-            "reasonId", "reasonName", notes, date, "userId", "fiscalMode", status, "createdAt"
+            "reasonId", "reasonName", notes, date, "userId", "fiscalMode", status, "createdAt", "recipientName", "recipientSupplierId"
           ) VALUES (
             ${egresoId}, ${companyId}, ${data.source},
             ${data.source === 'CHEQUE' ? data.id : null}, ${data.source === 'RECIBO' ? data.id : null},
             ${snap.checkNumber}, ${snap.bank}, ${snap.amount}::numeric, ${snap.currency}, ${snap.dueDate}, ${snap.holder},
             ${reason.id}, ${reason.name}, ${data.notes || null}, ${date}::date, ${req.user!.userId}, ${snap.fiscalMode ?? 'FORMAL'},
-            'ACTIVE', NOW()
+            'ACTIVE', NOW(), ${recipientName}, ${recipientSupplierId}
           )
         `;
       });
@@ -367,7 +381,7 @@ export class ChequeEgresoController {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT e.id, e.source, e."chequeId", e."reciboId", e."checkNumber", e.bank, e.amount::float AS amount, e.currency,
              e."dueDate", e.holder, e."reasonId", e."reasonName", e.notes, to_char(e.date, 'YYYY-MM-DD') AS date,
-             e.status, e."createdAt", e."cancelledAt", e."cancelReason",
+             e.status, e."createdAt", e."cancelledAt", e."cancelReason", e."recipientName", e."recipientSupplierId",
              json_build_object('id', u.id, 'name', u.name) AS "user"
       FROM "cheque_egresos" e JOIN "users" u ON u.id = e."userId"
       WHERE e.id = ${id} AND e."companyId" = ${companyId}

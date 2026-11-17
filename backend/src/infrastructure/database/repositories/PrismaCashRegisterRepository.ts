@@ -71,7 +71,7 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
 
   async getMovements(
     cashRegisterId: string,
-    filters: { type?: string; startDate?: string; endDate?: string; reasonId?: string; fiscalMode?: string },
+    filters: { type?: string; startDate?: string; endDate?: string; fromDate?: Date | null; toDate?: Date | null; reasonId?: string; fiscalMode?: string },
     pagination: PaginationParams = { page: 1, limit: 20 }
   ): Promise<PaginatedResult<CashRegisterMovement>> {
     const { page = 1, limit = 20 } = pagination;
@@ -88,6 +88,12 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
     const where: Prisma.AccountMovementWhereInput = { cashRegisterId };
     if (filters.type) where.type = filters.type as any;
     if (filters.fiscalMode) (where as any).fiscalMode = filters.fiscalMode;
+    if (filters.fromDate || filters.toDate) {
+      where.createdAt = {
+        ...(filters.fromDate ? { gt: filters.fromDate } : {}),
+        ...(filters.toDate ? { lte: filters.toDate } : {}),
+      };
+    }
     if (filters.startDate || filters.endDate) {
       where.createdAt = {};
       if (filters.startDate) {
@@ -124,6 +130,8 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
       }
       const opFrom = filters.startDate ? startOfDay(String(filters.startDate)) : undefined;
       const opTo   = filters.endDate ? endOfDay(String(filters.endDate)) : undefined;
+      if (filters.fromDate) opConditions.push(Prisma.sql`op."createdAt" > ${filters.fromDate}`);
+      if (filters.toDate)   opConditions.push(Prisma.sql`op."createdAt" <= ${filters.toDate}`);
       if (opFrom) opConditions.push(Prisma.sql`op."createdAt" >= ${opFrom}`);
       if (opTo)   opConditions.push(Prisma.sql`op."createdAt" <= ${opTo}`);
       const opWhere = Prisma.join(opConditions, ' AND ');
@@ -202,7 +210,7 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
    */
   private _reciboCashWhere(
     cashRegisterId: string,
-    opts: { fiscalMode?: string; startDate?: string; endDate?: string; fromDate?: Date | null }
+    opts: { fiscalMode?: string; startDate?: string; endDate?: string; fromDate?: Date | null; toDate?: Date | null }
   ): Prisma.ReciboWhereInput {
     const where: Prisma.ReciboWhereInput = {
       cashRegisterId,
@@ -211,9 +219,10 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
       accountMovement: { is: null },
     };
     if (opts.fiscalMode) (where as any).fiscalMode = opts.fiscalMode;
-    if (opts.startDate || opts.endDate || opts.fromDate) {
+    if (opts.startDate || opts.endDate || opts.fromDate || opts.toDate) {
       const createdAt: Prisma.DateTimeFilter = {};
       if (opts.fromDate) createdAt.gt = opts.fromDate;
+      if (opts.toDate) createdAt.lte = opts.toDate;
       if (opts.startDate) createdAt.gte = startOfDay(String(opts.startDate));
       if (opts.endDate) createdAt.lte = endOfDay(String(opts.endDate));
       where.createdAt = createdAt;
@@ -223,7 +232,7 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
 
   private async _getReciboCashMovements(
     cashRegisterId: string,
-    filters: { type?: string; startDate?: string; endDate?: string; fiscalMode?: string }
+    filters: { type?: string; startDate?: string; endDate?: string; fromDate?: Date | null; toDate?: Date | null; fiscalMode?: string }
   ): Promise<CashRegisterMovement[]> {
     const where = this._reciboCashWhere(cashRegisterId, filters);
     const recibos = await this.prisma.recibo.findMany({
@@ -278,13 +287,15 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
    */
   private async _getManualCashMovements(
     cashRegisterId: string,
-    filters: { type?: string; startDate?: string; endDate?: string; reasonId?: string; fiscalMode?: string }
+    filters: { type?: string; startDate?: string; endDate?: string; fromDate?: Date | null; toDate?: Date | null; reasonId?: string; fiscalMode?: string }
   ): Promise<CashRegisterMovement[]> {
     const conditions: Prisma.Sql[] = [Prisma.sql`cm."cashRegisterId" = ${cashRegisterId}`];
     if (filters.reasonId) conditions.push(Prisma.sql`cm."reasonId" = ${filters.reasonId}`);
     if (filters.type === 'CREDIT') conditions.push(Prisma.sql`cm.type = 'IN'`);
     if (filters.type === 'DEBIT') conditions.push(Prisma.sql`cm.type = 'OUT'`);
     if (filters.fiscalMode) conditions.push(Prisma.sql`cm."fiscalMode" = ${filters.fiscalMode}`);
+    if (filters.fromDate) conditions.push(Prisma.sql`cm."createdAt" > ${filters.fromDate}`);
+    if (filters.toDate) conditions.push(Prisma.sql`cm."createdAt" <= ${filters.toDate}`);
     if (filters.startDate) conditions.push(Prisma.sql`cm."createdAt" >= ${startOfDay(String(filters.startDate))}`);
     if (filters.endDate) conditions.push(Prisma.sql`cm."createdAt" <= ${endOfDay(String(filters.endDate))}`);
     const rows = await prisma.$queryRaw<any[]>`
@@ -543,6 +554,27 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
     });
 
     return result as CashRegisterClose;
+  }
+
+  async getCloseDetail(
+    cashRegisterId: string,
+    closeId: string,
+    fiscalMode?: string
+  ): Promise<{ close: CashRegisterClose; movements: CashRegisterMovement[] } | null> {
+    const close = await (this.prisma as any).cashRegisterClose.findFirst({
+      where: { id: closeId, cashRegisterId },
+      include: { user: { select: { id: true, name: true } } },
+    });
+    if (!close) return null;
+    // El período del cierre es (cierre anterior, este cierre]: mismos límites que usa createClose.
+    const { data } = await this.getMovements(
+      cashRegisterId,
+      { fiscalMode, fromDate: close.fromDate ?? null, toDate: close.closedAt },
+      { page: 1, limit: 100000 }
+    );
+    // Cronológico (el listado general va del más nuevo al más viejo).
+    const movements = [...data].reverse();
+    return { close: close as CashRegisterClose, movements };
   }
 
   async getCloses(

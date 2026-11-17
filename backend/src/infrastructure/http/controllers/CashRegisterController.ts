@@ -134,6 +134,20 @@ export class CashRegisterController {
     }
   }
 
+  async getCloseDetail(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const repo = container.resolve<ICashRegisterRepository>('CashRegisterRepository');
+      const cashRegister = await repo.findById(req.params.id, req.companyId);
+      if (!cashRegister) throw new NotFoundError('Caja');
+
+      const detail = await repo.getCloseDetail(req.params.id, req.params.closeId, req.fiscalMode);
+      if (!detail) throw new NotFoundError('Cierre de caja');
+      res.json({ status: 'success', data: { ...detail, cashRegister: { id: cashRegister.id, name: cashRegister.name } } });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async createClose(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const repo = container.resolve<ICashRegisterRepository>('CashRegisterRepository');

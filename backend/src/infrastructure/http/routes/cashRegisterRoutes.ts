@@ -25,7 +25,8 @@ router.post(
 router.get('/', cashRegisterController.findAll);
 router.get('/:id/movements', requireRoles('SUPER_ADMIN', 'ADMIN', 'FINANCES'), cashRegisterController.getMovements);
 router.get('/:id/close-preview', requireRoles('SUPER_ADMIN', 'ADMIN', 'FINANCES'), cashRegisterController.getClosePreview);
-router.get('/:id/closes', requireRoles('SUPER_ADMIN', 'ADMIN', 'FINANCES'), cashRegisterController.getCloses);
+router.get('/:id/closes/:closeId', requireRoles('SUPER_ADMIN', 'ADMIN', 'FINANCES'), cashRegisterController.getCloseDetail);
+router.get('/:id/closes',requireRoles('SUPER_ADMIN', 'ADMIN', 'FINANCES'), cashRegisterController.getCloses);
 router.post(
   '/:id/close',
   requireRoles('SUPER_ADMIN', 'ADMIN'),

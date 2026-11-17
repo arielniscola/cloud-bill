@@ -11,6 +11,7 @@ import { OpenDebitItem, OpenCreditItem, CreateSupplierCcAdjustmentInput, Supplie
 import { PaginationParams, PaginatedResult } from '../../../shared/types';
 import prisma from '../prisma';
 import { attachSupplierExtra } from '../partyExtras';
+import { randomUUID } from 'crypto';
 import { allocateDocumentNumber } from '../DocumentSequence';
 
 // Código de impuesto de SICORE por tipo de retención. IIBB es provincial
@@ -132,6 +133,12 @@ const ITEMS_SELECT = Prisma.sql`
   LEFT JOIN "purchases" p ON p.id = opi."purchaseId"
   LEFT JOIN "purchase_invoices" pi ON pi.id = opi."purchaseInvoiceId"
 `;
+
+/** Los cheques de cobranzas (recibos) viajan como "recibo:<id>"; el resto son ids de `cheques`. */
+function splitCarteraIds(ids: string[]): { chequeIds: string[]; reciboIds: string[] } {
+  const reciboIds = ids.filter((i) => i.startsWith('recibo:')).map((i) => i.slice(7));
+  return { chequeIds: ids.filter((i) => !i.startsWith('recibo:')), reciboIds };
+}
 
 @injectable()
 export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
@@ -508,9 +515,16 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       }));
 
     let chequesTotal = propios.reduce((s, c) => s + c.amount, 0);
-    if (enCartera.length > 0) {
+    const { chequeIds, reciboIds } = splitCarteraIds(enCartera);
+    if (chequeIds.length > 0) {
       const rows = await prisma.$queryRaw<{ amount: any }[]>`
-        SELECT amount FROM "cheques" WHERE id IN (${Prisma.join(enCartera)}) AND "companyId" = ${companyId}
+        SELECT amount FROM "cheques" WHERE id IN (${Prisma.join(chequeIds)}) AND "companyId" = ${companyId}
+      `;
+      chequesTotal += rows.reduce((s, r) => s + Number(r.amount), 0);
+    }
+    if (reciboIds.length > 0) {
+      const rows = await prisma.$queryRaw<{ amount: any }[]>`
+        SELECT amount FROM "recibos" WHERE id IN (${Prisma.join(reciboIds)}) AND "companyId" = ${companyId}
       `;
       chequesTotal += rows.reduce((s, r) => s + Number(r.amount), 0);
     }
@@ -585,7 +599,37 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
   ): Promise<void> {
     const client = tx ?? prisma;
     // 1. Endosar cheques de tercero en cartera
-    for (const chequeId of data.chequesEnCartera ?? []) {
+    const { chequeIds, reciboIds } = splitCarteraIds(data.chequesEnCartera ?? []);
+
+    // 1b. Cheques recibidos por cobranzas (viven en el recibo): el recibo pasa a
+    // ENDOSADO y se crea el cheque ya endosado para que quede ligado a la OP.
+    for (const reciboId of reciboIds) {
+      const rows = await client.$queryRaw<{
+        id: string; number: string; reference: string | null; bank: string | null; amount: any;
+        currency: string; checkDueDate: Date | null; customerId: string | null; holder: string | null;
+      }[]>`
+        SELECT r.id, r.number, r.reference, r.bank, r.amount, r.currency, r."checkDueDate",
+               r."customerId", cu.name AS holder
+        FROM "recibos" r LEFT JOIN "customers" cu ON cu.id = r."customerId"
+        WHERE r.id = ${reciboId} AND r."companyId" = ${companyId} AND r."paymentMethod" = 'CHECK'
+          AND r.status = 'EMITTED' AND r."checkStatus" = 'PENDING'
+        FOR UPDATE OF r
+      `;
+      const r = rows[0];
+      if (!r) throw new Error('El cheque seleccionado no está disponible en cartera para endosar');
+      const number = await allocateDocumentNumber('CHEQUE', companyId, { tx });
+      await client.$executeRaw`
+        INSERT INTO "cheques" ("id", "number", "type", "checkNumber", "bank", "amount", "currency", "dueDate",
+          "issuer", "status", "notes", "customerId", "supplierId", "ordenPagoId", "userId", "companyId", "fiscalMode",
+          "createdAt", "updatedAt")
+        VALUES (${randomUUID()}, ${number}, 'INGRESO', ${r.reference}, ${r.bank}, ${r.amount}, ${r.currency}, ${r.checkDueDate},
+          ${r.holder}, 'ENDOSADO', ${`Cheque cobrado en recibo ${r.number}, endosado en orden de pago`}, ${r.customerId},
+          ${data.supplierId}, ${opId}, ${data.userId}, ${companyId}, ${fiscalMode}, NOW(), NOW())
+      `;
+      await client.$executeRaw`UPDATE "recibos" SET "checkStatus" = 'ENDOSADO', "updatedAt" = NOW() WHERE id = ${reciboId}`;
+    }
+
+    for (const chequeId of chequeIds) {
       const rows = await client.$queryRaw<{ id: string }[]>`
         SELECT id FROM "cheques"
         WHERE id = ${chequeId} AND "companyId" = ${companyId}
@@ -1459,6 +1503,9 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       throw new Error('Seleccioná al menos un comprobante para imputar');
     }
     const gap = sumDebits - sumExplicitCredits;
+    if (sumExplicitCredits > 0 && gap < -0.01) {
+      throw new Error('Los créditos seleccionados superan lo que se cancela: usá solo la parte necesaria del crédito');
+    }
     if (manualAmount > gap + 0.01) {
       throw new Error('El ajuste manual no puede superar la diferencia entre lo seleccionado');
     }

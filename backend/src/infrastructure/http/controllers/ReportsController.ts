@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { round2, arsFactor } from '../../../shared/utils/money';
-import { startOfDay as dayStart, endOfDay as dayEnd, startOfUtcDay, endOfUtcDay } from '../../../shared/utils/dateRange';
+import { startOfDay as dayStart, endOfDay as dayEnd, startOfUtcDay, endOfUtcDay, todayIso } from '../../../shared/utils/dateRange';
 import { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import prisma from '../../database/prisma';
@@ -13,6 +13,102 @@ import { exchangeRateService } from '../../services/ExchangeRateService';
 
 
 export class ReportsController {
+
+  // ── GET /reports/cc-movements ────────────────────────────────────
+  // Todos los movimientos de cuenta corriente de un día (o rango) en TODAS las
+  // cuentas de clientes y/o proveedores. `createdAt` es un instante → bordes de
+  // día argentino. Los importes quedan en la moneda de cada cuenta.
+  async ccMovements(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const companyId = req.user!.companyId!;
+      const fiscalMode = req.fiscalMode ?? null;
+      const { date, dateFrom, dateTo, entity, type } = req.query as Record<string, string | undefined>;
+      const from = dayStart((dateFrom || date || todayIso()) as string);
+      const to   = dayEnd((dateTo || date || todayIso()) as string);
+      if (!from || !to) { res.status(400).json({ status: 'error', message: 'Fecha inválida' }); return; }
+      const movType = type === 'DEBIT' || type === 'CREDIT' ? type : null;
+      const wantCustomers = entity !== 'SUPPLIERS';
+      const wantSuppliers = entity !== 'CUSTOMERS';
+
+      type Row = {
+        id: string; createdAt: Date; entityType: 'CUSTOMER' | 'SUPPLIER'; entityId: string; entityName: string;
+        type: string; amount: number; balance: number; currency: string; description: string | null;
+        kind: string; docNumber: string | null;
+      };
+
+      const customerRows = wantCustomers ? await prisma.$queryRaw<Row[]>`
+        SELECT am.id, am."createdAt", 'CUSTOMER' AS "entityType", cu.id AS "entityId", cu.name AS "entityName",
+               am.type::text AS type, am.amount::float8 AS amount, am.balance::float8 AS balance,
+               ca.currency::text AS currency, am.description,
+               CASE
+                 WHEN am."internalNoteId" IS NOT NULL THEN 'NOTE'
+                 WHEN am."reciboId" IS NOT NULL OR am."sourceReciboId" IS NOT NULL THEN 'RECIBO'
+                 WHEN inv.type::text LIKE 'NOTA_CREDITO%' THEN 'NC'
+                 WHEN inv.type::text LIKE 'NOTA_DEBITO%' THEN 'ND'
+                 WHEN inv.id IS NOT NULL THEN 'FC'
+                 WHEN am."budgetId" IS NOT NULL THEN 'BUDGET'
+                 WHEN am."ordenPedidoId" IS NOT NULL THEN 'ORDEN_PEDIDO'
+                 ELSE 'OTHER'
+               END AS kind,
+               COALESCE(inv.number, rec.number, srec.number, bu.number, opd.number) AS "docNumber"
+        FROM "account_movements" am
+        JOIN "current_accounts" ca ON ca.id = am."currentAccountId"
+        JOIN "customers" cu ON cu.id = ca."customerId"
+        LEFT JOIN "invoices" inv ON inv.id = am."invoiceId"
+        LEFT JOIN "recibos" rec ON rec.id = am."reciboId"
+        LEFT JOIN "recibos" srec ON srec.id = am."sourceReciboId"
+        LEFT JOIN "budgets" bu ON bu.id = am."budgetId"
+        LEFT JOIN "orden_pedidos" opd ON opd.id = am."ordenPedidoId"
+        WHERE cu."companyId" = ${companyId}
+          AND am."createdAt" >= ${from} AND am."createdAt" <= ${to}
+          AND (${fiscalMode}::text IS NULL OR am."fiscalMode" = ${fiscalMode})
+          AND (${movType}::text IS NULL OR am.type::text = ${movType})
+        ORDER BY am."createdAt" ASC
+      ` : [];
+
+      const supplierRows = wantSuppliers ? await prisma.$queryRaw<Row[]>`
+        SELECT sam.id, sam."createdAt", 'SUPPLIER' AS "entityType", s.id AS "entityId", s.name AS "entityName",
+               sam.type, sam.amount::float8 AS amount, sam.balance::float8 AS balance,
+               sam.currency, sam.description,
+               CASE
+                 WHEN sam."internalNoteId" IS NOT NULL THEN 'NOTE'
+                 WHEN sam.description ILIKE 'Retenciones%' THEN 'RETENTION'
+                 WHEN pi.type LIKE 'NOTA_CREDITO%' THEN 'NC'
+                 WHEN pi.type LIKE 'NOTA_DEBITO%' THEN 'ND'
+                 WHEN pi.id IS NOT NULL THEN 'FC'
+                 WHEN sam."adjustmentId" IS NOT NULL OR sam."ordenPagoAjusteId" IS NOT NULL THEN 'ADJUSTMENT'
+                 WHEN sam."ordenPagoId" IS NOT NULL THEN 'OP'
+                 WHEN sam."purchaseId" IS NOT NULL THEN 'PURCHASE'
+                 ELSE 'OTHER'
+               END AS kind,
+               COALESCE(op.number, pi.number, pu.number, inn.number) AS "docNumber"
+        FROM "supplier_account_movements" sam
+        JOIN "suppliers" s ON s.id = sam."supplierId"
+        LEFT JOIN "orden_pagos" op ON op.id = sam."ordenPagoId"
+        LEFT JOIN "purchase_invoices" pi ON pi.id = sam."purchaseInvoiceId"
+        LEFT JOIN "purchases" pu ON pu.id = sam."purchaseId"
+        LEFT JOIN "internal_notes" inn ON inn.id = sam."internalNoteId"
+        WHERE sam."companyId" = ${companyId}
+          AND sam."createdAt" >= ${from} AND sam."createdAt" <= ${to}
+          AND (${fiscalMode}::text IS NULL OR sam."fiscalMode" = ${fiscalMode})
+          AND (${movType}::text IS NULL OR sam.type = ${movType})
+        ORDER BY sam."createdAt" ASC
+      ` : [];
+
+      const data = [...customerRows, ...supplierRows]
+        .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+      // Totales por tipo de cuenta y moneda (sin mezclar monedas).
+      const totals: Record<string, { entityType: string; currency: string; debit: number; credit: number; count: number }> = {};
+      for (const m of data) {
+        const key = `${m.entityType}|${m.currency}`;
+        const t = (totals[key] ??= { entityType: m.entityType, currency: m.currency, debit: 0, credit: 0, count: 0 });
+        if (m.type === 'DEBIT') t.debit = round2(t.debit + m.amount); else t.credit = round2(t.credit + m.amount);
+        t.count += 1;
+      }
+      res.json({ status: 'success', data, totals: Object.values(totals) });
+    } catch (error) { next(error); }
+  }
 
   // ── GET /reports/cc-aging ────────────────────────────────────────
   // Deuda por antigüedad (a vencer / 0-30 / 31-60 / 61-90 / +90 días) por
