@@ -41,6 +41,7 @@ import RemitoDetailPage from '../pages/remitos/RemitoDetailPage';
 import CashRegistersPage from '../pages/cash-registers/CashRegistersPage';
 import CashRegisterFormPage from '../pages/cash-registers/CashRegisterFormPage';
 import CashRegisterDetailPage from '../pages/cash-registers/CashRegisterDetailPage';
+import CashRegisterCloseDetailPage from '../pages/cash-registers/CashRegisterCloseDetailPage';
 import SettingsPage from '../pages/settings/SettingsPage';
 import ApprovalsPage from '../pages/approvals/ApprovalsPage';
 import ActivityPage from '../pages/activity/ActivityPage';
@@ -64,6 +65,7 @@ import ProfitabilityReportPage from '../pages/reports/ProfitabilityReportPage';
 import StockValuationReportPage from '../pages/reports/StockValuationReportPage';
 import AccountsReceivableReportPage from '../pages/reports/AccountsReceivableReportPage';
 import CcAgingReportPage from '../pages/reports/CcAgingReportPage';
+import CcMovementsReportPage from '../pages/reports/CcMovementsReportPage';
 import CashFlowReportPage from '../pages/reports/CashFlowReportPage';
 import PurchaseInvoicesReportPage from '../pages/reports/PurchaseInvoicesReportPage';
 import RetentionsReportPage from '../pages/reports/RetentionsReportPage';
@@ -216,6 +218,7 @@ export default function AppRoutes() {
           <Route path="/cash-registers/new" element={<CashRegisterFormPage />} />
           <Route path="/cash-registers/:id/edit" element={<CashRegisterFormPage />} />
           <Route path="/cash-registers/:id" element={<CashRegisterDetailPage />} />
+          <Route path="/cash-registers/:id/closes/:closeId" element={<CashRegisterCloseDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           {/* Catálogo de provincias (parametrización) */}
           <Route path="/provincias" element={<ProvinciasPage />} />
@@ -235,6 +238,7 @@ export default function AppRoutes() {
             <Route path="/reports/stock-valuation" element={<StockValuationReportPage />} />
             <Route path="/reports/accounts-receivable" element={<AccountsReceivableReportPage />} />
             <Route path="/reports/cc-aging" element={<CcAgingReportPage />} />
+            <Route path="/reports/cc-movements" element={<CcMovementsReportPage />} />
             <Route path="/reports/cash-flow" element={<CashFlowReportPage />} />
             <Route path="/reports/retentions" element={<RetentionsReportPage />} />
           </Route>

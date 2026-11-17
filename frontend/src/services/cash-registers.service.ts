@@ -77,6 +77,16 @@ export const cashRegistersService = {
     return response.data;
   },
 
+  async getCloseDetail(
+    id: string,
+    closeId: string
+  ): Promise<{ close: CashRegisterClose; movements: CashRegisterMovement[]; cashRegister: { id: string; name: string } }> {
+    const response = await api.get<ApiResponse<{ close: CashRegisterClose; movements: CashRegisterMovement[]; cashRegister: { id: string; name: string } }>>(
+      `/cash-registers/${id}/closes/${closeId}`
+    );
+    return response.data.data;
+  },
+
   async createCashMovement(id: string, data: CreateCashMovementDTO): Promise<CashMovement> {
     const response = await api.post<ApiResponse<CashMovement>>(`/cash-registers/${id}/cash-movements`, data);
     return response.data.data;

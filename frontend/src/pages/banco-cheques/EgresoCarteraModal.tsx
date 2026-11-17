@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 import { CheckCircle2, Plus, Search, Settings2 } from 'lucide-react';
 import { Button, Modal } from '../../components/ui';
-import { formatChequeNumber } from '../../components/shared';
+import { formatChequeNumber, SupplierSearchSelect } from '../../components/shared';
 import chequeEgresosService from '../../services/cheque-egresos.service';
 import { useAuthStore } from '../../stores';
 import type { CarteraCheque, ChequeEgreso, ChequeEgresoReason } from '../../types/cheque.types';
@@ -42,6 +42,8 @@ export default function EgresoCarteraModal({ isOpen, onClose, onDone }: Props) {
   const [newReason, setNewReason] = useState<string | null>(null);
   const [date, setDate] = useState(todayAR());
   const [notes, setNotes] = useState('');
+  const [recipientName, setRecipientName] = useState('');
+  const [recipientSupplierId, setRecipientSupplierId] = useState('');
   const [saving, setSaving] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -49,7 +51,7 @@ export default function EgresoCarteraModal({ isOpen, onClose, onDone }: Props) {
   useEffect(() => {
     if (!isOpen) return;
     setSearch(''); setSelected(null); setReasonId(''); setNewReason(null);
-    setDate(todayAR()); setNotes('');
+    setDate(todayAR()); setNotes(''); setRecipientName(''); setRecipientSupplierId('');
     chequeEgresosService.getReasons().then(setReasons).catch(() => toast.error('No se pudieron cargar los motivos'));
     setTimeout(() => searchRef.current?.focus(), 50);
   }, [isOpen]);
@@ -90,6 +92,8 @@ export default function EgresoCarteraModal({ isOpen, onClose, onDone }: Props) {
     try {
       const egreso = await chequeEgresosService.create({
         source: selected.source, id: selected.id, reasonId, date, notes: notes.trim() || null,
+        recipientSupplierId: recipientSupplierId || null,
+        recipientName: recipientSupplierId ? null : (recipientName.trim() || null),
       });
       toast.success(`Cheque ${chqNum(egreso.checkNumber) || selected.number} egresado de cartera`);
       onDone(egreso);
@@ -236,7 +240,29 @@ export default function EgresoCarteraModal({ isOpen, onClose, onDone }: Props) {
           </div>
 
           <div>
-            <label htmlFor="egreso-date" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Fecha del egreso</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Entregado / endosado a</label>
+            <SupplierSearchSelect
+              suppliers={[]}
+              value={recipientSupplierId}
+              onChange={(id) => setRecipientSupplierId(id)}
+              placeholder="Buscar proveedor…"
+              clearLabel="Otro / sin proveedor"
+              serverSearch
+            />
+            {!recipientSupplierId && (
+              <input
+                value={recipientName}
+                onChange={(e) => setRecipientName(e.target.value)}
+                maxLength={150}
+                placeholder="O escribí el nombre (persona, comercio…)"
+                aria-label="Nombre de quien recibe el cheque"
+                className={clsx(fieldClass, 'mt-2')}
+              />
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="egreso-date"className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Fecha del egreso</label>
             <input id="egreso-date" type="date" value={date} max={todayAR()} onChange={(e) => setDate(e.target.value)} className={fieldClass} />
           </div>
 

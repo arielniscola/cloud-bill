@@ -297,7 +297,32 @@ function clean(params: object): Record<string, string> {
   return out;
 }
 
+export interface CcMovementRow {
+  id: string;
+  createdAt: string;
+  entityType: 'CUSTOMER' | 'SUPPLIER';
+  entityId: string;
+  entityName: string;
+  type: 'DEBIT' | 'CREDIT';
+  amount: number;
+  balance: number;
+  currency: string;
+  description: string | null;
+  kind: string;
+  docNumber: string | null;
+}
+export interface CcMovementsTotal { entityType: 'CUSTOMER' | 'SUPPLIER'; currency: string; debit: number; credit: number; count: number }
+export interface CcMovementsFilters { date?: string; dateFrom?: string; dateTo?: string; entity?: 'CUSTOMERS' | 'SUPPLIERS'; type?: 'DEBIT' | 'CREDIT' }
+
 export const reportsService = {
+  /** Todos los movimientos de cuenta corriente del día (o rango) en todas las cuentas. */
+  async ccMovements(filters: CcMovementsFilters): Promise<{ data: CcMovementRow[]; totals: CcMovementsTotal[] }> {
+    const res = await api.get<{ status: string; data: CcMovementRow[]; totals: CcMovementsTotal[] }>(
+      '/reports/cc-movements', { params: clean(filters) }
+    );
+    return { data: res.data.data, totals: res.data.totals };
+  },
+
   async salesByProduct(filters: SalesReportFilters): Promise<ByProductRow[]> {
     const res = await api.get<ApiResponse<ByProductRow[]>>('/reports/sales/by-product', { params: clean(filters) });
     return res.data.data;

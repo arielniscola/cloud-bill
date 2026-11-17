@@ -602,12 +602,14 @@ function ManualChequesTab({
                 </td>
 
                 <td className="px-5 py-3.5">
-                  {ch.customer
-                    ? <p className="text-xs text-indigo-600 dark:text-indigo-400">{ch.customer.name}</p>
-                    : ch.supplier
-                    ? <p className="text-xs text-indigo-600 dark:text-indigo-400">{ch.supplier.name}</p>
-                    : <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
-                  }
+                  {ch.customer && <p className="text-xs text-indigo-600 dark:text-indigo-400">{ch.customer.name}</p>}
+                  {ch.supplier && (
+                    <p className="text-xs text-indigo-600 dark:text-indigo-400">
+                      {ch.status === 'ENDOSADO' && ch.customer ? '→ Endosado a ' : ''}{ch.supplier.name}
+                      {ch.ordenPago && <Link to={`/orden-pagos/${ch.ordenPago.id}`} className="ml-1 text-gray-400 hover:underline">({ch.ordenPago.number})</Link>}
+                    </p>
+                  )}
+                  {!ch.customer && !ch.supplier && <span className="text-xs text-gray-400 dark:text-slate-500">—</span>}
                 </td>
 
                 <td className="px-5 py-3.5 text-right">

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import {
   TrendingUp, ShoppingCart, BarChart2, Package,
-  Users, Landmark, ArrowRight, FileText, Hourglass, Percent,
+  Users, Landmark, ArrowRight, FileText, Hourglass, Percent, ListChecks,
 } from 'lucide-react';
 import { PageHeader } from '../../components/shared';
 
@@ -63,6 +63,13 @@ const REPORTS: ReportCard[] = [
     href:        '/reports/accounts-receivable',
     icon:        Users,
     color:       'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400',
+  },
+  {
+    title:       'Movimientos de cuenta corriente',
+    description: 'Todos los movimientos del día (o rango) en las cuentas de clientes y proveedores: débitos, créditos y comprobante.',
+    href:        '/reports/cc-movements',
+    icon:        ListChecks,
+    color:       'bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400',
   },
   {
     title:       'Deuda por antigüedad',

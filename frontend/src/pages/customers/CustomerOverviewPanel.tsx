@@ -56,9 +56,13 @@ export default function CustomerOverviewPanel({ customerId, overview }: { custom
               <div className="min-w-0">
                 <p className="text-xs text-gray-500 dark:text-slate-400">Saldo</p>
                 {debt.balances.length === 0 ? <p className="text-lg font-semibold text-gray-900 dark:text-white">—</p> : debt.balances.map((b) => (
-                  <p key={b.currency} className="text-lg font-semibold tabular-nums text-gray-900 dark:text-white truncate">
+                  <p key={b.currency} className={`text-lg font-semibold tabular-nums truncate ${
+                    b.balance > 0.009 ? 'text-red-600 dark:text-red-400'
+                      : b.balance < -0.009 ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-gray-900 dark:text-white'}`}>
                     {formatCurrency(Math.abs(b.balance), b.currency)}
-                    {b.balance < -0.009 && <span className="ml-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">a favor</span>}
+                    {b.balance > 0.009 && <span className="ml-1 text-xs font-medium">debe</span>}
+                    {b.balance < -0.009 && <span className="ml-1 text-xs font-medium">a favor</span>}
                   </p>
                 ))}
                 {ars?.creditLimit != null && ars.creditLimit > 0 && (

@@ -648,6 +648,19 @@ export default function CashRegisterDetailPage() {
           <span className="text-gray-300 dark:text-slate-600">—</span>
         ),
     },
+    {
+      key: 'detail',
+      header: '',
+      render: (c) => (
+        <button
+          type="button"
+          onClick={() => navigate(`/cash-registers/${id}/closes/${c.id}`)}
+          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 whitespace-nowrap"
+        >
+          Ver detalle
+        </button>
+      ),
+    },
   ];
 
   if (!cashRegister) {

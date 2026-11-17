@@ -112,6 +112,7 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
               <th className="px-4 py-2.5 text-left font-semibold">Fecha</th>
               <th className="px-4 py-2.5 text-left font-semibold">Cheque</th>
               <th className="px-4 py-2.5 text-left font-semibold">Librador / cliente</th>
+              <th className="px-4 py-2.5 text-left font-semibold">Entregado a</th>
               <th className="px-4 py-2.5 text-right font-semibold">Importe</th>
               <th className="px-4 py-2.5 text-left font-semibold">Motivo</th>
               <th className="px-4 py-2.5 text-left font-semibold">Egresado por</th>
@@ -120,9 +121,9 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
             {loading && rows.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+              <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-gray-400">No hay egresos de cartera.</td></tr>
+              <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">No hay egresos de cartera.</td></tr>
             ) : rows.map((e) => {
               const cancelled = e.status === 'CANCELLED';
               return (
@@ -137,6 +138,7 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-gray-700 dark:text-slate-300">{e.holder ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-gray-700 dark:text-slate-300">{e.recipientName ?? <span className="text-gray-400">—</span>}</td>
                   <td className="px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap text-gray-900 dark:text-white">
                     {formatCurrency(e.amount, (e.currency as 'ARS' | 'USD') ?? 'ARS')}
                   </td>

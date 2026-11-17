@@ -8,7 +8,7 @@ import {
   useBancos, findBancoByName, joinChequeNumber, parseChequeNumber, formatChequeNumber,
 } from '../../components/shared';
 import { ordenPagosService, suppliersService, purchasesService, cashRegistersService, accountingService } from '../../services';
-import chequesService from '../../services/cheques.service';
+import chequeEgresosService from '../../services/cheque-egresos.service';
 import chequerasService from '../../services/chequeras.service';
 import { useFeatures } from '../../hooks/useFeatures';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -16,11 +16,14 @@ import { OP_PAYMENT_METHOD_OPTIONS, RETENTION_TYPE_OPTIONS, RETENTION_BASE_OPTIO
 import type { Supplier, CashRegister } from '../../types';
 import type { SupplierRetention, RetentionBase } from '../../types/supplier.types';
 import type { RetentionType } from '../../types/purchase.types';
-import type { Cheque } from '../../types/cheque.types';
+import type { CarteraCheque } from '../../types/cheque.types';
 import type { Chequera } from '../../types/chequera.types';
 import type { Account } from '../../types/accounting.types';
 import type { PendingPurchaseInvoice, CreateOrdenPagoItemDTO, CreateOrdenPagoChequePropioDTO, CreateOrdenPagoAjusteDTO, CreateOrdenPagoRetencionDTO, CreateOrdenPagoPaymentDTO } from '../../types/ordenPago.types';
 import { apiErrorMessage } from '../../utils/apiError';
+
+// Los cheques de cobranzas (recibos) viajan como "recibo:<id>"; el backend los distingue por el prefijo.
+const carteraKey = (c: CarteraCheque) => (c.source === 'RECIBO' ? `recibo:${c.id}` : c.id);
 
 const INVOICE_TYPE_LABELS: Record<string, string> = {
   FACTURA_A: 'Factura A', FACTURA_B: 'Factura B', FACTURA_C: 'Factura C', FACTURA_M: 'Factura M',
@@ -123,7 +126,7 @@ export default function OrdenPagoFormPage() {
   const [loadingInvoices, setLoadingInvoices] = useState(false);
 
   // Pago con cheques
-  const [carteraCheques, setCarteraCheques]   = useState<Cheque[]>([]);
+  const [carteraCheques, setCarteraCheques]   = useState<CarteraCheque[]>([]);
   const [selectedChequeIds, setSelectedChequeIds] = useState<string[]>([]);
   const [chequeras, setChequeras]             = useState<Chequera[]>([]);
   const [propios, setPropios]                 = useState<PropioRow[]>([]);
@@ -264,11 +267,11 @@ export default function OrdenPagoFormPage() {
     setChequesLoaded(true);
     const today = new Date().toISOString().slice(0, 10);
     Promise.all([
-      chequesService.getAll({ type: 'INGRESO', status: 'PENDING', limit: 200 }),
+      chequeEgresosService.cartera(),
       chequerasService.getAll(),
     ]).then(([ch, q]) => {
       // "No vencidos": sin vencimiento o con vencimiento >= hoy
-      setCarteraCheques(ch.data.filter((c) => !c.dueDate || c.dueDate.slice(0, 10) >= today));
+      setCarteraCheques(ch.filter((c) => !c.dueDate || c.dueDate.slice(0, 10) >= today));
       setChequeras(q.filter((x) => x.isActive));
     }).catch(() => toast.error('Error al cargar cheques en cartera'));
   }, [showCheques, chequesLoaded]);
@@ -290,7 +293,7 @@ export default function OrdenPagoFormPage() {
   };
 
   const carteraTotal = carteraCheques
-    .filter((c) => selectedChequeIds.includes(c.id))
+    .filter((c) => selectedChequeIds.includes(carteraKey(c)))
     .reduce((s, c) => s + Number(c.amount), 0);
   const propiosTotal = propios.reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const chequesTotal = carteraTotal + propiosTotal;
@@ -1034,23 +1037,23 @@ export default function OrdenPagoFormPage() {
               ) : (
                 <div className="space-y-1.5">
                   {carteraCheques.map((c) => {
-                    const selected = selectedChequeIds.includes(c.id);
+                    const selected = selectedChequeIds.includes(carteraKey(c));
                     return (
                       <label
-                        key={c.id}
+                        key={carteraKey(c)}
                         className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer ${selected ? 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-900/10' : 'border-gray-200 dark:border-slate-700'}`}
                       >
                         <input
                           type="checkbox"
                           checked={selected}
-                          onChange={() => toggleCheque(c.id)}
+                          onChange={() => toggleCheque(carteraKey(c))}
                           className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500"
                         />
                         <span className="font-mono text-xs font-semibold text-gray-800 dark:text-slate-200">
                           {c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}
                         </span>
                         <span className="text-xs text-gray-500 dark:text-slate-400">{c.bank ?? '—'}</span>
-                        {c.issuer && <span className="text-xs text-gray-400 truncate">· {c.issuer}</span>}
+                        {c.holder && <span className="text-xs text-gray-400 truncate">· {c.holder}</span>}
                         <span className="text-xs text-gray-400 ml-auto tabular-nums">
                           {c.dueDate ? `Vto ${formatDate(c.dueDate)}` : 'Sin vto'}
                         </span>

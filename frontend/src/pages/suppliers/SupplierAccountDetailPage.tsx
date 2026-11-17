@@ -304,7 +304,28 @@ export default function SupplierAccountDetailPage() {
     setSelectedCredits((prev) => {
       const next = new Map(prev);
       if (next.has(key)) next.delete(key);
-      else next.set(key, ars.toFixed(2));
+      else {
+        // Si ya hay facturas tildadas, el crédito toma solo lo que falta cubrir
+        // (pago parcial de un pago a cuenta); sin facturas, el saldo completo.
+        const debitsTotal = Array.from(selectedDebits.values()).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        const creditsTotal = Array.from(prev.values()).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        const missing = round2(debitsTotal - creditsTotal);
+        next.set(key, (debitsTotal > 0 ? Math.min(ars, Math.max(0, missing)) : ars).toFixed(2));
+      }
+      return next;
+    });
+  };
+
+  // Recorta los créditos tildados para que no superen lo que se paga.
+  const fitCreditsToDebits = () => {
+    let left = ccSumDebits;
+    setSelectedCredits((prev) => {
+      const next = new Map(prev);
+      for (const [k, v] of prev) {
+        const use = Math.max(0, Math.min(parseFloat(v) || 0, left));
+        next.set(k, use.toFixed(2));
+        left = round2(left - use);
+      }
       return next;
     });
   };
@@ -318,6 +339,8 @@ export default function SupplierAccountDetailPage() {
   const ccSumCredits = useMemo(() => Array.from(selectedCredits.values()).reduce((s, v) => s + (parseFloat(v) || 0), 0), [selectedCredits]);
   const ccDiff = round2(ccSumDebits - ccSumCredits);
   const ccHasSelection = selectedDebits.size > 0 || selectedCredits.size > 0;
+  // No se puede usar más crédito que lo que se cancela.
+  const ccCreditsExceed = ccDiff < -0.01;
 
   // ¿La imputación mezcla monedas? Determina si el residuo es una diferencia de
   // cambio (se registra como tal) o un ajuste común.
@@ -334,6 +357,7 @@ export default function SupplierAccountDetailPage() {
   const handleCreateCcAdjustment = async () => {
     if (!supplierId) return;
     if (!er.rate) { toast.error('Sin cotización disponible: no se puede imputar en pesos'); return; }
+    if (ccCreditsExceed) { toast.error('Los créditos superan lo que se cancela: bajá el importe de algún crédito'); return; }
     const manual = parseFloat(manualAmount) || 0;
     setSavingAdjustment(true);
     try {
@@ -1088,8 +1112,17 @@ export default function SupplierAccountDetailPage() {
                 </div>
               )}
 
+              {ccCreditsExceed && (
+                <div className="flex flex-wrap items-center gap-3 text-xs text-amber-600 dark:text-amber-400">
+                  <span>Los créditos superan lo que se cancela. Podés editar el importe de cada crédito para usar solo una parte.</span>
+                  <button type="button" onClick={fitCreditsToDebits} className="text-indigo-500 hover:underline">
+                    Ajustar créditos a las facturas
+                  </button>
+                </div>
+              )}
+
               <div className="flex justify-end">
-                <Button size="sm" onClick={handleCreateCcAdjustment} isLoading={savingAdjustment}>
+                <Button size="sm" onClick={handleCreateCcAdjustment} isLoading={savingAdjustment} disabled={ccCreditsExceed}>
                   Ajustar
                 </Button>
               </div>

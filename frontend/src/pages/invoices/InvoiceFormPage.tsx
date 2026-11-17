@@ -1038,6 +1038,12 @@ export default function InvoiceFormPage() {
     else if (type.startsWith('NOTA_DEBITO_')) setValue('type', `NOTA_DEBITO_${letter}` as InvoiceType);
   };
 
+  // Mostrador: el precio se edita con IVA incluido (salvo Factura C); se guarda neto.
+  const handleCounterPriceChange = (index: number, finalPrice: number) => {
+    const taxRate = isTypeC ? 0 : Number(items[index]?.taxRate) || 0;
+    setValue(`items.${index}.unitPrice`, Math.round((finalPrice / (1 + taxRate / 100)) * 1e6) / 1e6, { shouldDirty: true });
+  };
+
   const handleQuantityChange = (index: number, quantity: number) => {
     setValue(`items.${index}.quantity`, quantity);
   };
@@ -1584,6 +1590,7 @@ export default function InvoiceFormPage() {
             calcItemAmounts={calcItemAmounts}
             onAddProduct={handleBarcodeAdd}
             onQuantityChange={handleQuantityChange}
+            onPriceChange={handleCounterPriceChange}
             onVariantChange={handleVariantChange}
             onRemoveItem={remove}
             onOpenCatalog={() => setShowCatalog(true)}

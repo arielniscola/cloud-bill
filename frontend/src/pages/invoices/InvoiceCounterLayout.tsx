@@ -63,6 +63,8 @@ interface Props {
   calcItemAmounts: (index: number) => { total: number };
   onAddProduct: (product: Product, qty?: number) => void;
   onQuantityChange: (index: number, quantity: number) => void;
+  /** Precio unitario FINAL (con IVA salvo Factura C) tipeado en la línea. */
+  onPriceChange: (index: number, finalPrice: number) => void;
   onVariantChange: (index: number, variantId: string) => void;
   onRemoveItem: (index: number) => void;
   onOpenCatalog: () => void;
@@ -143,7 +145,7 @@ export default function InvoiceCounterLayout(props: Props) {
     type, typeOptions, onTypeChange, isTypeC, warehouses, effectiveWarehouseId, onWarehouseChange,
     saleCondition, onSaleConditionChange, needsCustomerId, buyerFields, cashIdThreshold,
     products, fields, items, itemsError, findProduct, variantsByProduct, stockFor, renderItemDetail, calcItemAmounts,
-    onAddProduct, onQuantityChange, onVariantChange, onRemoveItem, onOpenCatalog,
+    onAddProduct, onQuantityChange, onPriceChange, onVariantChange, onRemoveItem, onOpenCatalog,
     totals, grandTotal, discountType, discountValue, onDiscountChange,
     payment, onPaymentChange, cashRegisters, bankAccounts,
     withArca, arcaDisabledReason, onWithArcaChange, isLoading, onSubmit, onSaveDraft, onCancel,
@@ -528,9 +530,21 @@ export default function InvoiceCounterLayout(props: Props) {
                       {renderItemDetail?.(index)}
                     </div>
 
-                    <span className="hidden md:block text-right text-sm tabular-nums text-gray-600 dark:text-slate-300">
-                      {formatCurrency(finalUnitPrice(item), 'ARS')}
-                    </span>
+                    <input
+                      key={`price-${item.unitPrice}-${item.taxRate}`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      aria-label="Precio unitario"
+                      title="Precio unitario (editable)"
+                      defaultValue={Math.round(finalUnitPrice(item) * 100) / 100}
+                      onBlur={(e) => {
+                        const v = Number(e.target.value);
+                        if (e.target.value !== '' && Number.isFinite(v) && v >= 0) onPriceChange(index, v);
+                      }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+                      className="hidden md:block w-full h-9 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-600 bg-transparent text-right text-sm tabular-nums text-gray-600 dark:text-slate-300 focus:outline-none focus:border-indigo-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                    />
                     <span className="col-start-2 md:col-start-auto text-right text-[15px] font-semibold tabular-nums text-gray-900 dark:text-white">
                       {formatCurrency(calcItemAmounts(index).total, 'ARS')}
                     </span>

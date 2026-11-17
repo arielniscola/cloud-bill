@@ -156,6 +156,9 @@ export interface ChequeEgreso {
   createdAt:    string;
   cancelledAt:  string | null;
   cancelReason: string | null;
+  /** A quién se entregó / endosó el cheque. */
+  recipientName?: string | null;
+  recipientSupplierId?: string | null;
   user:         { id: string; name: string };
   cancelledBy?: { id: string; name: string } | null;
 }
@@ -166,4 +169,6 @@ export interface CreateChequeEgresoDTO {
   reasonId: string;
   date?:    string;
   notes?:   string | null;
+  recipientSupplierId?: string | null;
+  recipientName?: string | null;
 }
