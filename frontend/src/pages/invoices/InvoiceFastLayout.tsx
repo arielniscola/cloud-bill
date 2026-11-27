@@ -7,7 +7,7 @@ import {
 import { Input, Select, Textarea } from '../../components/ui';
 import { CustomerSearchSelect, ProductSearchSelect } from '../../components/shared';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
-import type { Customer, Invoice, Product, Warehouse } from '../../types';
+import type { Currency, Customer, Invoice, Product, Warehouse } from '../../types';
 import type { ProductVariant } from '../../types/product-variant.types';
 
 /**
@@ -22,6 +22,10 @@ import type { ProductVariant } from '../../types/product-variant.types';
  *
  * No tiene estado de negocio propio: todo lo recibe de InvoiceFormPage, que
  * sigue siendo el dueño del formulario, los cálculos y el submit.
+ *
+ * También lo usa la Orden de Pedido (comprobante no fiscal): por eso todo lo
+ * fiscal (tipo, NC/ND, fecha de emisión, servicios, avisos ARCA) es opcional y
+ * se oculta cuando no se pasa.
  */
 
 export interface FastLayoutItem {
@@ -40,35 +44,47 @@ export interface InvoiceFastLayoutProps {
   selectedCustomer?: Customer;
   onCustomerChange: (id: string, picked?: Customer) => void;
   customerError?: string;
-  type: string;
-  typeOptions: Array<{ value: string; label: string }>;
-  onTypeChange: (value: string) => void;
+  /** Tipo de comprobante fiscal. Sin `onTypeChange` no se muestra el selector. */
+  type?: string;
+  typeOptions?: Array<{ value: string; label: string }>;
+  onTypeChange?: (value: string) => void;
   typeError?: string;
-  isNcNd: boolean;
-  isTypeC: boolean;
-  originInvoices: Invoice[];
+  isNcNd?: boolean;
+  isTypeC?: boolean;
+  originInvoices?: Invoice[];
   originInvoiceId?: string | null;
-  onOriginChange: (id: string) => void;
+  onOriginChange?: (id: string) => void;
   originError?: string;
+  /** Texto de la línea plegada cuando no hay tipo fiscal (p. ej. "Orden de pedido"). */
+  docLabel?: string;
+  /** Sustantivo del comprobante para los textos de ayuda ("la factura", "la orden"). */
+  docNoun?: string;
+  currency?: Currency;
+  /** Fecha de emisión de solo lectura (fiscal). */
+  showIssueDate?: boolean;
+  dueDateLabel?: string;
+  /** Campos extra del panel del comprobante (p. ej. moneda y cotización). */
+  metaExtra?: ReactNode;
   paymentTermsValue: string;
   paymentTermsOptions: Array<{ value: string; label: string }>;
   onPaymentTermsChange: (value: string) => void;
   saleCondition: string;
   invoiceDate?: string;
   dueDate?: string | null;
-  isService: boolean;
+  /** Casilla "Comprobante de servicios" (fiscal). Sin definir no se muestra. */
+  isService?: boolean;
   stockBehavior: 'DISCOUNT' | 'RESERVE';
   onStockBehaviorChange: (next: 'DISCOUNT' | 'RESERVE') => void;
   warehouses: Warehouse[];
   warehouseId: string;
   effectiveWarehouseId: string;
   onWarehouseChange: (id: string) => void;
-  needsCustomerId: boolean;
+  needsCustomerId?: boolean;
   /** Nombre/DNI del consumidor final (solo sin cliente). */
   buyerFields?: ReactNode;
-  cashIdThreshold: number;
-  dateAdvanceWarning: boolean;
-  advanceDaysLimit: number;
+  cashIdThreshold?: number;
+  dateAdvanceWarning?: boolean;
+  advanceDaysLimit?: number;
 
   // ── Ítems ──
   register: (name: string) => UseFormRegisterReturn;
@@ -124,12 +140,14 @@ const markedChipClass =
 export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
   const {
     customers, customerId, selectedCustomer, onCustomerChange, customerError,
-    type, typeOptions, onTypeChange, typeError, isNcNd, isTypeC,
-    originInvoices, originInvoiceId, onOriginChange, originError,
+    type = '', typeOptions = [], onTypeChange, typeError, isNcNd = false, isTypeC = false,
+    originInvoices = [], originInvoiceId, onOriginChange, originError,
+    docLabel, docNoun = 'la factura', currency = 'ARS', showIssueDate = true,
+    dueDateLabel = 'Fecha de vencimiento', metaExtra,
     paymentTermsValue, paymentTermsOptions, onPaymentTermsChange, saleCondition,
     invoiceDate, isService, stockBehavior, onStockBehaviorChange,
     warehouses, warehouseId, effectiveWarehouseId, onWarehouseChange,
-    needsCustomerId, buyerFields, cashIdThreshold, dateAdvanceWarning, advanceDaysLimit,
+    needsCustomerId = false, buyerFields, cashIdThreshold = 0, dateAdvanceWarning = false, advanceDaysLimit = 0,
     register, products, fields, items, itemErrors, itemsError,
     findProduct, variantsByProduct, stockFor, renderLotPicker, renderItemDetail, calcItemAmounts, itemDiscountPct,
     onProductChange, onVariantChange, onAddProduct, onQuantityChange,
@@ -154,7 +172,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
   // Una sola fila abierta a la vez; abrir otra cierra la anterior.
   const [openRow, setOpenRow] = useState<number | null>(null);
 
-  const typeLabel = typeOptions.find((o) => o.value === type)?.label ?? type;
+  const typeLabel = docLabel ?? typeOptions.find((o) => o.value === type)?.label ?? type;
   const warehouseName = warehouses.find((w) => w.id === effectiveWarehouseId)?.name;
   const today = new Date().toISOString().substring(0, 10);
   const dateIsToday = !invoiceDate || invoiceDate === today;
@@ -237,7 +255,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
           <span className="hidden md:flex items-center gap-2 shrink-0">
             {stockBehavior === 'RESERVE' && !isNcNd && <span className={markedChipClass}>Reserva stock</span>}
             {isService && <span className={markedChipClass}>Servicios</span>}
-            {!dateIsToday && <span className={markedChipClass}>{invoiceDate}</span>}
+            {showIssueDate && !dateIsToday && <span className={markedChipClass}>{invoiceDate}</span>}
           </span>
           <span className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 shrink-0">
             {metaOpen ? 'Cerrar' : 'Cambiar datos del comprobante'}
@@ -261,13 +279,15 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                   searchParams={{ isActive: true }}
                 />
               </div>
-              <Select
-                label="Tipo de comprobante"
-                options={typeOptions}
-                value={type}
-                onChange={onTypeChange}
-                error={typeError}
-              />
+              {onTypeChange && (
+                <Select
+                  label="Tipo de comprobante"
+                  options={typeOptions}
+                  value={type}
+                  onChange={onTypeChange}
+                  error={typeError}
+                />
+              )}
               <Select
                 label="Condición de venta"
                 options={paymentTermsOptions}
@@ -277,7 +297,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
             </div>
             {buyerFields}
 
-            {isNcNd && (
+            {isNcNd && onOriginChange && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
                   Comprobante de origen *
@@ -305,15 +325,17 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
             )}
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Input
-                label="Fecha de emisión"
-                type="date"
-                readOnly
-                title="La fecha de emisión no es editable"
-                className="bg-gray-50 dark:bg-slate-800 cursor-not-allowed text-gray-500 dark:text-slate-400"
-                {...register('date')}
-              />
-              <Input label="Fecha de vencimiento" type="date" {...register('dueDate')} />
+              {showIssueDate && (
+                <Input
+                  label="Fecha de emisión"
+                  type="date"
+                  readOnly
+                  title="La fecha de emisión no es editable"
+                  className="bg-gray-50 dark:bg-slate-800 cursor-not-allowed text-gray-500 dark:text-slate-400"
+                  {...register('date')}
+                />
+              )}
+              <Input label={dueDateLabel} type="date" {...register('dueDate')} />
               {!isNcNd && warehouses.length > 1 && (
                 <Select
                   label="Depósito de stock"
@@ -323,6 +345,8 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                 />
               )}
             </div>
+
+            {metaExtra}
 
             {needsCustomerId && (
               <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2.5">
@@ -343,13 +367,15 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
             )}
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1 border-t border-dashed border-gray-200 dark:border-slate-700">
-              <label className="flex items-center gap-2.5 cursor-pointer select-none mt-3">
-                <input type="checkbox" className="w-4 h-4 rounded text-indigo-600 border-gray-300 focus:ring-indigo-500" {...register('isService')} />
-                <span className="text-sm text-gray-700 dark:text-slate-300">Comprobante de servicios</span>
-                <span title="Servicios permiten hasta 10 días de anticipación; bienes hasta 5 días.">
-                  <Info className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-                </span>
-              </label>
+              {isService !== undefined && (
+                <label className="flex items-center gap-2.5 cursor-pointer select-none mt-3">
+                  <input type="checkbox" className="w-4 h-4 rounded text-indigo-600 border-gray-300 focus:ring-indigo-500" {...register('isService')} />
+                  <span className="text-sm text-gray-700 dark:text-slate-300">Comprobante de servicios</span>
+                  <span title="Servicios permiten hasta 10 días de anticipación; bienes hasta 5 días.">
+                    <Info className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+                  </span>
+                </label>
+              )}
               {!isNcNd && (
                 <label className="flex items-center gap-2.5 cursor-pointer select-none mt-3">
                   <input
@@ -360,7 +386,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                   />
                   <span className="text-sm text-gray-700 dark:text-slate-300">Descontar stock al crear</span>
                   <span title={stockBehavior === 'DISCOUNT'
-                    ? 'El stock se descuenta inmediatamente al crear la factura.'
+                    ? `El stock se descuenta inmediatamente al crear ${docNoun}.`
                     : 'El stock se reserva al crear. Se descuenta al confirmar la entrega por remito.'}>
                     <Info className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
                   </span>
@@ -473,7 +499,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                     onChange={(e) => onItemDiscountChange(index, Number(e.target.value) || 0)}
                   />
                   <div className="text-right md:pt-[9px] text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
-                    {formatCurrency(calcItemAmounts(index).total, 'ARS')}
+                    {formatCurrency(calcItemAmounts(index).total, currency)}
                   </div>
                   <div className="flex justify-end md:pt-1.5">
                     {fields.length > 1 && (
@@ -550,7 +576,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                       </p>
                       <p className="text-xs text-gray-400 dark:text-slate-500 tabular-nums truncate">
                         {product?.sku ? `${product.sku} · ` : ''}
-                        {formatCurrency(Number(item.unitPrice) || 0, 'ARS')} c/u
+                        {formatCurrency(Number(item.unitPrice) || 0, currency)} c/u
                         {!isTypeC ? ` · IVA ${formatNumber(Number(item.taxRate) || 0, 0)}%` : ''}
                         {itemDiscountPct(index) > 0 ? ` · -${formatNumber(itemDiscountPct(index), 2)}%` : ''}
                       </p>
@@ -585,7 +611,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                     </div>
 
                     <span className="w-32 text-right text-sm font-bold text-gray-900 dark:text-white tabular-nums shrink-0">
-                      {formatCurrency(amounts.total, 'ARS')}
+                      {formatCurrency(amounts.total, currency)}
                     </span>
 
                     <button
@@ -649,11 +675,11 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                         <div className="text-right">
                           <span className="block text-xs text-gray-400 dark:text-slate-500">Neto de la línea</span>
                           <span className="block text-sm font-bold text-gray-900 dark:text-white tabular-nums">
-                            {formatCurrency(amounts.total, 'ARS')}
+                            {formatCurrency(amounts.total, currency)}
                           </span>
                           {amounts.discount > 0 && (
                             <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums">
-                              -{formatCurrency(amounts.discount, 'ARS')}
+                              -{formatCurrency(amounts.discount, currency)}
                             </span>
                           )}
                         </div>
@@ -731,20 +757,20 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
 
           <div className="ml-auto flex flex-wrap items-baseline gap-x-5 gap-y-1">
             <span className="text-xs text-gray-500 dark:text-slate-400">
-              Subtotal <span className="ml-1 font-semibold text-gray-900 dark:text-white tabular-nums">{formatCurrency(totals.subtotal, 'ARS')}</span>
+              Subtotal <span className="ml-1 font-semibold text-gray-900 dark:text-white tabular-nums">{formatCurrency(totals.subtotal, currency)}</span>
             </span>
             {totals.discountAmount > 0 && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400">
-                Descuento <span className="ml-1 font-semibold tabular-nums">-{formatCurrency(totals.discountAmount, 'ARS')}</span>
+                Descuento <span className="ml-1 font-semibold tabular-nums">-{formatCurrency(totals.discountAmount, currency)}</span>
               </span>
             )}
             {!isTypeC && (
               <span className="text-xs text-gray-500 dark:text-slate-400">
-                IVA <span className="ml-1 font-semibold text-gray-900 dark:text-white tabular-nums">{formatCurrency(totals.taxAmount, 'ARS')}</span>
+                IVA <span className="ml-1 font-semibold text-gray-900 dark:text-white tabular-nums">{formatCurrency(totals.taxAmount, currency)}</span>
               </span>
             )}
             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              Total <span className="ml-1.5 text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">{formatCurrency(grandTotal, 'ARS')}</span>
+              Total <span className="ml-1.5 text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">{formatCurrency(grandTotal, currency)}</span>
             </span>
           </div>
 

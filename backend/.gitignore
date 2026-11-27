@@ -33,3 +33,7 @@ prisma/*.db-journal
 
 # Claude
 _claude_test/
+
+# Storage local (STORAGE_DRIVER=local) — archivos subidos, no versionables
+uploads/
+tmp/

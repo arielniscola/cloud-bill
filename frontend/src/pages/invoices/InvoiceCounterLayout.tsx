@@ -9,7 +9,7 @@ import { CustomerSearchSelect } from '../../components/shared';
 import { playScanError, playScanSuccess } from '../../utils/scanFeedback';
 import { productsService } from '../../services';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
-import type { CashRegister, Customer, Product, Warehouse } from '../../types';
+import type { CashRegister, Currency, Customer, Product, Warehouse } from '../../types';
 import type { BankAccount } from '../../types/bank.types';
 import type { ProductVariant } from '../../types/product-variant.types';
 import { parseAmount } from './invoiceCounter';
@@ -26,6 +26,9 @@ import type { CounterItem, CounterLastSale, CounterPayment, CounterTender } from
  *
  * Igual que la carga rápida, no tiene estado de negocio propio: el formulario,
  * los cálculos, el submit y el cobro viven en InvoiceFormPage.
+ *
+ * También lo usa la Orden de Pedido: el tipo de comprobante, ARCA y el aviso
+ * de identificación son opcionales y se ocultan cuando no se pasan.
  */
 
 interface Props {
@@ -35,19 +38,21 @@ interface Props {
   selectedCustomer?: Customer;
   onCustomerChange: (id: string, picked?: Customer) => void;
   customerError?: string;
-  type: string;
-  typeOptions: Array<{ value: string; label: string }>;
-  onTypeChange: (value: string) => void;
-  isTypeC: boolean;
+  /** Tipo de comprobante fiscal. Sin `onTypeChange` no se muestra el selector. */
+  type?: string;
+  typeOptions?: Array<{ value: string; label: string }>;
+  onTypeChange?: (value: string) => void;
+  isTypeC?: boolean;
+  currency?: Currency;
   warehouses: Warehouse[];
   effectiveWarehouseId: string;
   onWarehouseChange: (id: string) => void;
   saleCondition: string;
   onSaleConditionChange: (cuentaCorriente: boolean) => void;
-  needsCustomerId: boolean;
+  needsCustomerId?: boolean;
   /** Nombre/DNI del consumidor final (solo sin cliente). */
   buyerFields?: ReactNode;
-  cashIdThreshold: number;
+  cashIdThreshold?: number;
 
   // ── Ítems ──
   products: Product[];
@@ -83,9 +88,14 @@ interface Props {
   bankAccounts: BankAccount[];
 
   // ── Acciones ──
-  withArca: boolean;
+  /** Casilla "Pedir CAE a ARCA". Sin `onWithArcaChange` no se muestra. */
+  withArca?: boolean;
   arcaDisabledReason?: string;
-  onWithArcaChange: (next: boolean) => void;
+  onWithArcaChange?: (next: boolean) => void;
+  /** Textos del botón principal (por defecto, los de la factura). */
+  submitLabels?: { cc: string; pay: string };
+  /** Rutas del aviso de la venta terminada (por defecto, las de la factura). */
+  lastSaleLinks?: { print: (id: string) => string; detail: (id: string) => string; detailLabel: string };
   isLoading: boolean;
   onSubmit: () => void;
   onSaveDraft: () => void;
@@ -93,6 +103,12 @@ interface Props {
   lastSale: CounterLastSale | null;
   onDismissLastSale: () => void;
 }
+
+const INVOICE_LINKS = {
+  print: (id: string) => `/print/invoice/${id}`,
+  detail: (id: string) => `/invoices/${id}`,
+  detailLabel: 'Ver factura',
+};
 
 const TENDERS: Array<{ value: CounterTender; label: string; icon: typeof Banknote }> = [
   { value: 'CASH',          label: 'Efectivo',      icon: Banknote },
@@ -142,14 +158,15 @@ function Kbd({ children, className }: { children: ReactNode; className?: string 
 export default function InvoiceCounterLayout(props: Props) {
   const {
     customers, customerId, selectedCustomer, onCustomerChange, customerError,
-    type, typeOptions, onTypeChange, isTypeC, warehouses, effectiveWarehouseId, onWarehouseChange,
-    saleCondition, onSaleConditionChange, needsCustomerId, buyerFields, cashIdThreshold,
+    type = '', typeOptions = [], onTypeChange, isTypeC = false, currency = 'ARS',
+    warehouses, effectiveWarehouseId, onWarehouseChange,
+    saleCondition, onSaleConditionChange, needsCustomerId = false, buyerFields, cashIdThreshold = 0,
     products, fields, items, itemsError, findProduct, variantsByProduct, stockFor, renderItemDetail, calcItemAmounts,
     onAddProduct, onQuantityChange, onPriceChange, onVariantChange, onRemoveItem, onOpenCatalog,
     totals, grandTotal, discountType, discountValue, onDiscountChange,
     payment, onPaymentChange, cashRegisters, bankAccounts,
-    withArca, arcaDisabledReason, onWithArcaChange, isLoading, onSubmit, onSaveDraft, onCancel,
-    lastSale, onDismissLastSale,
+    withArca = false, arcaDisabledReason, onWithArcaChange, isLoading, onSubmit, onSaveDraft, onCancel,
+    lastSale, onDismissLastSale, submitLabels, lastSaleLinks = INVOICE_LINKS,
   } = props;
 
   const scanRef = useRef<HTMLInputElement>(null);
@@ -324,9 +341,11 @@ export default function InvoiceCounterLayout(props: Props) {
   const finalUnitPrice = (item: CounterItem) =>
     (Number(item.unitPrice) || 0) * (isTypeC ? 1 : 1 + (Number(item.taxRate) || 0) / 100);
 
-  const submitLabel = tender === 'CC'
-    ? (withArca ? 'Facturar en ARCA a cuenta' : 'Emitir a cuenta corriente')
-    : (withArca ? 'Cobrar y facturar en ARCA' : 'Cobrar y emitir');
+  const submitLabel = submitLabels
+    ? (tender === 'CC' ? submitLabels.cc : submitLabels.pay)
+    : tender === 'CC'
+      ? (withArca ? 'Facturar en ARCA a cuenta' : 'Emitir a cuenta corriente')
+      : (withArca ? 'Cobrar y facturar en ARCA' : 'Cobrar y emitir');
 
   const selectClass = 'h-10 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm text-gray-800 dark:text-slate-200 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500';
 
@@ -338,23 +357,25 @@ export default function InvoiceCounterLayout(props: Props) {
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-900/20 px-4 py-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <p className="text-sm text-emerald-900 dark:text-emerald-200 min-w-0 flex-1">
-              <span className="font-semibold">{lastSale.label}</span> por {formatCurrency(lastSale.total, 'ARS')}
+              <span className="font-semibold">{lastSale.label}</span> por {formatCurrency(lastSale.total, currency)}
               {lastSale.paid ? ' · cobrada' : ''}
-              {lastSale.change > 0 && <> · vuelto <span className="font-semibold tabular-nums">{formatCurrency(lastSale.change, 'ARS')}</span></>}
+              {lastSale.change > 0 && <> · vuelto <span className="font-semibold tabular-nums">{formatCurrency(lastSale.change, currency)}</span></>}
             </p>
             <div className="flex items-center gap-2 shrink-0">
+              {lastSale.id && (
               <button
                 type="button"
-                onClick={() => window.open(`/print/invoice/${lastSale.id}`, '_blank', 'width=420,height=700,scrollbars=yes')}
+                onClick={() => window.open(lastSaleLinks.print(lastSale.id), '_blank', 'width=420,height=700,scrollbars=yes')}
                 className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40"
               >
                 <Printer className="w-3.5 h-3.5" /> Imprimir ticket
               </button>
+              )}
               <a
-                href={`/invoices/${lastSale.id}`}
+                href={lastSaleLinks.detail(lastSale.id)}
                 className="text-xs font-medium px-2 py-1.5 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40"
               >
-                Ver factura
+                {lastSaleLinks.detailLabel}
               </a>
               <button type="button" onClick={onDismissLastSale} aria-label="Cerrar aviso" className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40">
                 <X className="w-3.5 h-3.5" />
@@ -374,12 +395,16 @@ export default function InvoiceCounterLayout(props: Props) {
             />
           </div>
           {buyerFields}
-          <label className="sr-only" htmlFor="counter-type">Tipo de comprobante</label>
-          <select id="counter-type" value={type} onChange={(e) => onTypeChange(e.target.value)} className={selectClass}>
-            {typeOptions.filter((o) => o.value.startsWith('FACTURA_')).map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
+          {onTypeChange && (
+            <>
+              <label className="sr-only" htmlFor="counter-type">Tipo de comprobante</label>
+              <select id="counter-type" value={type} onChange={(e) => onTypeChange(e.target.value)} className={selectClass}>
+                {typeOptions.filter((o) => o.value.startsWith('FACTURA_')).map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </>
+          )}
           {warehouses.length > 1 && (
             <>
               <label className="sr-only" htmlFor="counter-warehouse">Depósito</label>
@@ -448,7 +473,7 @@ export default function InvoiceCounterLayout(props: Props) {
                       <span className="block text-sm font-medium text-gray-900 dark:text-white truncate">{p.name}</span>
                       <span className="block text-xs text-gray-500 dark:text-slate-400 font-mono">{p.sku}{p.barcode ? ` · ${p.barcode}` : ''}</span>
                     </span>
-                    <span className="text-sm tabular-nums text-gray-700 dark:text-slate-300">{formatCurrency(Number(p.price), 'ARS')}</span>
+                    <span className="text-sm tabular-nums text-gray-700 dark:text-slate-300">{formatCurrency(Number(currency === 'USD' ? (p.salePriceUSD ?? 0) : p.price), currency)}</span>
                   </button>
                 </li>
               ))}
@@ -546,7 +571,7 @@ export default function InvoiceCounterLayout(props: Props) {
                       className="hidden md:block w-full h-9 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-600 bg-transparent text-right text-sm tabular-nums text-gray-600 dark:text-slate-300 focus:outline-none focus:border-indigo-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <span className="col-start-2 md:col-start-auto text-right text-[15px] font-semibold tabular-nums text-gray-900 dark:text-white">
-                      {formatCurrency(calcItemAmounts(index).total, 'ARS')}
+                      {formatCurrency(calcItemAmounts(index).total, currency)}
                     </span>
                     <button type="button" aria-label="Quitar ítem" onClick={() => onRemoveItem(index)}
                       className="hidden md:flex w-9 h-9 items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
@@ -578,13 +603,13 @@ export default function InvoiceCounterLayout(props: Props) {
             Total · {formatNumber(unitsCount, 0)} {unitsCount === 1 ? 'unidad' : 'unidades'}
           </p>
           <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
-            {formatCurrency(grandTotal, 'ARS')}
+            {formatCurrency(grandTotal, currency)}
           </p>
           <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
             {isTypeC
               ? 'Factura C: sin IVA discriminado'
-              : `Neto ${formatCurrency(totals.subtotal - totals.discountAmount, 'ARS')} · IVA ${formatCurrency(totals.taxAmount, 'ARS')}`}
-            {totals.discountAmount > 0 && ` · Descuento −${formatCurrency(totals.discountAmount, 'ARS')}`}
+              : `Neto ${formatCurrency(totals.subtotal - totals.discountAmount, currency)} · IVA ${formatCurrency(totals.taxAmount, currency)}`}
+            {totals.discountAmount > 0 && ` · Descuento −${formatCurrency(totals.discountAmount, currency)}`}
           </p>
         </div>
 
@@ -669,7 +694,7 @@ export default function InvoiceCounterLayout(props: Props) {
                   'h-12 rounded-xl px-3 flex items-center text-xl font-semibold tabular-nums',
                   change < 0 ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400'
                 )}>
-                  {change < 0 ? `Faltan ${formatCurrency(-change, 'ARS')}` : formatCurrency(change, 'ARS')}
+                  {change < 0 ? `Faltan ${formatCurrency(-change, currency)}` : formatCurrency(change, currency)}
                 </p>
               </div>
             </div>
@@ -681,7 +706,7 @@ export default function InvoiceCounterLayout(props: Props) {
               {cashSuggestions(grandTotal).map((amount) => (
                 <button key={amount} type="button" onClick={() => onPaymentChange({ received: String(amount) })}
                   className="flex-1 h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-sm tabular-nums text-gray-700 dark:text-slate-200 hover:bg-gray-100">
-                  {formatCurrency(amount, 'ARS').replace(/,00$/, '')}
+                  {formatCurrency(amount, currency).replace(/,00$/, '')}
                 </button>
               ))}
             </div>
@@ -727,21 +752,23 @@ export default function InvoiceCounterLayout(props: Props) {
         {needsCustomerId && (
           <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
             <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            Supera {formatCurrency(cashIdThreshold, 'ARS')}: ARCA exige identificar al comprador (F2 o DNI).
+            Supera {formatCurrency(cashIdThreshold, currency)}: ARCA exige identificar al comprador (F2 o DNI).
           </p>
         )}
 
         <div className="space-y-2.5 pt-1">
-          <label className={clsx('flex items-center gap-2 text-sm', arcaDisabledReason ? 'text-gray-400 dark:text-slate-500' : 'text-gray-700 dark:text-slate-300')} title={arcaDisabledReason}>
-            <input
-              type="checkbox"
-              checked={withArca}
-              disabled={!!arcaDisabledReason}
-              onChange={(e) => onWithArcaChange(e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500"
-            />
-            Pedir CAE a ARCA{arcaDisabledReason ? ` (${arcaDisabledReason.toLowerCase()})` : ''}
-          </label>
+          {onWithArcaChange && (
+            <label className={clsx('flex items-center gap-2 text-sm', arcaDisabledReason ? 'text-gray-400 dark:text-slate-500' : 'text-gray-700 dark:text-slate-300')} title={arcaDisabledReason}>
+              <input
+                type="checkbox"
+                checked={withArca}
+                disabled={!!arcaDisabledReason}
+                onChange={(e) => onWithArcaChange(e.target.checked)}
+                className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500"
+              />
+              Pedir CAE a ARCA{arcaDisabledReason ? ` (${arcaDisabledReason.toLowerCase()})` : ''}
+            </label>
+          )}
           <button
             type="button"
             onClick={onSubmit}

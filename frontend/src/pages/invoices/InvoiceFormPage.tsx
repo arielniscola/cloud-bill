@@ -4,10 +4,10 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Trash2, Calculator, AlertTriangle, Info, ClipboardList, Search, ChevronDown, FileText, Send, Zap, RotateCcw, X, Clock } from 'lucide-react';
+import { Plus, Trash2, Calculator, AlertTriangle, Info, ClipboardList, Search, FileText, Send, Zap, RotateCcw, X, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Select, Textarea, Modal } from '../../components/ui';
-import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, ImportFromOPModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError } from '../../components/shared';
+import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, ImportFromOPModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton } from '../../components/shared';
 import type { ImportedItem } from '../../components/shared';
 import type { BarcodeProductInputHandle } from '../../components/shared';
 import { useFormKeyboardShortcuts } from '../../hooks/useFormKeyboardShortcuts';
@@ -221,114 +221,6 @@ function SkeletonForm() {
         <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
         <div className="h-24 bg-gray-100 dark:bg-slate-700 rounded-lg mt-4" />
       </div>
-    </div>
-  );
-}
-
-/**
- * Botón partido de confirmación: la acción principal es la última que usó el
- * usuario y el resto queda en el desplegable. Evita el rodeo de crear el
- * borrador y tener que emitirlo desde la pantalla de detalle.
- */
-function SubmitSplitButton({
-  action, options, isLoading, disabled, onSelect, onSubmit,
-}: {
-  action: SubmitAction;
-  options: Array<{ value: SubmitAction; label: string; hint: string; icon: typeof Send; disabledReason?: string }>;
-  isLoading: boolean;
-  disabled?: boolean;
-  onSelect: (action: SubmitAction) => void;
-  onSubmit: (action: SubmitAction) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    // Escape cierra el menú y no debe llegar al atajo global de "cancelar",
-    // que abriría la confirmación de salida.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const current = options.find((o) => o.value === action) ?? options[0];
-
-  return (
-    <div ref={wrapperRef} className="relative">
-      <div className="flex">
-        <Button
-          type="button"
-          isLoading={isLoading}
-          disabled={disabled}
-          onClick={() => onSubmit(current.value)}
-          className="flex-1 justify-center rounded-r-none"
-        >
-          {current.label}
-          <kbd className="ml-1.5 text-[10px] font-mono font-normal opacity-60 px-1 py-0.5 rounded bg-white/20 border border-white/30 leading-none">Ctrl+↵</kbd>
-        </Button>
-        <Button
-          type="button"
-          disabled={disabled || isLoading}
-          aria-label="Más opciones de guardado"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          onClick={() => setOpen((v) => !v)}
-          className="rounded-l-none border-l border-white/25 px-2.5"
-        >
-          <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-        </Button>
-      </div>
-
-      {open && (
-        <div
-          role="menu"
-          className="absolute bottom-full right-0 mb-2 w-full min-w-[260px] bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden z-20"
-        >
-          {options.map((option) => {
-            const Icon = option.icon;
-            const isDisabled = !!option.disabledReason;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="menuitem"
-                disabled={isDisabled}
-                title={option.disabledReason}
-                onClick={() => {
-                  setOpen(false);
-                  onSelect(option.value);
-                  onSubmit(option.value);
-                }}
-                className={`w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left transition-colors ${
-                  isDisabled
-                    ? 'opacity-40 cursor-not-allowed'
-                    : 'hover:bg-indigo-50 dark:hover:bg-slate-700/60'
-                } ${option.value === action ? 'bg-indigo-50/60 dark:bg-slate-700/40' : ''}`}
-              >
-                <Icon className="w-4 h-4 mt-0.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-gray-900 dark:text-white">{option.label}</span>
-                  <span className="block text-xs text-gray-500 dark:text-slate-400 leading-snug">
-                    {option.disabledReason ?? option.hint}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

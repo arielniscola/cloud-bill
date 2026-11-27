@@ -1,24 +1,29 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useForm, useFieldArray } from 'react-hook-form';
+import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { clsx } from 'clsx';
-import { Plus, Trash2, Calculator, Info, AlertTriangle, UserPlus, Search, Clock } from 'lucide-react';
+import { Plus, Trash2, Calculator, Info, AlertTriangle, UserPlus, Search, Clock, FileText, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Select, Textarea, Modal } from '../../components/ui';
-import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, CreateCustomerModal, PaymentModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError } from '../../components/shared';
-import type { BarcodeProductInputHandle } from '../../components/shared';
+import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, CreateCustomerModal, PaymentModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton } from '../../components/shared';
+import type { BarcodeProductInputHandle, SubmitSplitOption } from '../../components/shared';
 import { useFormKeyboardShortcuts } from '../../hooks/useFormKeyboardShortcuts';
-import { ordenPedidosService, customersService, productsService, appSettingsService, stockService, budgetsService, warehousesService, productVariantsService } from '../../services';
+import { ordenPedidosService, customersService, productsService, appSettingsService, stockService, budgetsService, warehousesService, productVariantsService, cashRegistersService, bankService } from '../../services';
 import type { ProductVariant } from '../../types/product-variant.types';
-import type { Budget, AppSettings, Warehouse, OrdenPedido } from '../../types';
+import type { Budget, AppSettings, Warehouse, OrdenPedido, CashRegister } from '../../types';
+import type { BankAccount } from '../../types/bank.types';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
 import { useTimeSurcharge } from '../../hooks/useTimeSurcharge';
 import { applyTimeSurcharge } from '../../utils/timeSurcharge';
 import { isOffline } from '../../stores/offline.store';
+import { useAuthStore } from '../../stores/auth.store';
+import { useFiscalModeStore } from '../../stores/fiscalMode.store';
 import LotPicker from '../../components/shared/LotPicker';
 import { checkStockOffline, queueSaleOffline } from '../../lib/offline/offlineSale';
+import { getStockLocal } from '../../lib/offline/catalogCache';
 import {
   getAppSettingsOffline,
   getWarehousesOffline,
@@ -27,6 +32,85 @@ import {
 } from '../../lib/offline/adapters';
 import { CURRENCY_OPTIONS, PAYMENT_TERMS_OPTIONS, DEFERRED_PAYMENT_DAYS } from '../../utils/constants';
 import type { Customer, Product, Currency, CreateReciboDTO } from '../../types';
+import InvoiceFastLayout from '../invoices/InvoiceFastLayout';
+import InvoiceCounterLayout from '../invoices/InvoiceCounterLayout';
+import { COUNTER_INLINE_METHODS, parseAmount } from '../invoices/invoiceCounter';
+import type { CounterLastSale, CounterPayment } from '../invoices/invoiceCounter';
+
+/** Qué hacer al confirmar el formulario. */
+type SubmitAction = 'draft' | 'confirm';
+const SUBMIT_ACTION_KEY = 'cloud-bill:orden-pedido-submit-action';
+
+/**
+ * Layout del formulario, elegido por el usuario y recordado en este navegador
+ * (independiente del de la factura). Mismos tres que la factura: clásico,
+ * carga rápida y mostrador.
+ */
+const LAYOUT_KEY = 'cloud-bill:orden-pedido-layout';
+type FormLayout = 'classic' | 'fast' | 'counter';
+/** Preferencia de "precios editables" de la carga rápida: es del usuario, la comparte con la factura. */
+const PRICE_EDIT_KEY = 'cloud-bill:invoice-price-edit';
+
+/**
+ * Borrador local de la orden nueva, por si se cierra la pestaña sin guardar.
+ * Scopeado por empresa y modo fiscal, igual que el de la factura.
+ */
+const localDraftKey = (companyId: string | null | undefined, fiscalMode: string) =>
+  `cloud-bill:orden-pedido-draft:new:${companyId ?? 'sin-empresa'}:${fiscalMode}`;
+const LOCAL_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+
+interface LocalDraft {
+  savedAt: number;
+  customerName: string;
+  itemCount: number;
+  values: Partial<OrdenPedidoFormData>;
+  discountType: '%' | '$';
+  discountValue: number;
+  hasPerItemDiscount: boolean;
+  warehouseId: string | null;
+  exchangeRate: number;
+}
+
+function readLocalDraft(key: string): LocalDraft | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as LocalDraft;
+    if (!draft?.savedAt || Date.now() - draft.savedAt > LOCAL_DRAFT_TTL_MS) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function clearLocalDraft(key: string) {
+  try { localStorage.removeItem(key); } catch { /* noop */ }
+}
+
+interface StockRow {
+  warehouseId: string;
+  variantId?: string | null;
+  quantity: number | string;
+  reservedQuantity: number | string;
+}
+
+/** Disponible = Σ (cantidad − reservado), sin que un nulo envenene la suma con NaN. */
+function sumAvailable(stocks: StockRow[]): number {
+  return stocks.reduce((sum, s) => {
+    const qty = Number(s.quantity);
+    const reserved = Number(s.reservedQuantity);
+    return sum + ((Number.isFinite(qty) ? qty : 0) - (Number.isFinite(reserved) ? reserved : 0));
+  }, 0);
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function errorMessage(error: unknown): string | undefined {
+  return (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+}
 
 const ordenPedidoItemSchema = z.object({
   productId: z.string().optional().nullable(),
@@ -70,6 +154,9 @@ const ordenPedidoSchema = z.object({
 });
 
 type OrdenPedidoFormData = z.output<typeof ordenPedidoSchema>;
+type FormItem = OrdenPedidoFormData['items'][number];
+
+const EMPTY_ITEM: FormItem = { productId: null, description: '', quantity: 1, unitPrice: 0, discountPct: 0, taxRate: 21 };
 
 function SkeletonForm() {
   return (
@@ -104,8 +191,8 @@ export default function OrdenPedidoFormPage() {
   // El cliente elegido con búsqueda server-side no está en `customers`: se
   // cachea para poder resolverlo en la autoselección por cliente.
   const [customerCache, setCustomerCache] = useState<Record<string, Customer>>({});
-  // Productos elegidos por búsqueda remota (pueden no estar en la precarga).
-  const [pickedProducts, setPickedProducts] = useState<Record<string, Product>>({});
+  // Productos elegidos por búsqueda remota o traídos por id (pueden no estar en la precarga).
+  const [productCache, setProductCache] = useState<Record<string, Product>>({});
   const [products, setProducts] = useState<Product[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [resolvedWarehouseId, setResolvedWarehouseId] = useState<string | null>(null);
@@ -115,7 +202,6 @@ export default function OrdenPedidoFormPage() {
   const [isFetching, setIsFetching] = useState(isEditing);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [stockWarnings, setStockWarnings] = useState<Array<{ productName: string; requested: number; available: number }>>([]);
-
 
   /**
    * Cotización de la orden. Antes se mandaba `exchangeRate: 1` fijo aunque la
@@ -153,6 +239,55 @@ export default function OrdenPedidoFormPage() {
   const [createdOp, setCreatedOp] = useState<OrdenPedido | null>(null);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
 
+  const [submitAction, setSubmitAction] = useState<SubmitAction>(() =>
+    localStorage.getItem(SUBMIT_ACTION_KEY) === 'confirm' ? 'confirm' : 'draft'
+  );
+  const submitActionRef = useRef<SubmitAction>(submitAction);
+  const [layout, setLayout] = useState<FormLayout>(() => {
+    const stored = localStorage.getItem(LAYOUT_KEY);
+    return stored === 'fast' || stored === 'counter' ? stored : 'classic';
+  });
+  const [priceEditMode, setPriceEditMode] = useState(() => localStorage.getItem(PRICE_EDIT_KEY) === '1');
+
+  // ── Mostrador: cobro en pantalla ──
+  const [counterPayment, setCounterPayment] = useState<CounterPayment>({
+    method: 'CASH', cashRegisterId: '', bankAccountId: '', reference: '', received: '',
+  });
+  const [cashRegisters, setCashRegisters] = useState<CashRegister[]>([]);
+  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
+  const [lastSale, setLastSale] = useState<CounterLastSale | null>(null);
+  const [paymentDefaultMethod, setPaymentDefaultMethod] = useState<CreateReciboDTO['paymentMethod']>('CASH');
+  // Venta del mostrador cobrada con tarjeta/cheque: espera a que el modal de
+  // cobro confirme para dejar la pantalla lista para la siguiente.
+  const pendingCounterSaleRef = useRef<CounterLastSale | null>(null);
+  const counterDataLoadedRef = useRef(false);
+
+  const chooseLayout = (next: FormLayout) => {
+    setLayout(next);
+    try { localStorage.setItem(LAYOUT_KEY, next); } catch { /* noop */ }
+  };
+  const choosePriceEditMode = (next: boolean) => {
+    setPriceEditMode(next);
+    try { localStorage.setItem(PRICE_EDIT_KEY, next ? '1' : '0'); } catch { /* noop */ }
+  };
+  const chooseAction = (action: SubmitAction) => {
+    setSubmitAction(action);
+    try { localStorage.setItem(SUBMIT_ACTION_KEY, action); } catch { /* noop */ }
+  };
+
+  const fiscalMode = useFiscalModeStore((s) => s.mode);
+  const companyId = useAuthStore((s) => s.user?.companyId ?? null);
+  const draftKey = localDraftKey(companyId, fiscalMode);
+  const isLocalDraftMode = !isEditing && !fromBudget && !fromOrdenPedido;
+  // Se lee de forma sincrónica en el primer render: el auto-guardado no debe
+  // pisar el borrador antes de que el usuario decida si lo restaura.
+  const [pendingDraft, setPendingDraft] = useState<LocalDraft | null>(
+    () => (isLocalDraftMode ? readLocalDraft(draftKey) : null)
+  );
+  // Restaurar un borrador no debe disparar la autoselección por cliente: pisaría
+  // la condición de venta que el usuario había elegido.
+  const skipCustomerAutoForRef = useRef<string | null>(null);
+
   const {
     register, control, handleSubmit, setValue, watch, reset, getValues,
     formState: { errors },
@@ -163,7 +298,7 @@ export default function OrdenPedidoFormPage() {
       saleCondition: 'CONTADO',
       paymentTerms: 'Contado',
       stockBehavior: 'DISCOUNT',
-      items: [{ productId: null, description: '', quantity: 1, unitPrice: 0, discountPct: 0, taxRate: 21 }],
+      items: [{ ...EMPTY_ITEM }],
     },
   });
 
@@ -182,23 +317,18 @@ export default function OrdenPedidoFormPage() {
     setDiscountValue(uniform ? pcts[0] : 0);
   };
 
+  const cacheProducts = (loaded: Array<{ productId?: string | null; product?: Product | null }>) => {
+    const found = loaded.filter((item) => item.productId && item.product);
+    if (found.length === 0) return;
+    setProductCache((prev) => ({
+      ...prev,
+      ...Object.fromEntries(found.map((item) => [item.productId as string, item.product as Product])),
+    }));
+  };
+
   const barcodeRef = useRef<BarcodeProductInputHandle>(null);
 
-  const appendItem = () => append({ productId: null, description: '', quantity: 1, unitPrice: 0, discountPct: 0, taxRate: 21 });
-
-  useFormKeyboardShortcuts({
-    onSubmit: () => handleSubmit(onSubmit)(),
-    onAddItem: appendItem,
-    onCancel: () => setShowExitConfirm(true),
-    onDuplicateLastItem: () => {
-      if (items.length === 0) return;
-      append({ ...items[items.length - 1] });
-    },
-    onDeleteLastItem: () => {
-      if (fields.length > 1) remove(fields.length - 1);
-    },
-    onFocusBarcode: () => barcodeRef.current?.focus(),
-  });
+  const appendItem = () => append({ ...EMPTY_ITEM });
 
   const customerId = watch('customerId') || '';
   const currency = watch('currency') || 'ARS';
@@ -206,11 +336,26 @@ export default function OrdenPedidoFormPage() {
   const items = watch('items');
   const stockBehavior = watch('stockBehavior') || 'DISCOUNT';
 
+  // Ítems de texto libre (sin producto, p. ej. de un presupuesto): solo el
+  // layout clásico tiene la columna de descripción para mostrarlos y editarlos.
+  const hasFreeTextItems = items.some((it) => !it.productId && !!it.description?.trim());
+  // El mostrador es para vender y seguir: no aplica a editar una orden guardada.
+  const effectiveLayout: FormLayout =
+    hasFreeTextItems ? 'classic' : layout === 'counter' && isEditing ? 'classic' : layout;
+
+  const findCustomer = useCallback(
+    (cid: string) => customerCache[cid] ?? customers.find((c) => c.id === cid),
+    [customerCache, customers]
+  );
+  const findProduct = (productId: string | null | undefined) =>
+    productId ? productCache[productId] ?? products.find((p) => p.id === productId) : undefined;
+
   // Auto-fill sale condition from customer
   useEffect(() => {
     if (isEditing) return;
+    if (skipCustomerAutoForRef.current === customerId) { skipCustomerAutoForRef.current = null; return; }
     // El cliente elegido por búsqueda server-side puede no estar en `customers`.
-    const customer = customerCache[customerId] ?? customers.find((c) => c.id === customerId);
+    const customer = findCustomer(customerId);
     if (customer?.saleCondition === 'CUENTA_CORRIENTE') {
       setValue('saleCondition', 'CUENTA_CORRIENTE');
       setValue('paymentTerms', 'Cuenta Corriente');
@@ -224,15 +369,16 @@ export default function OrdenPedidoFormPage() {
   // de lista entra recargado en el comprobante (no toca el precio del producto).
   const timeSurcharge = useTimeSurcharge();
   const salePrice = (price: number) => applyTimeSurcharge(Number(price), timeSurcharge);
+  /** Precio de lista del producto en la moneda de la orden, con el recargo horario. */
+  const listPrice = (product: Product, cur: Currency = currency) =>
+    salePrice(cur === 'USD' ? (product.salePriceUSD ?? 0) : product.price);
 
   // When currency changes, update item prices
   useEffect(() => {
-    if (products.length === 0) return;
     getValues('items').forEach((item, index) => {
-      if (!item.productId) return;
-      const product = products.find((p) => p.id === item.productId);
+      const product = findProduct(item.productId);
       if (!product) return;
-      setValue(`items.${index}.unitPrice`, salePrice(currency === 'USD' ? (product.salePriceUSD ?? 0) : product.price));
+      setValue(`items.${index}.unitPrice`, listPrice(product));
     });
   }, [currency]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -269,14 +415,13 @@ export default function OrdenPedidoFormPage() {
         const defWh = activeWarehouses.find((w) => w.isDefault);
         if (defWh) {
           setHasDefaultWarehouse(true);
-          setResolvedWarehouseId(defWh.id);
+          setResolvedWarehouseId((prev) => prev ?? defWh.id);
         } else if (activeWarehouses.length === 1) {
           // Single warehouse: auto-select silently
           setHasDefaultWarehouse(true);
-          setResolvedWarehouseId(activeWarehouses[0].id);
+          setResolvedWarehouseId((prev) => prev ?? activeWarehouses[0].id);
         } else {
           setHasDefaultWarehouse(false);
-          setResolvedWarehouseId(null);
         }
 
         // Pre-fill from budget if navigated from a presupuesto
@@ -315,6 +460,7 @@ export default function OrdenPedidoFormPage() {
             currency: fromOrdenPedido.currency,
             items: fromOrdenPedido.items.map((item) => ({
               productId: item.productId,
+              variantId: item.variantId ?? null,
               description: item.description,
               detail: item.detail ?? null,
               quantity: Number(item.quantity),
@@ -343,6 +489,7 @@ export default function OrdenPedidoFormPage() {
           navigate(`/orden-pedidos/${id}`);
           return;
         }
+        if ((op as any).warehouseId) setResolvedWarehouseId((op as any).warehouseId);
         reset({
           customerId: op.customerId,
           buyerName: op.buyerName ?? '',
@@ -364,8 +511,10 @@ export default function OrdenPedidoFormPage() {
             taxRate: Number(item.taxRate),
           })),
         });
+        cacheProducts(op.items as Array<{ productId?: string | null; product?: Product | null }>);
         syncDiscountFromItems(op.items);
         setExchangeRate(Number(op.exchangeRate) > 0 ? Number(op.exchangeRate) : 1);
+        if (op.customer && op.customerId) setCustomerCache((prev) => ({ ...prev, [op.customerId as string]: op.customer as Customer }));
       } catch {
         toast.error('Error al cargar orden de pedido');
         navigate('/orden-pedidos');
@@ -374,12 +523,127 @@ export default function OrdenPedidoFormPage() {
       }
     };
     fetchOp();
-  }, [id, isEditing, reset, navigate]);
+  }, [id, isEditing, reset, navigate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Cajas y cuentas del cobro en pantalla: se piden recién al usar el mostrador.
+  useEffect(() => {
+    if (effectiveLayout !== 'counter' || counterDataLoadedRef.current || isOffline()) return;
+    counterDataLoadedRef.current = true;
+    Promise.all([
+      cashRegistersService.getAll(true).catch(() => [] as CashRegister[]),
+      bankService.getAll().catch(() => [] as BankAccount[]),
+      appSettingsService.get().catch(() => null),
+    ]).then(([crs, banks, settings]) => {
+      const activeBanks = banks.filter((b) => b.isActive);
+      setCashRegisters(crs);
+      setBankAccounts(activeBanks);
+      const preferred = settings?.defaultInvoiceCashRegisterId
+        ? crs.find((c) => c.id === settings.defaultInvoiceCashRegisterId)
+        : null;
+      setCounterPayment((prev) => ({
+        ...prev,
+        cashRegisterId: prev.cashRegisterId || preferred?.id || crs[0]?.id || '',
+        bankAccountId: prev.bankAccountId || activeBanks[0]?.id || '',
+      }));
+    });
+  }, [effectiveLayout]);
+
+  // ── Borrador local ──────────────────────────────────────────────────────
+  // Red de seguridad ante el cierre accidental de la pestaña. No reemplaza al
+  // borrador del servidor: ese recién existe cuando se guarda la orden.
+  const draftSnapshot = JSON.stringify({
+    values: watch(), discountType, discountValue, hasPerItemDiscount,
+    warehouseId: resolvedWarehouseId, exchangeRate,
+  });
+
+  useEffect(() => {
+    if (!isLocalDraftMode) return;
+    const snapshot = JSON.parse(draftSnapshot) as Omit<LocalDraft, 'savedAt' | 'customerName' | 'itemCount'>;
+    const draftItems = snapshot.values.items ?? [];
+    // Elegir cliente o cargar un ítem solo puede venir del usuario: sirve para
+    // distinguir una carga real del formulario recién montado.
+    const worthSaving = !!snapshot.values.customerId
+      || draftItems.some((item) => item.productId || item.description?.trim());
+
+    // El banner no congela el auto-guardado: si el usuario lo ignora y arranca
+    // una orden nueva, esa carga pasa a ser el borrador vigente.
+    if (pendingDraft) {
+      if (!worthSaving) return;
+      setPendingDraft(null);
+      return;
+    }
+
+    if (!worthSaving) { clearLocalDraft(draftKey); return; }
+    const timer = setTimeout(() => {
+      const draft: LocalDraft = {
+        ...snapshot,
+        savedAt: Date.now(),
+        customerName: findCustomer(snapshot.values.customerId ?? '')?.name ?? '',
+        itemCount: draftItems.filter((item) => item.productId || item.description?.trim()).length,
+      };
+      try { localStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* quota */ }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [isLocalDraftMode, pendingDraft, draftSnapshot, findCustomer, draftKey]);
+
+  const restoreDraft = () => {
+    if (!pendingDraft) return;
+    skipCustomerAutoForRef.current = pendingDraft.values.customerId ?? '';
+    reset(pendingDraft.values as OrdenPedidoFormData);
+    setDiscountType(pendingDraft.discountType);
+    setDiscountValue(pendingDraft.discountValue);
+    setHasPerItemDiscount(pendingDraft.hasPerItemDiscount);
+    if (pendingDraft.warehouseId) setResolvedWarehouseId(pendingDraft.warehouseId);
+    if (pendingDraft.exchangeRate > 0) setExchangeRate(pendingDraft.exchangeRate);
+    setPendingDraft(null);
+    toast.success('Borrador restaurado');
+  };
+
+  const discardDraft = () => {
+    clearLocalDraft(draftKey);
+    setPendingDraft(null);
+  };
+
+  // ── Stock por fila ──────────────────────────────────────────────────────
+  // Se cachea el stock completo del producto (todos los depósitos y variantes)
+  // y se filtra al mostrar, así cambiar de depósito no vuelve a pedir nada.
+  // Sin conexión sale de la caché local (foto del último sync).
+  const [stockByProduct, setStockByProduct] = useState<Record<string, StockRow[] | 'loading' | 'error'>>({});
+
+  const loadStockFor = async (productId: string) => {
+    if (productId in stockByProduct) return;
+    setStockByProduct((prev) => ({ ...prev, [productId]: 'loading' }));
+    try {
+      const stocks: StockRow[] = isOffline()
+        ? await getStockLocal(productId)
+        : await stockService.getProductStock(productId);
+      setStockByProduct((prev) => ({ ...prev, [productId]: stocks }));
+    } catch {
+      // No se marca 0: no saber cuánto hay no es lo mismo que no haber.
+      setStockByProduct((prev) => ({ ...prev, [productId]: 'error' }));
+    }
+  };
+
+  const effectiveWarehouseId = resolvedWarehouseId ?? '';
+
+  /** Disponible (cantidad − reservado) en el depósito y la variante de la fila. */
+  const stockFor = (productId: string, variantId: string | null):
+    { state: 'loading' | 'error' } | { state: 'ok'; available: number } => {
+    const entry = stockByProduct[productId];
+    if (entry === undefined || entry === 'loading') return { state: 'loading' };
+    if (entry === 'error') return { state: 'error' };
+    return {
+      state: 'ok',
+      available: sumAvailable(entry
+        .filter((s) => (!effectiveWarehouseId || s.warehouseId === effectiveWarehouseId)
+          && (s.variantId ?? null) === variantId)),
+    };
+  };
 
   const [variantsByProduct, setVariantsByProduct] = useState<Record<string, ProductVariant[]>>({});
 
   const loadVariantsFor = async (productId: string) => {
-    if (variantsByProduct[productId]) return;
+    if (variantsByProduct[productId] || isOffline()) return;
     try {
       const list = await productVariantsService.getByProduct(productId);
       setVariantsByProduct((prev) => ({ ...prev, [productId]: list }));
@@ -392,17 +656,18 @@ export default function OrdenPedidoFormPage() {
     const product = picked ?? products.find((p) => p.id === productId);
     setValue(`items.${index}.lots`, undefined);
     if (product) {
-      if (picked) setPickedProducts((prev) => ({ ...prev, [picked.id]: picked }));
+      setProductCache((prev) => ({ ...prev, [product.id]: product }));
       setValue(`items.${index}.productId`, productId);
-      (setValue as any)(`items.${index}.variantId`, null);
+      setValue(`items.${index}.variantId`, null);
       setValue(`items.${index}.description`, product.name);
       setValue(`items.${index}.detail`, null);
-      setValue(`items.${index}.unitPrice`, salePrice(currency === 'USD' ? (product.salePriceUSD ?? 0) : product.price));
+      setValue(`items.${index}.unitPrice`, listPrice(product));
       setValue(`items.${index}.taxRate`, product.taxRate);
       void loadVariantsFor(productId);
+      if (product.trackStock !== false) void loadStockFor(productId);
     } else {
       setValue(`items.${index}.productId`, null);
-      (setValue as any)(`items.${index}.variantId`, null);
+      setValue(`items.${index}.variantId`, null);
     }
   };
 
@@ -410,30 +675,48 @@ export default function OrdenPedidoFormPage() {
     const item = items[index];
     if (!item?.productId) return;
     const variant = (variantsByProduct[item.productId] ?? []).find((v) => v.id === variantId);
-    (setValue as any)(`items.${index}.variantId`, variantId || null);
+    setValue(`items.${index}.variantId`, variantId || null);
+    setValue(`items.${index}.lots`, undefined); // los lotes son por variante
     if (variant && variant.priceOverride !== null && variant.priceOverride !== undefined) {
       setValue(`items.${index}.unitPrice`, salePrice(Number(variant.priceOverride)));
     }
-    if (variant) {
-      const baseDesc = products.find((p) => p.id === item.productId)?.name ?? '';
-      setValue(`items.${index}.description`, `${baseDesc} · ${variant.name}`);
-    }
+    const baseDesc = findProduct(item.productId)?.name ?? '';
+    setValue(`items.${index}.description`, variant ? `${baseDesc} · ${variant.name}` : baseDesc);
   };
 
-  // Se depende del set de productos, no de la cantidad de filas: al editar una
-  // orden de un solo ítem el largo no cambia respecto de la fila vacía inicial
-  // y las variantes nunca se cargaban.
-  const itemProductIdsKey = Array.from(
-    new Set(items.map((it: any) => it.productId).filter(Boolean) as string[])
-  ).join(',');
+  // Pre-cargar variantes y stock cuando hay items con productId (edición,
+  // presupuesto, duplicado o borrador restaurado). Se depende del set de
+  // productos, no de la cantidad de filas.
+  const itemProductIds = Array.from(
+    new Set(items.map((it) => it.productId).filter(Boolean) as string[])
+  );
+  const itemProductIdsKey = itemProductIds.join(',');
 
   useEffect(() => {
-    itemProductIdsKey.split(',').filter(Boolean).forEach((pid) => {
+    itemProductIds.forEach((pid) => {
       if (!variantsByProduct[pid]) void loadVariantsFor(pid);
+      if (!(pid in stockByProduct)) void loadStockFor(pid);
     });
-  }, [itemProductIdsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [itemProductIdsKey]);
+
+  // El catálogo supera la precarga de 1000: un ítem restaurado o traído puede
+  // referir a un producto que no está en memoria. La carga rápida y el
+  // mostrador muestran el nombre como texto, así que hay que traerlo por id.
+  useEffect(() => {
+    if (isOffline()) return;
+    itemProductIds
+      .filter((pid) => !productCache[pid] && !products.some((p) => p.id === pid))
+      .forEach((pid) => {
+        productsService.getById(pid)
+          .then((product) => setProductCache((prev) => (prev[pid] ? prev : { ...prev, [pid]: product })))
+          .catch(() => { /* el nombre queda genérico; no bloquea la carga */ });
+      });
+  }, [itemProductIdsKey, products]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleBarcodeAdd = (product: Product, qty: number = 1) => {
+    setProductCache((prev) => ({ ...prev, [product.id]: product }));
+    if (product.trackStock !== false) void loadStockFor(product.id);
+    void loadVariantsFor(product.id);
     const existingIndex = items.findIndex((item) => item.productId === product.id);
     if (existingIndex >= 0) {
       setValue(`items.${existingIndex}.quantity`, Number(items[existingIndex].quantity) + qty);
@@ -445,16 +728,28 @@ export default function OrdenPedidoFormPage() {
     );
     if (emptyIndex >= 0) {
       setValue(`items.${emptyIndex}.productId`, product.id);
+      setValue(`items.${emptyIndex}.variantId`, null);
       setValue(`items.${emptyIndex}.description`, product.name);
       setValue(`items.${emptyIndex}.quantity`, qty);
-      setValue(`items.${emptyIndex}.unitPrice`, salePrice(product.price));
+      setValue(`items.${emptyIndex}.unitPrice`, listPrice(product));
+      setValue(`items.${emptyIndex}.discountPct`, 0);
       setValue(`items.${emptyIndex}.taxRate`, product.taxRate);
     } else {
-      append({ productId: product.id, description: product.name, quantity: qty, unitPrice: salePrice(product.price), discountPct: 0, taxRate: product.taxRate });
+      append({ productId: product.id, description: product.name, quantity: qty, unitPrice: listPrice(product), discountPct: 0, taxRate: product.taxRate });
     }
   };
 
-  const itemBase = (item: typeof items[0] | undefined) =>
+  const handleQuantityChange = (index: number, quantity: number) => {
+    setValue(`items.${index}.quantity`, quantity);
+  };
+
+  // Mostrador: el precio se edita con IVA incluido; se guarda neto.
+  const handleCounterPriceChange = (index: number, finalPrice: number) => {
+    const taxRate = Number(items[index]?.taxRate) || 0;
+    setValue(`items.${index}.unitPrice`, Math.round((finalPrice / (1 + taxRate / 100)) * 1e6) / 1e6, { shouldDirty: true });
+  };
+
+  const itemBase = (item: FormItem | undefined) =>
     (Number(item?.quantity) || 0) * (Number(item?.unitPrice) || 0);
 
   const subtotalBase = items.reduce((acc, item) => acc + itemBase(item), 0);
@@ -498,10 +793,45 @@ export default function OrdenPedidoFormPage() {
     setDiscountValue(nextValue);
   };
 
+  /**
+   * Descuento tocado desde una línea (carga rápida). Pasa la orden a descuentos
+   * por ítem: el control global recién los vuelve a unificar si el usuario lo usa.
+   */
+  const handleItemDiscountChange = (index: number, pct: number) => {
+    if (!hasPerItemDiscount) {
+      items.forEach((_item, i) => {
+        if (i !== index) setValue(`items.${i}.discountPct`, itemDiscountPct(i));
+      });
+      setHasPerItemDiscount(true);
+      setDiscountValue(0);
+    }
+    setValue(`items.${index}.discountPct`, Math.min(Math.max(pct, 0), 100));
+  };
+
+  const paymentTermsValue =
+    saleCondition === 'CUENTA_CORRIENTE' && watch('paymentTerms') === 'Cuenta Corriente'
+      ? 'CUENTA_CORRIENTE'
+      : (watch('paymentTerms') ?? '');
+
+  const handlePaymentTermsChange = (v: string) => {
+    if (v === 'CUENTA_CORRIENTE') {
+      setValue('saleCondition', 'CUENTA_CORRIENTE');
+      setValue('paymentTerms', 'Cuenta Corriente');
+    } else if (DEFERRED_PAYMENT_DAYS[v]) {
+      setValue('saleCondition', 'CUENTA_CORRIENTE');
+      setValue('paymentTerms', v);
+      const due = new Date();
+      due.setDate(due.getDate() + DEFERRED_PAYMENT_DAYS[v]);
+      setValue('dueDate', due.toISOString().substring(0, 10));
+    } else {
+      setValue('saleCondition', 'CONTADO');
+      setValue('paymentTerms', v || null);
+    }
+  };
+
   // Returns 0 = ok, 1 = amber warning, 2 = red warning
   const getPriceStaleness = (productId: string | null | undefined): 0 | 1 | 2 => {
-    if (!productId) return 0;
-    const product = products.find((p) => p.id === productId);
+    const product = findProduct(productId);
     if (!product?.priceUpdatedAt) return 0;
     const days = Math.floor((Date.now() - new Date(product.priceUpdatedAt).getTime()) / 86_400_000);
     if (days >= priceSettings.stalePriceWarnDays2) return 2;
@@ -509,13 +839,75 @@ export default function OrdenPedidoFormPage() {
     return 0;
   };
 
-  const buildItemDTO = (item: typeof items[0], discountPct: number) => {
+  // El lote se elige solo si la orden descuenta stock (offline se reparten al subir).
+  const canPickLots = stockBehavior === 'DISCOUNT' && !!resolvedWarehouseId && !isOffline();
+  const renderLotPicker = (index: number) => {
+    const item = items[index];
+    if (!canPickLots || !item?.productId || !findProduct(item.productId)?.trackLots) return null;
+    return (
+      <LotPicker
+        productId={item.productId}
+        variantId={item.variantId ?? null}
+        warehouseId={resolvedWarehouseId as string}
+        quantity={Number(item.quantity) || 0}
+        value={item.lots}
+        onChange={(lots) => setValue(`items.${index}.lots`, lots)}
+      />
+    );
+  };
+
+  // Detalle libre de la línea: solo para productos no inventariados (servicios).
+  // Si ya tiene uno (edición) se muestra aunque el producto no esté en memoria.
+  const renderItemDetail = (index: number) => {
+    const item = items[index];
+    if (!item?.productId || (findProduct(item.productId)?.trackStock !== false && !item.detail)) return null;
+    return (
+      <ItemDetailInput
+        value={item.detail}
+        onChange={(value) => setValue(`items.${index}.detail`, value)}
+      />
+    );
+  };
+
+  const renderStockBadge = (index: number) => {
+    const item = items[index];
+    if (!item?.productId || findProduct(item.productId)?.trackStock === false) return null;
+    const stock = stockFor(item.productId, item.variantId ?? null);
+    if (stock.state !== 'ok') {
+      return (
+        <span className="block mt-1 text-[10px] text-gray-300 dark:text-slate-600">
+          {stock.state === 'loading' ? 'Consultando stock…' : 'Stock no disponible'}
+        </span>
+      );
+    }
+    const available = stock.available;
+    const short = (Number(item.quantity) || 0) > available;
+    return (
+      <span
+        title={`Disponible en ${warehouses.find((w) => w.id === effectiveWarehouseId)?.name ?? 'todos los depósitos'} (cantidad menos reservado)`}
+        className={`inline-flex items-center gap-1 mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
+          short
+            ? 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800'
+            : available <= 0
+              ? 'text-gray-500 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600'
+              : 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800'
+        }`}
+      >
+        {short && <AlertTriangle className="w-2.5 h-2.5" />}
+        {available <= 0 ? 'Sin stock' : `Disp. ${formatNumber(available, Number.isInteger(available) ? 0 : 2)}`}
+      </span>
+    );
+  };
+
+  const buildItemDTO = (item: FormItem, discountPct: number) => {
     const base = item.quantity * item.unitPrice;
     const discountAmt = base * (discountPct / 100);
     const subtotal = base - discountAmt;
     const taxAmount = subtotal * (item.taxRate / 100);
     return {
       productId: item.productId || null,
+      // Antes no se mandaba: la orden perdía la variante y el stock salía del producto base.
+      variantId: item.productId ? item.variantId || null : null,
       description: item.description,
       detail: item.detail?.trim() || null,
       quantity: item.quantity,
@@ -529,36 +921,79 @@ export default function OrdenPedidoFormPage() {
     };
   };
 
-  /** Validación de stock contra el backend (el camino de siempre). */
-  const checkStockOnline = async (items: OrdenPedidoFormData['items']) => {
-    const productQuantities = new Map<string, number>();
-    for (const item of items) {
-      if (item.productId) {
-        productQuantities.set(item.productId, (productQuantities.get(item.productId) ?? 0) + item.quantity);
+  /**
+   * Validación de stock contra el backend: mira el depósito de la orden y la
+   * variante de cada línea (antes sumaba todos los depósitos y variantes), y
+   * saltea los productos no inventariados, igual que el servidor.
+   */
+  const checkStockOnline = async (formItems: OrdenPedidoFormData['items']) => {
+    const requested = new Map<string, { productId: string; variantId: string | null; qty: number }>();
+    for (const item of formItems) {
+      if (!item.productId || findProduct(item.productId)?.trackStock === false) continue;
+      const variantId = item.variantId ?? null;
+      const key = `${item.productId}|${variantId ?? ''}`;
+      const entry = requested.get(key);
+      if (entry) entry.qty += Number(item.quantity) || 0;
+      else requested.set(key, { productId: item.productId, variantId, qty: Number(item.quantity) || 0 });
+    }
+    if (requested.size === 0) return [];
+
+    const productIds = Array.from(new Set(Array.from(requested.values(), (r) => r.productId)));
+    const fetched = new Map<string, StockRow[] | null>();
+    await Promise.all(productIds.map(async (productId) => {
+      try {
+        fetched.set(productId, await stockService.getProductStock(productId));
+      } catch {
+        fetched.set(productId, null); // sin dato: no bloquear la venta
+      }
+    }));
+
+    const warnings: Array<{ productName: string; requested: number; available: number }> = [];
+    for (const { productId, variantId, qty } of requested.values()) {
+      const stocks = fetched.get(productId);
+      if (!stocks) continue;
+      const available = sumAvailable(stocks.filter((s) =>
+        (!resolvedWarehouseId || s.warehouseId === resolvedWarehouseId) && (s.variantId ?? null) === variantId));
+      if (qty > available) {
+        const variant = variantId ? (variantsByProduct[productId] ?? []).find((v) => v.id === variantId) : null;
+        warnings.push({
+          productName: `${findProduct(productId)?.name ?? productId}${variant ? ` · ${variant.name}` : ''}`,
+          requested: qty,
+          available,
+        });
       }
     }
-    if (productQuantities.size === 0) return [];
+    return warnings;
+  };
 
-    const checks = await Promise.all(
-      Array.from(productQuantities.entries()).map(async ([productId, requestedQty]) => {
-        try {
-          const stocks = await stockService.getProductStock(productId);
-          const available = stocks.reduce((sum, s) => sum + (Number(s.quantity) - Number(s.reservedQuantity)), 0);
-          return { productId, requestedQty, available };
-        } catch {
-          return { productId, requestedQty, available: Infinity };
-        }
-      })
-    );
-    return checks
-      .filter(({ requestedQty, available }) => requestedQty > available)
-      .map(({ productId, requestedQty, available }) => {
-        const product = products.find((p) => p.id === productId);
-        return { productName: product?.name ?? productId, requested: requestedQty, available };
-      });
+  /** Deja el mostrador listo para la venta siguiente, con el aviso de la que terminó. */
+  const startNewSale = (sale: CounterLastSale) => {
+    pendingCounterSaleRef.current = null;
+    setCreatedOp(null);
+    reset({
+      customerId: '',
+      buyerName: '',
+      buyerDocument: '',
+      saleCondition: 'CONTADO',
+      paymentTerms: 'Contado',
+      stockBehavior: 'DISCOUNT',
+      currency: getValues('currency') || 'ARS',
+      dueDate: undefined,
+      notes: undefined,
+      items: [{ ...EMPTY_ITEM }],
+    });
+    setDiscountType('%');
+    setDiscountValue(0);
+    setHasPerItemDiscount(false);
+    // El stock cacheado ya no refleja lo que se acaba de vender.
+    setStockByProduct({});
+    setCounterPayment((prev) => ({ ...prev, method: 'CASH', reference: '', received: '' }));
+    setLastSale(sale);
   };
 
   const onSubmit = async (data: OrdenPedidoFormData) => {
+    const action = submitActionRef.current;
+    const isCounter = effectiveLayout === 'counter' && !isEditing;
     // Sin conexion no se puede editar una venta ya guardada en el servidor:
     // no la tenemos y no hay forma de resolver el conflicto despues.
     if (isOffline() && isEditing) {
@@ -568,7 +1003,7 @@ export default function OrdenPedidoFormPage() {
 
     if (data.stockBehavior === 'DISCOUNT') {
       // Offline el stock sale de la cache local (foto del último sync);
-      // online se consulta al backend como siempre.
+      // online se consulta al backend.
       const warnings = isOffline()
         ? await checkStockOffline(data.items, resolvedWarehouseId)
         : await checkStockOnline(data.items);
@@ -604,6 +1039,10 @@ export default function OrdenPedidoFormPage() {
           buildItemDTO(item, hasPerItemDiscount ? Number(item.discountPct) || 0 : globalDiscountPct)
         ),
       };
+      const customerName = data.customerId
+        ? findCustomer(data.customerId)?.name ?? null
+        : (data.buyerName?.trim() || null);
+
       // ── Sin conexión: la venta se guarda en la cola local ──────────
       // Toma número provisional y descuenta el stock cacheado. El número
       // definitivo lo asigna el servidor cuando la venta se sube.
@@ -614,39 +1053,172 @@ export default function OrdenPedidoFormPage() {
           warehouseId: resolvedWarehouseId,
           stockBehavior: data.stockBehavior,
           total: grandTotal,
-          customerName: data.customerId
-            ? (customerCache[data.customerId] ??
-               customers.find((c) => c.id === data.customerId))?.name ?? null
-            : (data.buyerName?.trim() || null),
+          customerName,
         });
+        if (isLocalDraftMode) clearLocalDraft(draftKey);
+        if (isCounter) {
+          toast.success(`Venta guardada sin conexión — ${queued.provisionalNumber}. El cobro se registra cuando se suba.`, { duration: 6000 });
+          startNewSale({ id: '', label: `Venta ${queued.provisionalNumber} · sin conexión`, total: round2(grandTotal), change: 0, paid: false });
+          return;
+        }
         toast.success(`Venta guardada sin conexión — ${queued.provisionalNumber}`);
         navigate('/ventas-pendientes');
         return;
       }
 
-      if (isEditing) {
-        await ordenPedidosService.update(id, payload);
-        toast.success('Orden de pedido actualizada');
-        navigate(`/orden-pedidos/${id}`);
-      } else {
-        // budgetId solo al crear: deja navegable la cadena presupuesto → OP
-        const op = await ordenPedidosService.create({ ...payload, budgetId: fromBudget?.id ?? null });
-        // If created from a budget, mark it as CONVERTED
-        if (fromBudget) {
-          await budgetsService.updateStatus(fromBudget.id, { status: 'CONVERTED' }).catch(() => null);
+      let op: OrdenPedido;
+      try {
+        if (isEditing) {
+          op = await ordenPedidosService.update(id, payload);
+        } else {
+          // budgetId solo al crear: deja navegable la cadena presupuesto → OP
+          op = await ordenPedidosService.create({ ...payload, budgetId: fromBudget?.id ?? null });
+          // If created from a budget, mark it as CONVERTED
+          if (fromBudget) {
+            await budgetsService.updateStatus(fromBudget.id, { status: 'CONVERTED' }).catch(() => null);
+          }
         }
-        toast.success('Orden de pedido creada');
-        if (registerPayment && data.saleCondition !== 'CUENTA_CORRIENTE') setCreatedOp(op);
-        else navigate(`/orden-pedidos/${op.id}`);
+        if (isLocalDraftMode) clearLocalDraft(draftKey);
+      } catch (error: unknown) {
+        toast.error(errorMessage(error) || 'Error al guardar orden de pedido');
+        return;
       }
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err.response?.data?.message || 'Error al guardar orden de pedido');
+      const opId = op.id ?? id;
+
+      // Confirmar va después de guardar. Si falla, la orden ya quedó guardada
+      // como borrador: se avisa y se navega al detalle para reintentar.
+      const mustConfirm = action === 'confirm' || isCounter;
+      if (mustConfirm && (op.status ?? 'DRAFT') === 'DRAFT') {
+        try {
+          op = await ordenPedidosService.updateStatus(opId, { status: 'CONFIRMED' });
+        } catch (error: unknown) {
+          toast.error(`${errorMessage(error) || 'Error al confirmar'} — la orden quedó guardada como borrador`, { duration: 8000 });
+          navigate(`/orden-pedidos/${opId}`);
+          return;
+        }
+      }
+
+      if (isCounter) {
+        const total = round2(grandTotal);
+        const sale: CounterLastSale = {
+          id: opId,
+          label: `Orden de pedido ${op.number ?? ''}`.trim(),
+          total,
+          change: 0,
+          paid: false,
+        };
+        if (data.saleCondition === 'CUENTA_CORRIENTE') {
+          toast.success('Orden confirmada a cuenta corriente');
+          startNewSale(sale);
+          return;
+        }
+        const method = counterPayment.method;
+        if (COUNTER_INLINE_METHODS.includes(method)) {
+          try {
+            await ordenPedidosService.pay(opId, {
+              amount: total,
+              paymentMethod: method,
+              cashRegisterId: method === 'CASH' ? counterPayment.cashRegisterId || null : null,
+              bankAccountId: method === 'BANK_TRANSFER' ? counterPayment.bankAccountId || null : null,
+              reference: counterPayment.reference.trim() || null,
+              ...(data.currency === 'USD' ? { exchangeRate: exchangeRate || 1 } : {}),
+            });
+          } catch (error: unknown) {
+            toast.error(
+              `${errorMessage(error) || 'Error al registrar el cobro'} — la orden quedó confirmada: registrá el cobro desde el detalle`,
+              { duration: 8000 }
+            );
+            navigate(`/orden-pedidos/${opId}`);
+            return;
+          }
+          const received = parseAmount(counterPayment.received);
+          toast.success('Venta cobrada');
+          startNewSale({ ...sale, paid: true, change: method === 'CASH' && received > total ? round2(received - total) : 0 });
+          return;
+        }
+        // Tarjeta o cheque: el modal completa el detalle y, al confirmar,
+        // arranca la venta siguiente.
+        pendingCounterSaleRef.current = { ...sale, paid: true };
+        setPaymentDefaultMethod(method);
+        setCreatedOp(op);
+        return;
+      }
+
+      if (isEditing) toast.success(mustConfirm ? 'Orden actualizada y confirmada' : 'Orden de pedido actualizada');
+      else toast.success(mustConfirm ? 'Orden de pedido creada y confirmada' : 'Orden de pedido creada');
+      if (!isEditing && registerPayment && data.saleCondition !== 'CUENTA_CORRIENTE') {
+        setPaymentDefaultMethod('CASH');
+        setCreatedOp(op);
+      } else {
+        navigate(`/orden-pedidos/${opId}`);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
+  /**
+   * React Hook Form enfoca el primer input con error, pero solo los que pasan
+   * por register(): cliente y producto son selects a medida y quedaban afuera,
+   * así que el submit no hacía nada visible si el error estaba fuera de pantalla.
+   */
+  const onInvalid = (formErrors: FieldErrors<OrdenPedidoFormData>) => {
+    const itemErrors = Array.isArray(formErrors.items) ? formErrors.items : [];
+    const itemIndex = itemErrors.findIndex((itemError) => itemError);
+    const targetId = itemIndex >= 0
+      ? `invoice-item-${itemIndex}`
+      : formErrors.customerId || formErrors.buyerDocument ? 'invoice-meta' : null;
+    if (targetId) document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const firstItemError = itemErrors.find((itemError) => itemError);
+    const firstMessage =
+      formErrors.customerId?.message ??
+      formErrors.buyerDocument?.message ??
+      formErrors.items?.message ??
+      (firstItemError?.description ? 'Elegí un producto o escribí la descripción del ítem' : undefined) ??
+      firstItemError?.quantity?.message ??
+      'Revisá los campos marcados en rojo';
+    toast.error(firstMessage);
+  };
+
+  const runSubmit = (action: SubmitAction) => {
+    submitActionRef.current = action;
+    void handleSubmit(onSubmit, onInvalid)();
+  };
+
+  const submitCounter = () => {
+    if (isLoading || createdOp) return;
+    if (saleCondition !== 'CUENTA_CORRIENTE' && !isOffline()) {
+      const { method, received } = counterPayment;
+      if (method === 'CASH' && !counterPayment.cashRegisterId) {
+        toast.error('No hay una caja abierta para registrar el efectivo');
+        return;
+      }
+      if (method === 'BANK_TRANSFER' && !counterPayment.bankAccountId) {
+        toast.error('Elegí la cuenta bancaria de la transferencia');
+        return;
+      }
+      const receivedAmount = parseAmount(received);
+      if (method === 'CASH' && receivedAmount > 0 && receivedAmount < round2(grandTotal)) {
+        toast.error('El efectivo recibido no alcanza para el total');
+        return;
+      }
+    }
+    runSubmit('confirm');
+  };
+
+  useFormKeyboardShortcuts({
+    onSubmit: () => (effectiveLayout === 'counter' && !isEditing ? submitCounter() : runSubmit(submitAction)),
+    onAddItem: appendItem,
+    onCancel: () => setShowExitConfirm(true),
+    onDuplicateLastItem: () => {
+      if (items.length === 0) return;
+      append({ ...items[items.length - 1] });
+    },
+    onDeleteLastItem: () => {
+      if (fields.length > 1) remove(fields.length - 1);
+    },
+    onFocusBarcode: () => barcodeRef.current?.focus(),
+  });
 
   // Solo se cobra una orden confirmada: si nació en borrador se confirma recién
   // al registrar el pago, así cancelar el modal la deja como estaba.
@@ -660,44 +1232,326 @@ export default function OrdenPedidoFormPage() {
       }
       await ordenPedidosService.pay(createdOp.id, data);
       toast.success('Pago registrado');
+      const counterSale = pendingCounterSaleRef.current;
+      if (counterSale) {
+        startNewSale(counterSale);
+        return;
+      }
       navigate(`/orden-pedidos/${createdOp.id}`);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err.response?.data?.message || 'Error al registrar pago');
+      toast.error(errorMessage(error) || 'Error al registrar pago');
     } finally {
       setIsPaymentLoading(false);
     }
   };
 
+  const pageTitle = isEditing ? 'Editar Orden de Pedido'
+    : fromBudget ? `Nueva Orden de Pedido (desde ${fromBudget.number})`
+    : fromOrdenPedido ? `Nueva Orden de Pedido (desde ${fromOrdenPedido.number})`
+    : 'Nueva Orden de Pedido';
+  const backTo = isEditing ? `/orden-pedidos/${id}` : '/orden-pedidos';
+
   if (isFetching) return (
     <div>
-      <PageHeader
-        title={
-          isEditing ? 'Editar Orden de Pedido'
-          : fromBudget ? `Nueva Orden de Pedido (desde ${fromBudget.number})`
-          : fromOrdenPedido ? `Nueva Orden de Pedido (desde ${fromOrdenPedido.number})`
-          : 'Nueva Orden de Pedido'
-        }
-        backTo={isEditing ? `/orden-pedidos/${id}` : '/orden-pedidos'}
-      />
+      <PageHeader title={pageTitle} backTo={backTo} />
       <SkeletonForm />
     </div>
   );
 
+  const submitOptions: Array<SubmitSplitOption<SubmitAction>> = [
+    {
+      value: 'draft',
+      label: isEditing ? 'Guardar cambios' : 'Crear orden',
+      hint: 'Queda en borrador: editable y sin cobrar.',
+      icon: FileText,
+    },
+    {
+      value: 'confirm',
+      label: isEditing ? 'Guardar y confirmar' : 'Crear y confirmar',
+      hint: 'Genera el remito y la deja lista para cobrar o facturar.',
+      icon: CheckCircle2,
+    },
+  ];
+
+  const renderFormActions = (direction: 'stacked' | 'inline') => (
+    <div className={direction === 'stacked' ? 'flex flex-col gap-2.5' : 'flex flex-row-reverse items-center gap-2.5'}>
+      <SubmitSplitButton
+        action={submitAction}
+        options={submitOptions}
+        isLoading={isLoading}
+        onSelect={chooseAction}
+        onSubmit={runSubmit}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        className={direction === 'stacked' ? 'w-full justify-center' : 'justify-center'}
+        onClick={() => setShowExitConfirm(true)}
+      >
+        Cancelar
+      </Button>
+    </div>
+  );
+
+  const paymentToggle = !isEditing && saleCondition !== 'CUENTA_CORRIENTE' ? (
+    <label className="flex items-center gap-3 cursor-pointer">
+      <input
+        type="checkbox"
+        className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+        checked={registerPayment}
+        onChange={(e) => setRegisterPayment(e.target.checked)}
+      />
+      <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Registrar pago al crear</span>
+    </label>
+  ) : null;
+
+  const layoutSwitch = (
+    <div className="flex items-center gap-1 rounded-lg border border-gray-200 dark:border-slate-600 p-0.5 bg-white dark:bg-slate-800">
+      {([
+        ['classic', 'Clásico'],
+        ['fast', 'Carga rápida'],
+        ...(isEditing ? [] : [['counter', 'Mostrador']]),
+      ] as Array<[FormLayout, string]>).map(([value, label]) => {
+        const blocked = hasFreeTextItems && value !== 'classic';
+        return (
+          <button
+            key={value}
+            type="button"
+            disabled={blocked}
+            title={blocked ? 'La orden tiene ítems sin producto: solo se editan en el layout clásico' : undefined}
+            onClick={() => chooseLayout(value)}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              effectiveLayout === value
+                ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300'
+                : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const buyerFields = (compact = false) => !customerId ? (
+    <ConsumidorFinalFields
+      compact={compact}
+      name={watch('buyerName') ?? ''}
+      document={watch('buyerDocument') ?? ''}
+      onNameChange={(v) => setValue('buyerName', v)}
+      onDocumentChange={(v) => setValue('buyerDocument', v, { shouldValidate: !!errors.buyerDocument })}
+      error={errors.buyerDocument?.message}
+    />
+  ) : null;
+
+  const onCustomerChange = (pickedId: string, picked?: Customer) => {
+    if (picked) setCustomerCache((prev) => ({ ...prev, [pickedId]: picked }));
+    setValue('customerId', pickedId || null);
+  };
+
+  const currencyFields = (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <Select
+        label="Moneda"
+        options={CURRENCY_OPTIONS}
+        value={currency}
+        onChange={(value) => setValue('currency', value as Currency)}
+      />
+      {currency === 'USD' && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+            Cotización (USD → ARS)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={exchangeRate || ''}
+              placeholder="0.00"
+              onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 0)}
+              className="w-full px-3 py-2 text-sm text-right rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+            />
+            <button
+              type="button"
+              onClick={fetchDayRate}
+              disabled={rateLoading}
+              className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 disabled:opacity-50"
+            >
+              {rateLoading ? '…' : 'Hoy'}
+            </button>
+          </div>
+          {grandTotal > 0 && exchangeRate > 0 ? (
+            <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">
+              ≈ {formatCurrency(grandTotal * exchangeRate, 'ARS')} (Banco Nación venta, editable)
+            </p>
+          ) : (
+            <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+              Sin cotización la orden queda a 1, y ese valor se copia a la factura y al CAE.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  // Las filas de la carga rápida/mostrador validan el producto; en la OP el
+  // campo requerido es la descripción, que se completa al elegir el producto.
+  const layoutItemErrors = (Array.isArray(errors.items) ? errors.items : []).map((e) => e ? ({
+    productId: e.description ? { message: 'Elegí un producto' } : undefined,
+    quantity: e.quantity,
+    unitPrice: e.unitPrice,
+  }) : undefined);
+  const layoutItems = items.map((it) => ({ ...it, productId: it.productId ?? '' }));
+  const selectedCustomer = findCustomer(customerId);
+
   return (
     <div>
-      <PageHeader
-        title={isEditing ? 'Editar Orden de Pedido' : fromBudget ? `Nueva Orden de Pedido (desde ${fromBudget.number})` : 'Nueva Orden de Pedido'}
-        backTo={isEditing ? `/orden-pedidos/${id}` : '/orden-pedidos'}
-      />
+      <PageHeader title={pageTitle} backTo={backTo} />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      {pendingDraft && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
+          <RotateCcw className="w-4 h-4 text-indigo-500 shrink-0" />
+          <p className="text-sm text-indigo-900 dark:text-indigo-200 min-w-0 flex-1">
+            Quedó una orden de pedido sin terminar
+            {pendingDraft.customerName ? ` de ${pendingDraft.customerName}` : ''}
+            {pendingDraft.itemCount > 0
+              ? ` con ${pendingDraft.itemCount} ${pendingDraft.itemCount === 1 ? 'ítem' : 'ítems'}`
+              : ''}.
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button type="button" size="sm" onClick={restoreDraft}>Restaurar</Button>
+            <button
+              type="button"
+              onClick={discardDraft}
+              className="flex items-center gap-1 text-xs text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-200 px-2 py-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+              Descartar
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-end mb-3">{layoutSwitch}</div>
+
+      <form onSubmit={(e) => { e.preventDefault(); runSubmit(submitAction); }}>
         {timeSurcharge.active && (
           <div className="mb-3 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-900/20 text-xs font-medium text-amber-700 dark:text-amber-300">
             <Clock className="w-4 h-4 flex-shrink-0" />
             Recargo por horario activo: los precios se cargan con +{formatNumber(timeSurcharge.pct)} % ({timeSurcharge.from} a {timeSurcharge.to}).
           </div>
         )}
+        {effectiveLayout === 'counter' ? (
+          <InvoiceCounterLayout
+            customers={customers}
+            customerId={customerId}
+            selectedCustomer={selectedCustomer}
+            onCustomerChange={onCustomerChange}
+            customerError={errors.customerId?.message}
+            buyerFields={buyerFields(true)}
+            currency={currency}
+            warehouses={warehouses}
+            effectiveWarehouseId={effectiveWarehouseId}
+            onWarehouseChange={(v) => setResolvedWarehouseId(v || null)}
+            saleCondition={saleCondition}
+            onSaleConditionChange={(cc) => handlePaymentTermsChange(cc ? 'CUENTA_CORRIENTE' : 'Contado')}
+            products={products}
+            fields={fields}
+            items={layoutItems}
+            itemsError={errors.items?.message}
+            findProduct={findProduct}
+            variantsByProduct={variantsByProduct}
+            stockFor={stockFor}
+            renderItemDetail={renderItemDetail}
+            calcItemAmounts={calcItemAmounts}
+            onAddProduct={handleBarcodeAdd}
+            onQuantityChange={handleQuantityChange}
+            onPriceChange={handleCounterPriceChange}
+            onVariantChange={handleVariantChange}
+            onRemoveItem={remove}
+            onOpenCatalog={() => setShowCatalog(true)}
+            totals={totals}
+            grandTotal={grandTotal}
+            discountType={discountType}
+            discountValue={discountValue}
+            onDiscountChange={setGlobalDiscount}
+            payment={counterPayment}
+            onPaymentChange={(patch) => setCounterPayment((prev) => ({ ...prev, ...patch }))}
+            cashRegisters={cashRegisters}
+            bankAccounts={bankAccounts}
+            submitLabels={isOffline()
+              ? { cc: 'Guardar sin conexión', pay: 'Guardar sin conexión' }
+              : { cc: 'Confirmar a cuenta corriente', pay: 'Cobrar y confirmar' }}
+            lastSaleLinks={{
+              print: (opId) => `/print/orden-pedido/${opId}`,
+              detail: (opId) => (opId ? `/orden-pedidos/${opId}` : '/ventas-pendientes'),
+              detailLabel: 'Ver orden',
+            }}
+            isLoading={isLoading}
+            onSubmit={submitCounter}
+            onSaveDraft={() => runSubmit('draft')}
+            onCancel={() => setShowExitConfirm(true)}
+            lastSale={lastSale}
+            onDismissLastSale={() => setLastSale(null)}
+          />
+        ) : effectiveLayout === 'fast' ? (
+          <InvoiceFastLayout
+            customers={customers}
+            customerId={customerId}
+            selectedCustomer={selectedCustomer}
+            onCustomerChange={onCustomerChange}
+            customerError={errors.customerId?.message}
+            buyerFields={buyerFields()}
+            docLabel="Orden de pedido"
+            docNoun="la orden"
+            currency={currency}
+            showIssueDate={false}
+            dueDateLabel="Fecha de entrega (opcional)"
+            metaExtra={currencyFields}
+            paymentTermsValue={paymentTermsValue}
+            paymentTermsOptions={PAYMENT_TERMS_OPTIONS}
+            onPaymentTermsChange={handlePaymentTermsChange}
+            saleCondition={saleCondition}
+            stockBehavior={stockBehavior}
+            onStockBehaviorChange={(next) => setValue('stockBehavior', next)}
+            warehouses={warehouses}
+            warehouseId={resolvedWarehouseId ?? ''}
+            effectiveWarehouseId={effectiveWarehouseId}
+            onWarehouseChange={(v) => setResolvedWarehouseId(v || null)}
+            register={register as unknown as (name: string) => UseFormRegisterReturn}
+            products={products}
+            fields={fields}
+            items={layoutItems}
+            itemErrors={layoutItemErrors}
+            itemsError={errors.items?.message}
+            findProduct={findProduct}
+            variantsByProduct={variantsByProduct}
+            stockFor={stockFor}
+            renderLotPicker={renderLotPicker}
+            renderItemDetail={renderItemDetail}
+            calcItemAmounts={calcItemAmounts}
+            itemDiscountPct={itemDiscountPct}
+            onProductChange={handleProductChange}
+            onVariantChange={handleVariantChange}
+            onAddProduct={handleBarcodeAdd}
+            onQuantityChange={handleQuantityChange}
+            onItemDiscountChange={handleItemDiscountChange}
+            onRemoveItem={remove}
+            onOpenCatalog={() => setShowCatalog(true)}
+            barcodeSlot={<BarcodeProductInput ref={barcodeRef} products={products} onAdd={handleBarcodeAdd} />}
+            discountType={discountType}
+            discountValue={discountValue}
+            hasPerItemDiscount={hasPerItemDiscount}
+            onGlobalDiscountChange={setGlobalDiscount}
+            totals={totals}
+            grandTotal={grandTotal}
+            priceEditMode={priceEditMode}
+            onPriceEditModeChange={choosePriceEditMode}
+            actions={renderFormActions('inline')}
+            paymentToggle={paymentToggle}
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
 
           {/* ── Left column: items + notes ── */}
@@ -734,6 +1588,7 @@ export default function OrdenPedidoFormPage() {
                     return (
                     <div
                       key={field.id}
+                      id={`invoice-item-${index}`}
                       className="grid grid-cols-1 md:grid-cols-[2fr_3fr_72px_104px_60px_88px_32px] gap-3 items-start py-3"
                     >
                       {/* Product */}
@@ -745,26 +1600,14 @@ export default function OrdenPedidoFormPage() {
                           onChange={(value, picked) => handleProductChange(index, value, picked)}
                           optional
                           serverSearch
+                          stockWarehouseId={effectiveWarehouseId || undefined}
                         />
-                        {(() => {
-                          const pid = items[index]?.productId;
-                          const product = pid ? pickedProducts[pid] ?? products.find((p) => p.id === pid) : undefined;
-                          // Offline no se eligen lotes: se reparten al subir la venta.
-                          if (!pid || !product?.trackLots || stockBehavior !== 'DISCOUNT' || !resolvedWarehouseId || isOffline()) return null;
-                          return (
-                            <LotPicker
-                              productId={pid}
-                              warehouseId={resolvedWarehouseId}
-                              quantity={Number(items[index]?.quantity) || 0}
-                              value={items[index]?.lots}
-                              onChange={(lots) => setValue(`items.${index}.lots`, lots)}
-                            />
-                          );
-                        })()}
+                        {/* Disponible en el depósito y variante de la fila, antes de guardar. */}
+                        {renderStockBadge(index)}
                         {items[index]?.productId && (variantsByProduct[items[index].productId!]?.length ?? 0) > 0 && (
                           <select
                             className="mt-1 w-full border border-violet-200 dark:border-violet-700 rounded-lg px-2 py-1 text-xs bg-violet-50 dark:bg-violet-900/20 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                            value={(items[index] as any)?.variantId ?? ''}
+                            value={items[index]?.variantId ?? ''}
                             onChange={(e) => handleVariantChange(index, e.target.value)}
                           >
                             <option value="">— Sin variante —</option>
@@ -775,6 +1618,7 @@ export default function OrdenPedidoFormPage() {
                             ))}
                           </select>
                         )}
+                        {renderLotPicker(index)}
                       </div>
 
                       {/* Description */}
@@ -785,19 +1629,7 @@ export default function OrdenPedidoFormPage() {
                           {...register(`items.${index}.description`)}
                           error={errors.items?.[index]?.description?.message}
                         />
-                        {(() => {
-                          const pid = items[index]?.productId;
-                          const product = pid ? pickedProducts[pid] ?? products.find((p) => p.id === pid) : undefined;
-                          // Detalle libre: solo productos no inventariados (servicios).
-                          // Si ya tiene uno (edición) se muestra aunque el producto no esté en memoria.
-                          if (!pid || (product?.trackStock !== false && !items[index]?.detail)) return null;
-                          return (
-                            <ItemDetailInput
-                              value={items[index]?.detail}
-                              onChange={(value) => setValue(`items.${index}.detail`, value)}
-                            />
-                          );
-                        })()}
+                        {renderItemDetail(index)}
                       </div>
 
                       {/* Quantity */}
@@ -975,7 +1807,7 @@ export default function OrdenPedidoFormPage() {
           {/* ── Right column: sticky metadata + totals + actions ── */}
           <div className="lg:sticky lg:top-6 space-y-4">
             {/* Metadata card */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+            <div id="invoice-meta" className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Cliente</label>
@@ -991,26 +1823,13 @@ export default function OrdenPedidoFormPage() {
                 <CustomerSearchSelect
                   customers={customers}
                   value={customerId}
-                  onChange={(id, picked) => {
-                    if (picked) setCustomerCache((prev) => ({ ...prev, [id]: picked }));
-                    setValue('customerId', id || null);
-                  }}
+                  onChange={onCustomerChange}
                   clearLabel="Sin cliente (consumidor final)"
                   error={errors.customerId?.message}
                   searchParams={{ isActive: true }}
                   serverSearch
                 />
-                {!customerId && (
-                  <div className="mt-3">
-                    <ConsumidorFinalFields
-                      name={watch('buyerName') ?? ''}
-                      document={watch('buyerDocument') ?? ''}
-                      onNameChange={(v) => setValue('buyerName', v)}
-                      onDocumentChange={(v) => setValue('buyerDocument', v, { shouldValidate: !!errors.buyerDocument })}
-                      error={errors.buyerDocument?.message}
-                    />
-                  </div>
-                )}
+                {!customerId && <div className="mt-3">{buyerFields()}</div>}
               </div>
 
               <Input
@@ -1022,69 +1841,11 @@ export default function OrdenPedidoFormPage() {
               <Select
                 label="Condición de venta"
                 options={PAYMENT_TERMS_OPTIONS}
-                value={
-                  watch('saleCondition') === 'CUENTA_CORRIENTE' && watch('paymentTerms') === 'Cuenta Corriente'
-                    ? 'CUENTA_CORRIENTE'
-                    : (watch('paymentTerms') ?? '')
-                }
-                onChange={(v) => {
-                  if (v === 'CUENTA_CORRIENTE') {
-                    setValue('saleCondition', 'CUENTA_CORRIENTE');
-                    setValue('paymentTerms', 'Cuenta Corriente');
-                  } else if (DEFERRED_PAYMENT_DAYS[v]) {
-                    setValue('saleCondition', 'CUENTA_CORRIENTE');
-                    setValue('paymentTerms', v);
-                    const due = new Date();
-                    due.setDate(due.getDate() + DEFERRED_PAYMENT_DAYS[v]);
-                    setValue('dueDate', due.toISOString().substring(0, 10));
-                  } else {
-                    setValue('saleCondition', 'CONTADO');
-                    setValue('paymentTerms', v || null);
-                  }
-                }}
+                value={paymentTermsValue}
+                onChange={handlePaymentTermsChange}
               />
 
-              <Select
-                label="Moneda"
-                options={CURRENCY_OPTIONS}
-                value={watch('currency') || 'ARS'}
-                onChange={(value) => setValue('currency', value as Currency)}
-              />
-              {currency === 'USD' && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
-                    Cotización (USD → ARS)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      value={exchangeRate || ''}
-                      placeholder="0.00"
-                      onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 0)}
-                      className="w-full px-3 py-2 text-sm text-right rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={fetchDayRate}
-                      disabled={rateLoading}
-                      className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 disabled:opacity-50"
-                    >
-                      {rateLoading ? '…' : 'Hoy'}
-                    </button>
-                  </div>
-                  {grandTotal > 0 && exchangeRate > 0 ? (
-                    <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">
-                      ≈ {formatCurrency(grandTotal * exchangeRate, 'ARS')} (Banco Nación venta, editable)
-                    </p>
-                  ) : (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
-                      Sin cotización la orden queda a 1, y ese valor se copia a la factura y al CAE.
-                    </p>
-                  )}
-                </div>
-              )}
+              {currencyFields}
 
               {/* Stock behavior */}
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
@@ -1149,41 +1910,25 @@ export default function OrdenPedidoFormPage() {
               </div>
             </div>
 
+            {/* Register payment at creation — hidden for CC/deferred */}
+            {paymentToggle && (
+              <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+                {paymentToggle}
+              </div>
+            )}
 
             {/* Actions */}
-            <div className="flex flex-col gap-2.5">
-              {!isEditing && saleCondition !== 'CUENTA_CORRIENTE' && (
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
-                    checked={registerPayment}
-                    onChange={(e) => setRegisterPayment(e.target.checked)}
-                  />
-                  <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Registrar pago al crear</span>
-                </label>
-              )}
-              <Button type="submit" isLoading={isLoading} className="w-full justify-center">
-                {isEditing ? 'Guardar cambios' : 'Crear orden de pedido'}
-                <kbd className="ml-1.5 text-[10px] font-mono font-normal opacity-60 px-1 py-0.5 rounded bg-white/20 border border-white/30 leading-none">Ctrl+↵</kbd>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full justify-center"
-                onClick={() => navigate(isEditing ? `/orden-pedidos/${id}` : '/orden-pedidos')}
-              >
-                Cancelar
-              </Button>
-            </div>
+            {renderFormActions('stacked')}
           </div>
 
         </div>
+        )}
       </form>
 
       <PaymentModal
         open={createdOp !== null}
         onClose={() => {
+          pendingCounterSaleRef.current = null;
           if (createdOp) navigate(`/orden-pedidos/${createdOp.id}`);
           setCreatedOp(null);
         }}
@@ -1192,19 +1937,21 @@ export default function OrdenPedidoFormPage() {
         currency={createdOp?.currency ?? 'ARS'}
         isLoading={isPaymentLoading}
         title="Registrar pago"
+        defaultPaymentMethod={paymentDefaultMethod}
       />
 
       <ConfirmDialog
         isOpen={showExitConfirm}
         onClose={() => setShowExitConfirm(false)}
-        onConfirm={() => navigate(isEditing ? `/orden-pedidos/${id}` : '/orden-pedidos')}
+        onConfirm={() => navigate(backTo)}
         variant="warning"
         title="¿Salir sin guardar?"
-        message="Los cambios que no hayas guardado se perderán."
+        message={isLocalDraftMode
+          ? 'La carga queda guardada en este navegador por 24 horas: al volver a "Nueva orden de pedido" vas a poder restaurarla.'
+          : 'Los cambios que no hayas guardado se perderán.'}
         confirmText="Salir"
         cancelText="Seguir editando"
       />
-
 
       <Modal isOpen={stockWarnings.length > 0} onClose={() => setStockWarnings([])} size="sm">
         <div className="flex flex-col items-center text-center">
@@ -1240,6 +1987,7 @@ export default function OrdenPedidoFormPage() {
         onClose={() => setShowCreateCustomer(false)}
         onCreated={(newCustomer) => {
           setCustomers((prev) => [...prev, newCustomer]);
+          setCustomerCache((prev) => ({ ...prev, [newCustomer.id]: newCustomer }));
           setValue('customerId', newCustomer.id);
           setShowCreateCustomer(false);
         }}

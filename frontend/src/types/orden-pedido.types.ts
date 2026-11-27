@@ -105,6 +105,8 @@ export interface PayOrdenPedidoDTO {
   amount: number;
   paymentMethod: string;
   cashRegisterId?: string | null;
+  /** Cuenta bancaria de una transferencia (genera el movimiento bancario). */
+  bankAccountId?: string | null;
   reference?: string | null;
   bank?: string | null;
   checkDueDate?: string | null;
