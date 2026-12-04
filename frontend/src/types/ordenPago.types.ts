@@ -42,6 +42,8 @@ export interface OrdenPagoPayment {
   amount: number;
   cashRegisterId: string | null;
   cashRegisterName?: string | null;
+  bankAccountId?: string | null;
+  bankAccountName?: string | null;
   bank: string | null;
   reference: string | null;
 }
@@ -51,6 +53,7 @@ export interface CreateOrdenPagoPaymentDTO {
   method: Exclude<PaymentMethod, 'CHECK'>;
   amount: number;
   cashRegisterId?: string | null;
+  bankAccountId?: string | null;
   bank?: string | null;
   reference?: string | null;
 }

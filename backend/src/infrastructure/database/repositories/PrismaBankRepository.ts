@@ -71,6 +71,14 @@ export class PrismaBankRepository implements IBankRepository {
     if ((used?.n ?? 0) > 0) {
       throw new AppError('La cuenta tiene movimientos y no se puede eliminar. Desactivala para dejar de usarla.', 400);
     }
+    // Órdenes de pago (aunque todavía no estén pagadas) que transfieren desde
+    // esta cuenta: la FK no deja borrarla y saldría un 500.
+    const [inOps] = await prisma.$queryRaw<{ n: number }[]>`
+      SELECT COUNT(*)::int AS n FROM orden_pago_payments WHERE "bankAccountId" = ${id}
+    `;
+    if ((inOps?.n ?? 0) > 0) {
+      throw new AppError('La cuenta está usada en órdenes de pago y no se puede eliminar. Desactivala para dejar de usarla.', 400);
+    }
     await prisma.$executeRaw`DELETE FROM bank_accounts WHERE id = ${id} AND "companyId" = ${companyId}`;
   }
 

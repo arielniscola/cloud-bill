@@ -21,6 +21,12 @@ const ARCA_IMPUESTO_BY_TYPE: Record<string, string> = {
   IVA:       '767',
 };
 
+// Forma de pago ya normalizada, antes de insertarla en orden_pago_payments.
+type PaymentLineDraft = {
+  method: string; amount: number; cashRegisterId?: string | null;
+  bankAccountId?: string | null; bank?: string | null; reference?: string | null;
+};
+
 type RawOrdenPago = {
   id: string; number: string; supplierId: string; userId: string;
   cashRegisterId: string | null; companyId: string; date: Date;
@@ -28,6 +34,7 @@ type RawOrdenPago = {
   paymentMethod: string; reference: string | null; bank: string | null;
   checkDueDate: Date | null; notes: string | null; status: string;
   retentionAmount: any;
+  fiscalMode?: string | null;
   createdAt: Date; updatedAt: Date;
   supplierName?: string; supplierCuit?: string | null;
   userName?: string;
@@ -66,6 +73,8 @@ function mapOrdenPago(row: RawOrdenPago, items: RawItem[]): OrdenPagoWithRelatio
     notes: row.notes,
     status: row.status as any,
     retentionAmount: row.retentionAmount ?? (0 as any),
+    // Sin esto, débitos bancarios y movimientos del pago salían siempre FORMAL.
+    fiscalMode: row.fiscalMode ?? 'FORMAL',
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     supplier: row.supplierName
@@ -215,17 +224,21 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
 
     const paymentRows = await prisma.$queryRaw<{
       id: string; ordenPagoId: string; method: string; amount: any; cashRegisterId: string | null;
-      cashRegisterName: string | null; bank: string | null; reference: string | null;
+      cashRegisterName: string | null; bankAccountId: string | null; bankAccountName: string | null;
+      bank: string | null; reference: string | null;
     }[]>`
-      SELECT p.id, p."ordenPagoId", p.method, p.amount, p."cashRegisterId", cr.name AS "cashRegisterName", p.bank, p.reference
+      SELECT p.id, p."ordenPagoId", p.method, p.amount, p."cashRegisterId", cr.name AS "cashRegisterName",
+             p."bankAccountId", ba.name AS "bankAccountName", p.bank, p.reference
       FROM "orden_pago_payments" p
       LEFT JOIN "cash_registers" cr ON cr.id = p."cashRegisterId"
+      LEFT JOIN "bank_accounts" ba ON ba.id = p."bankAccountId"
       WHERE p."ordenPagoId" = ${id}
       ORDER BY p."createdAt" ASC, p.method ASC
     `;
     const payments: OrdenPagoPaymentLine[] = paymentRows.map((p) => ({
       id: p.id, ordenPagoId: p.ordenPagoId, method: p.method, amount: p.amount,
-      cashRegisterId: p.cashRegisterId, cashRegisterName: p.cashRegisterName, bank: p.bank, reference: p.reference,
+      cashRegisterId: p.cashRegisterId, cashRegisterName: p.cashRegisterName,
+      bankAccountId: p.bankAccountId, bankAccountName: p.bankAccountName, bank: p.bank, reference: p.reference,
     }));
 
     const op = { ...mapOrdenPago(rows[0], items), cheques, ajustes, retenciones, payments };
@@ -368,14 +381,14 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       : 0;
     const totalAmount = baseAmount + ajustesNet + onAccountAmount;
     if (totalAmount <= 0) {
-      throw new Error('El total a pagar debe ser mayor a 0 luego de aplicar los ajustes');
+      throw new AppError('El total a pagar debe ser mayor a 0 luego de aplicar los ajustes', 400);
     }
     // Retenciones: a diferencia de los ajustes NO tocan `totalAmount` (las facturas
     // se cancelan por el bruto). Solo reducen el egreso real de dinero.
     const retenciones = data.retenciones ?? [];
     const retentionAmount = Math.round(retenciones.reduce((s, r) => s + r.amount, 0) * 100) / 100;
     if (retentionAmount > totalAmount + 0.005) {
-      throw new Error('Las retenciones no pueden superar el total a pagar');
+      throw new AppError('Las retenciones no pueden superar el total a pagar', 400);
     }
 
     // ── Formas de pago ──────────────────────────────────────────────────────
@@ -421,7 +434,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
         const invRows = await tx.$queryRaw<{ id: string; purchaseId: string }[]>`
           SELECT id, "purchaseId" FROM "purchase_invoices" WHERE id = ${item.purchaseInvoiceId}
         `;
-        if (!invRows[0]) throw new Error(`Purchase invoice ${item.purchaseInvoiceId} not found`);
+        if (!invRows[0]) throw new AppError('Factura de compra no encontrada', 404);
         const invoice = invRows[0];
 
         const itemId = await tx.$queryRaw<{ id: string }[]>`SELECT gen_random_uuid()::text AS id`;
@@ -464,8 +477,8 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       // Formas de pago
       for (const l of lines) {
         await tx.$executeRaw`
-          INSERT INTO "orden_pago_payments" ("id", "ordenPagoId", "method", "amount", "cashRegisterId", "bank", "reference")
-          VALUES (gen_random_uuid()::text, ${opId}, ${l.method}, ${l.amount}, ${l.cashRegisterId ?? null}, ${l.bank ?? null}, ${l.reference ?? null})
+          INSERT INTO "orden_pago_payments" ("id", "ordenPagoId", "method", "amount", "cashRegisterId", "bankAccountId", "bank", "reference")
+          VALUES (gen_random_uuid()::text, ${opId}, ${l.method}, ${l.amount}, ${l.cashRegisterId ?? null}, ${l.bankAccountId ?? null}, ${l.bank ?? null}, ${l.reference ?? null})
         `;
       }
 
@@ -486,7 +499,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
    */
   private async _buildPaymentLines(
     data: CreateOrdenPagoInput, net: number, companyId: string,
-  ): Promise<{ lines: { method: string; amount: number; cashRegisterId?: string | null; bank?: string | null; reference?: string | null }[]; attachCheques: boolean }> {
+  ): Promise<{ lines: PaymentLineDraft[]; attachCheques: boolean }> {
     const enCartera = data.chequesEnCartera ?? [];
     const propios = data.chequesPropios ?? [];
 
@@ -505,14 +518,16 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       };
     }
 
-    const lines: { method: string; amount: number; cashRegisterId?: string | null; bank?: string | null; reference?: string | null }[] =
+    const lines: PaymentLineDraft[] =
       (data.payments ?? []).map((p) => ({
         method: p.method,
         amount: round2(p.amount),
         cashRegisterId: p.method === 'CASH' ? (p.cashRegisterId ?? null) : null,
+        bankAccountId: p.method === 'BANK_TRANSFER' ? (p.bankAccountId ?? null) : null,
         bank: p.bank ?? null,
         reference: p.reference ?? null,
       }));
+    await this._assertBankAccounts(lines, companyId, data.currency ?? 'ARS');
 
     let chequesTotal = propios.reduce((s, c) => s + c.amount, 0);
     const { chequeIds, reciboIds } = splitCarteraIds(enCartera);
@@ -544,6 +559,96 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       );
     }
     return { lines, attachCheques: enCartera.length > 0 || propios.length > 0 };
+  }
+
+  /**
+   * Las cuentas elegidas en las transferencias tienen que ser de la empresa,
+   * estar activas y estar en la moneda de la OP (el débito se registra por el
+   * mismo importe, sin conversión).
+   */
+  private async _assertBankAccounts(lines: PaymentLineDraft[], companyId: string, currency: string): Promise<void> {
+    const ids = [...new Set(lines.map((l) => l.bankAccountId).filter((v): v is string => !!v))];
+    if (ids.length === 0) return;
+    const rows = await prisma.$queryRaw<{ id: string; name: string; currency: string; isActive: boolean }[]>`
+      SELECT id, name, currency, "isActive" FROM "bank_accounts"
+      WHERE id IN (${Prisma.join(ids)}) AND "companyId" = ${companyId}
+    `;
+    for (const id of ids) {
+      const acc = rows.find((r) => r.id === id);
+      if (!acc) throw new AppError('Cuenta bancaria no encontrada', 404);
+      if (!acc.isActive) throw new AppError(`La cuenta bancaria "${acc.name}" está inactiva`, 400);
+      if (acc.currency !== currency) {
+        throw new AppError(`La cuenta bancaria "${acc.name}" es en ${acc.currency} y la orden de pago en ${currency}`, 400);
+      }
+    }
+  }
+
+  /**
+   * Cada transferencia con cuenta elegida debita esa cuenta (movimiento DEBIT
+   * con ordenPagoId + saldo). Idempotente: si la OP ya tiene débitos no repite.
+   */
+  private async _createBankDebits(op: OrdenPagoWithRelations, tx: Prisma.TransactionClient): Promise<void> {
+    const transfers = (op.payments ?? []).filter((p) => p.method === 'BANK_TRANSFER' && p.bankAccountId);
+    if (transfers.length === 0) return;
+    const existing = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "bank_movements" WHERE "ordenPagoId" = ${op.id} LIMIT 1
+    `;
+    if (existing.length > 0) return;
+    const fiscalMode = (op as any).fiscalMode ?? 'FORMAL';
+    const supplierName = op.supplier?.name ? ` - ${op.supplier.name}` : '';
+    for (const p of transfers) {
+      const amount = Number(p.amount);
+      // La cuenta se validó al crear la OP, pero pudo desactivarse en el medio.
+      const [acc] = await tx.$queryRaw<{ name: string; isActive: boolean }[]>`
+        SELECT name, "isActive" FROM "bank_accounts"
+        WHERE id = ${p.bankAccountId} AND "companyId" = ${op.companyId}
+        FOR UPDATE
+      `;
+      if (!acc) throw new AppError('Cuenta bancaria no encontrada', 404);
+      if (!acc.isActive) {
+        throw new AppError(`La cuenta bancaria "${acc.name}" está desactivada. Reactivala o anulá la orden de pago y cargala con otra cuenta.`, 400);
+      }
+      const touched = await tx.$executeRaw`
+        UPDATE "bank_accounts" SET balance = balance - ${amount}, "updatedAt" = NOW()
+        WHERE id = ${p.bankAccountId} AND "companyId" = ${op.companyId}
+      `;
+      if (touched === 0) throw new AppError('Cuenta bancaria no encontrada', 404);
+      await tx.$executeRaw`
+        INSERT INTO "bank_movements" (
+          id, "bankAccountId", type, amount, description, date,
+          "ordenPagoId", "companyId", "fiscalMode", "createdAt", "updatedAt"
+        ) VALUES (
+          gen_random_uuid()::text, ${p.bankAccountId}, 'DEBIT', ${amount},
+          ${`Orden de Pago ${op.number}${supplierName}${p.reference ? ` (op. ${p.reference})` : ''}`},
+          NOW(), ${op.id}, ${op.companyId}, ${fiscalMode}, NOW(), NOW()
+        )
+      `;
+    }
+  }
+
+  /** Anular una OP pagada devuelve a cada cuenta lo que su transferencia debitó. */
+  private async _reverseBankDebits(op: OrdenPagoWithRelations, tx: Prisma.TransactionClient): Promise<void> {
+    const debits = await tx.$queryRaw<{ id: string; bankAccountId: string; amount: any; fiscalMode: string }[]>`
+      SELECT id, "bankAccountId", amount, "fiscalMode" FROM "bank_movements"
+      WHERE "ordenPagoId" = ${op.id} AND type = 'DEBIT'
+    `;
+    for (const d of debits) {
+      const amount = Number(d.amount);
+      await tx.$executeRaw`
+        UPDATE "bank_accounts" SET balance = balance + ${amount}, "updatedAt" = NOW()
+        WHERE id = ${d.bankAccountId}
+      `;
+      // La reversa no lleva ordenPagoId: así un re-pago no la toma como débito.
+      await tx.$executeRaw`
+        INSERT INTO "bank_movements" (
+          id, "bankAccountId", type, amount, description, date,
+          "companyId", "fiscalMode", "createdAt", "updatedAt"
+        ) VALUES (
+          gen_random_uuid()::text, ${d.bankAccountId}, 'CREDIT', ${amount},
+          ${`Anulación Orden de Pago ${op.number}`}, NOW(), ${op.companyId}, ${d.fiscalMode}, NOW(), NOW()
+        )
+      `;
+    }
   }
 
   /**
@@ -616,7 +721,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
         FOR UPDATE OF r
       `;
       const r = rows[0];
-      if (!r) throw new Error('El cheque seleccionado no está disponible en cartera para endosar');
+      if (!r) throw new AppError('El cheque seleccionado no está disponible en cartera para endosar', 400);
       const number = await allocateDocumentNumber('CHEQUE', companyId, { tx });
       await client.$executeRaw`
         INSERT INTO "cheques" ("id", "number", "type", "checkNumber", "bank", "amount", "currency", "dueDate",
@@ -636,7 +741,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
           AND "type" = 'INGRESO' AND "status" = 'PENDING' AND "ordenPagoId" IS NULL
       `;
       if (!rows[0]) {
-        throw new Error(`El cheque seleccionado no está disponible en cartera para endosar`);
+        throw new AppError(`El cheque seleccionado no está disponible en cartera para endosar`, 400);
       }
       await client.$executeRaw`
         UPDATE "cheques"
@@ -745,7 +850,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
 
   async pay(id: string): Promise<OrdenPagoWithRelations> {
     const op = await this.findById(id);
-    if (!op) throw new Error('OrdenPago not found');
+    if (!op) throw new AppError('Orden de pago no encontrada', 404);
 
     // Lecturas previas (no necesitan la transacción)
     const isPagoACuenta = op.items.length === 0;
@@ -780,6 +885,9 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       if ((isPagoACuenta || hasCuentaCorriente || onAccountAmount > 0) && existingMovement.length === 0) {
         await this._createPaymentMovements(op, { isPagoACuenta, hasCuentaCorriente, onAccountAmount }, tx);
       }
+
+      // Transferencias: debitan la cuenta bancaria elegida.
+      await this._createBankDebits(op, tx);
     }, { timeout: 30000 });
 
     return this.findById(id) as Promise<OrdenPagoWithRelations>;
@@ -787,7 +895,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
 
   async cancel(id: string): Promise<OrdenPago> {
     const op = await this.findById(id);
-    if (!op) throw new Error('OrdenPago not found');
+    if (!op) throw new AppError('Orden de pago no encontrada', 404);
 
     // Only revert financial movements if the OP was already PAID
     if (op.status !== 'PAID') {
@@ -839,6 +947,9 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
       if (shouldReverseMovement) {
         await this.cancelSupplierMovement(id, tx);
       }
+
+      // Las transferencias vuelven a las cuentas bancarias que debitaron.
+      await this._reverseBankDebits(op, tx);
     }, { timeout: 30000 });
 
     const rows = await prisma.$queryRaw<RawOrdenPago[]>`

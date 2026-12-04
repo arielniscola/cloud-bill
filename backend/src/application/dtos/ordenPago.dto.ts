@@ -49,6 +49,7 @@ export const ordenPagoPaymentSchema = z.object({
   method:         z.enum(['CASH', 'BANK_TRANSFER', 'CARD', 'MERCADO_PAGO', 'COMPENSACION']),
   amount:         z.number().positive('El importe de cada forma de pago debe ser mayor a 0'),
   cashRegisterId: z.string().optional().nullable(),   // solo CASH
+  bankAccountId:  z.string().optional().nullable(),   // solo BANK_TRANSFER: cuenta propia que se debita
   bank:           z.string().optional().nullable(),
   reference:      z.string().optional().nullable(),
 });

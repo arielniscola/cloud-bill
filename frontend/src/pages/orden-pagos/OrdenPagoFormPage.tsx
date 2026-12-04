@@ -7,13 +7,14 @@ import {
   PageHeader, BancoSelect, AccountSearchSelect, ChequeNumberInput, SupplierSearchSelect,
   useBancos, findBancoByName, joinChequeNumber, parseChequeNumber, formatChequeNumber,
 } from '../../components/shared';
-import { ordenPagosService, suppliersService, purchasesService, cashRegistersService, accountingService } from '../../services';
+import { ordenPagosService, suppliersService, purchasesService, cashRegistersService, accountingService, bankService } from '../../services';
 import chequeEgresosService from '../../services/cheque-egresos.service';
 import chequerasService from '../../services/chequeras.service';
 import { useFeatures } from '../../hooks/useFeatures';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { OP_PAYMENT_METHOD_OPTIONS, RETENTION_TYPE_OPTIONS, RETENTION_BASE_OPTIONS } from '../../utils/constants';
 import type { Supplier, CashRegister } from '../../types';
+import type { BankAccount } from '../../types/bank.types';
 import type { SupplierRetention, RetentionBase } from '../../types/supplier.types';
 import type { RetentionType } from '../../types/purchase.types';
 import type { CarteraCheque } from '../../types/cheque.types';
@@ -42,6 +43,7 @@ interface PayLine {
   method: PayMethod;
   amount: string;
   cashRegisterId: string;
+  bankAccountId: string;   // solo transferencia: cuenta propia que se debita
   bank: string;
   reference: string;
 }
@@ -97,7 +99,7 @@ export default function OrdenPagoFormPage() {
   // Formas de pago. La primera se completa sola con el neto hasta que el usuario
   // toque algún importe o agregue otra (autoFill).
   const [payLines, setPayLines]             = useState<PayLine[]>([
-    { method: 'CASH', amount: '', cashRegisterId: '', bank: '', reference: '' },
+    { method: 'CASH', amount: '', cashRegisterId: '', bankAccountId: '', bank: '', reference: '' },
   ]);
   const [autoFill, setAutoFill]             = useState(true);
   const [showCheques, setShowCheques]       = useState(false);   // cheques cargados (se abrió su panel alguna vez)
@@ -123,6 +125,7 @@ export default function OrdenPagoFormPage() {
   const [suppliers, setSuppliers]           = useState<Supplier[]>([]);
   const [invoices, setInvoices]             = useState<PendingPurchaseInvoice[]>([]);
   const [cashRegisters, setCashRegisters]   = useState<CashRegister[]>([]);
+  const [bankAccounts, setBankAccounts]     = useState<BankAccount[]>([]);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
 
   // Pago con cheques
@@ -136,9 +139,11 @@ export default function OrdenPagoFormPage() {
     Promise.all([
       suppliersService.getAll({ limit: 1000, isActive: true }),
       cashRegistersService.getAll(),
-    ]).then(([s, cr]) => {
+      bankService.getAll().catch(() => [] as BankAccount[]),
+    ]).then(([s, cr, banks]) => {
       setSuppliers(s.data);
       setCashRegisters(cr);
+      setBankAccounts(banks.filter((b) => b.isActive));
       // Caja por defecto para las líneas en efectivo que todavía no eligieron una.
       if (cr.length > 0) {
         setPayLines((prev) => prev.map((l) => (l.method === 'CASH' && !l.cashRegisterId ? { ...l, cashRegisterId: cr[0].id } : l)));
@@ -406,7 +411,21 @@ export default function OrdenPagoFormPage() {
   const linesTotal = round2(payLines.reduce((s, l) => s + (Number(l.amount) || 0), 0));
   const assigned   = round2(linesTotal + chequesTotal);
   const difference = round2(netToPay - assigned);   // > 0 falta, < 0 sobra
+  // Cuentas que puede debitar una transferencia: las de la moneda de la OP.
+  const opBankAccounts = bankAccounts.filter((b) => b.currency === effectiveCurrency);
   const balanced   = Math.abs(difference) <= 0.01;
+
+  // Al cambiar la moneda (pago a cuenta ARS ↔ USD) una transferencia podía
+  // quedar con la cuenta de la moneda anterior: el select la mostraba vacía,
+  // la validación la daba por buena y el backend rechazaba el alta.
+  const opBankAccountIds = opBankAccounts.map((b) => b.id).join(',');
+  useEffect(() => {
+    if (bankAccounts.length === 0) return;
+    const valid = new Set(opBankAccountIds ? opBankAccountIds.split(',') : []);
+    setPayLines((prev) => (prev.some((l) => l.bankAccountId && !valid.has(l.bankAccountId))
+      ? prev.map((l) => (l.bankAccountId && !valid.has(l.bankAccountId) ? { ...l, bankAccountId: '', bank: '' } : l))
+      : prev));
+  }, [opBankAccountIds, bankAccounts.length]);
 
   // Mientras no se toque nada, la única línea absorbe el neto (menos los cheques).
   useEffect(() => {
@@ -427,6 +446,15 @@ export default function OrdenPagoFormPage() {
       // Solo el efectivo sale de una caja; al pasar a efectivo se propone la primera.
       if (patch.method && patch.method !== 'CASH') next.cashRegisterId = '';
       if (patch.method === 'CASH' && !next.cashRegisterId && cashRegisters[0]) next.cashRegisterId = cashRegisters[0].id;
+      // Solo la transferencia debita una cuenta bancaria; si hay una sola, se propone.
+      if (patch.method && patch.method !== 'BANK_TRANSFER') next.bankAccountId = '';
+      if (patch.method === 'BANK_TRANSFER' && !next.bankAccountId && opBankAccounts.length === 1) {
+        next.bankAccountId = opBankAccounts[0].id;
+        next.bank = opBankAccounts[0].bank;
+      }
+      if ('bankAccountId' in patch) {
+        next.bank = bankAccounts.find((b) => b.id === patch.bankAccountId)?.bank ?? next.bank;
+      }
       return next;
     }));
   };
@@ -435,7 +463,10 @@ export default function OrdenPagoFormPage() {
     // La nueva línea arranca con lo que falta (si falta algo), en transferencia.
     setPayLines((prev) => [...prev, {
       method: 'BANK_TRANSFER', amount: difference > 0 ? difference.toFixed(2) : '',
-      cashRegisterId: '', bank: '', reference: '',
+      cashRegisterId: '',
+      bankAccountId: opBankAccounts.length === 1 ? opBankAccounts[0].id : '',
+      bank: opBankAccounts.length === 1 ? opBankAccounts[0].bank : '',
+      reference: '',
     }]);
   };
   const removeLine = (idx: number) => {
@@ -539,12 +570,18 @@ export default function OrdenPagoFormPage() {
       toast.error('Cada forma de pago necesita un importe mayor a 0');
       return;
     }
+    // Con cuentas cargadas, cada transferencia tiene que decir de cuál sale.
+    if (opBankAccounts.length > 0 && payLines.some((l) => l.method === 'BANK_TRANSFER' && Number(l.amount) > 0 && !opBankAccounts.some((b) => b.id === l.bankAccountId))) {
+      toast.error('Elegí la cuenta bancaria de cada transferencia');
+      return;
+    }
     const payments: CreateOrdenPagoPaymentDTO[] = payLines
       .filter((l) => Number(l.amount) > 0)
       .map((l) => ({
         method: l.method,
         amount: round2(Number(l.amount)),
         cashRegisterId: l.method === 'CASH' ? (l.cashRegisterId || null) : null,
+        bankAccountId: l.method === 'BANK_TRANSFER' ? (l.bankAccountId || null) : null,
         bank: l.bank || null,
         reference: l.reference.trim() || null,
       }));
@@ -1309,6 +1346,37 @@ export default function OrdenPagoFormPage() {
                   <option value="">Sin caja</option>
                   {cashRegisters.map((cr) => <option key={cr.id} value={cr.id}>{cr.name}</option>)}
                 </select>
+              ) : l.method === 'BANK_TRANSFER' ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    aria-label="Cuenta bancaria"
+                    value={l.bankAccountId}
+                    onChange={(e) => updateLine(idx, { bankAccountId: e.target.value })}
+                    className="w-full min-w-0 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">{opBankAccounts.length === 0 ? `Sin cuentas en ${effectiveCurrency}` : 'Cuenta bancaria…'}</option>
+                    {opBankAccounts.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name} · {b.bank}{b.accountNumber ? ` · ${b.accountNumber}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    aria-label="Referencia / N° operación"
+                    value={l.reference}
+                    onChange={(e) => updateLine(idx, { reference: e.target.value })}
+                    placeholder="N° operación"
+                    className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  {l.bankAccountId && (() => {
+                    const acc = opBankAccounts.find((b) => b.id === l.bankAccountId);
+                    return acc ? (
+                      <p className="col-span-2 text-[11px] text-gray-500 dark:text-slate-400">
+                        Saldo: <span className="tabular-nums">{formatCurrency(Number(acc.balance), acc.currency as any)}</span> · se debita al pagar la OP
+                      </p>
+                    ) : null;
+                  })()}
+                </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <BancoSelect value={l.bank} onChange={(v) => updateLine(idx, { bank: v })} />

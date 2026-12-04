@@ -230,7 +230,7 @@ export default function OrdenPagoDetailPage() {
                     <div key={p.id} className="flex items-center gap-3 text-sm">
                       <span className="font-medium text-gray-800 dark:text-slate-200 w-44">{OP_PAYMENT_METHOD_LABELS[p.method] ?? p.method}</span>
                       <span className="text-xs text-gray-400 dark:text-slate-500 flex-1 truncate">
-                        {[p.cashRegisterName && `Caja: ${p.cashRegisterName}`, p.bank, p.reference].filter(Boolean).join(' · ')}
+                        {[p.cashRegisterName && `Caja: ${p.cashRegisterName}`, p.bankAccountName && `Cuenta: ${p.bankAccountName}`, p.bank, p.reference].filter(Boolean).join(' · ')}
                         {p.method === 'CHECK' && `${op.cheques?.length ?? 0} cheque${(op.cheques?.length ?? 0) !== 1 ? 's' : ''}`}
                       </span>
                       <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{formatCurrency(Number(p.amount), op.currency as any)}</span>

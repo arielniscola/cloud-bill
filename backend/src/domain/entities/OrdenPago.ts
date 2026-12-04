@@ -50,6 +50,7 @@ export interface OrdenPago {
   // Total retenido. `amount` es el bruto imputado a las facturas; el egreso
   // real de caja/banco es `amount - retentionAmount`.
   retentionAmount: Decimal;
+  fiscalMode?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -62,6 +63,8 @@ export interface OrdenPagoPaymentLine {
   amount: Decimal;
   cashRegisterId: string | null;
   cashRegisterName?: string | null;
+  bankAccountId: string | null;
+  bankAccountName?: string | null;
   bank: string | null;
   reference: string | null;
 }
@@ -165,6 +168,7 @@ export interface CreateOrdenPagoPaymentInput {
   method: 'CASH' | 'BANK_TRANSFER' | 'CARD' | 'MERCADO_PAGO' | 'COMPENSACION';
   amount: number;
   cashRegisterId?: string | null;
+  bankAccountId?: string | null;
   bank?: string | null;
   reference?: string | null;
 }
