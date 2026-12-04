@@ -70,7 +70,8 @@ describe('Flujo crítico: facturación recurrente (abonos)', () => {
     expect(run2.body.data.generated).toBe(0);
 
     // La factura generada existe, es DRAFT y con el total correcto (2 × 10000 × 1.21)
-    const invoices = await api.get('/api/invoices?limit=50').set(auth(A));
+    // Filtrado por cliente: con la suite completa la empresa A supera las 50 facturas.
+    const invoices = await api.get(`/api/invoices?limit=50&customerId=${customerId}`).set(auth(A));
     expectStatus(invoices, 200);
     const generated = (invoices.body.data as Array<any>).filter(
       (i) => i.customerId === customerId && i.status === 'DRAFT'
