@@ -3,6 +3,8 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../database/prisma';
 import { NotFoundError } from '../../../shared/errors/AppError';
 import { arsFactorSql } from '../../../shared/utils/money';
+import { container } from '../../../container';
+import type { IWarehouseRepository } from '../../../domain/repositories/IWarehouseRepository';
 
 // A pesos con la cotización del comprobante (en ARS siempre 1).
 const fxSql = arsFactorSql;
@@ -158,4 +160,159 @@ export class ProductOverviewController {
       });
     } catch (error) { next(error); }
   }
+
+  /**
+   * GET /products/:id/stock-breakdown?variantId= — existencias para el modal
+   * de factura / orden de pedido: stock, reservado y disponible por depósito,
+   * y qué comprobantes retienen lo reservado.
+   *
+   * Las reservas no dejan movimiento (solo suben `stocks.reservedQuantity`), así
+   * que se reconstruyen desde los comprobantes que reservan:
+   *  - facturas RESERVE emitidas que no vienen de una OP ni de remitos (la de OP
+   *    no reserva: la reserva es de la OP);
+   *  - órdenes de pedido RESERVE no canceladas.
+   * Cada una retiene lo pedido menos lo que ya resolvieron sus remitos RESERVE:
+   * lo entregado (salió del stock) y, si el remito se anuló, todo lo del remito
+   * (la anulación liberó lo pendiente). Lo que `stocks` tenga reservado y no se
+   * pueda atribuir (datos viejos, otro modo fiscal) va como `unattributed`.
+   * Sin `variantId` suma todas las variantes del producto.
+   */
+  async stockBreakdown(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const companyId = req.companyId!;
+      const productId = req.params.id;
+      // variantId=<id>: esa variante · variantId=none: sin variante (lo que
+      // descuenta una línea sin variante elegida) · ausente: todas sumadas.
+      const rawVariant = typeof req.query.variantId === 'string' && req.query.variantId ? req.query.variantId : null;
+      const noVariant = rawVariant === 'none';
+      const variantId = noVariant ? null : rawVariant;
+
+      const [product] = await prisma.$queryRaw<{ id: string; name: string; sku: string | null; barcode: string | null; trackStock: boolean; hasVariants: boolean }[]>`
+        SELECT p.id, p.name, p.sku, p.barcode, p."trackStock",
+               EXISTS (SELECT 1 FROM product_variants v WHERE v."productId" = p.id) AS "hasVariants"
+        FROM products p WHERE p.id = ${productId} AND p."companyId" = ${companyId}`;
+      if (!product) throw new NotFoundError('Producto');
+
+      const stockVariant = variantId ? Prisma.sql`AND s."variantId" = ${variantId}`
+        : noVariant ? Prisma.sql`AND s."variantId" IS NULL` : Prisma.empty;
+      const itemVariant = (alias: string) =>
+        variantId ? Prisma.sql`AND ${Prisma.raw(alias)}."variantId" = ${variantId}`
+          : noVariant ? Prisma.sql`AND ${Prisma.raw(alias)}."variantId" IS NULL` : Prisma.empty;
+
+      // Depósitos activos de la empresa (aunque no tengan fila de stock) más los
+      // inactivos que todavía tienen algo.
+      const warehouses = await prisma.$queryRaw<{
+        warehouseId: string; warehouseName: string; isDefault: boolean; isActive: boolean;
+        quantity: number; reserved: number; minQuantity: number | null;
+      }[]>`
+        SELECT w.id AS "warehouseId", w.name AS "warehouseName", w."isDefault", w."isActive",
+               COALESCE(SUM(s.quantity), 0)::float AS quantity,
+               COALESCE(SUM(s."reservedQuantity"), 0)::float AS reserved,
+               MAX(s."minQuantity")::float AS "minQuantity"
+        FROM warehouses w
+        LEFT JOIN stocks s ON s."warehouseId" = w.id AND s."productId" = ${productId} ${stockVariant}
+        WHERE w."companyId" = ${companyId}
+        GROUP BY w.id, w.name, w."isDefault", w."isActive"
+        HAVING w."isActive" OR COALESCE(SUM(s.quantity), 0) <> 0 OR COALESCE(SUM(s."reservedQuantity"), 0) <> 0
+        ORDER BY w."isDefault" DESC, w.name`;
+
+      const warehouseRepo = container.resolve<IWarehouseRepository>('WarehouseRepository');
+      const defaultWarehouseId = (await warehouseRepo.findDefaultOrFirstActive(companyId))?.id ?? null;
+
+      const fiscal = req.fiscalMode ?? null;
+      const invFiscal = fiscal ? Prisma.sql`AND i."fiscalMode" = ${fiscal}` : Prisma.empty;
+      const opFiscal = fiscal ? Prisma.sql`AND op."fiscalMode" = ${fiscal}` : Prisma.empty;
+
+      const docs = await prisma.$queryRaw<{
+        kind: 'INVOICE' | 'ORDEN_PEDIDO'; id: string; number: string; date: Date;
+        customerName: string | null; warehouseId: string | null; ordered: number; resolved: number;
+      }[]>`
+        SELECT 'INVOICE' AS kind, i.id, i.number, i.date, c.name AS "customerName",
+               COALESCE(i."warehouseId", ${defaultWarehouseId}) AS "warehouseId",
+               SUM(ii.quantity)::float AS ordered,
+               COALESCE((
+                 SELECT SUM(CASE WHEN r.status::text = 'CANCELLED' THEN ri.quantity ELSE ri."deliveredQuantity" END)
+                 FROM remito_items ri JOIN remitos r ON r.id = ri."remitoId"
+                 WHERE r."invoiceId" = i.id AND r."stockBehavior"::text = 'RESERVE'
+                   AND ri."productId" = ${productId} ${itemVariant('ri')}
+               ), 0)::float AS resolved
+        FROM invoice_items ii
+        JOIN invoices i ON i.id = ii."invoiceId"
+        LEFT JOIN customers c ON c.id = i."customerId"
+        WHERE ii."productId" = ${productId} ${itemVariant('ii')}
+          AND i."companyId" = ${companyId} ${invFiscal}
+          AND i."stockBehavior" = 'RESERVE'
+          AND i.type::text LIKE 'FACTURA%'
+          AND i.status::text NOT IN ('CANCELLED', 'DRAFT')
+          AND i."ordenPedidoId" IS NULL
+          AND NOT EXISTS (SELECT 1 FROM remitos rb WHERE rb."billedInvoiceId" = i.id)
+        GROUP BY i.id, i.number, i.date, c.name, i."warehouseId"
+        UNION ALL
+        SELECT 'ORDEN_PEDIDO' AS kind, op.id, op.number, op.date, c.name AS "customerName",
+               COALESCE(op."warehouseId", ${defaultWarehouseId}) AS "warehouseId",
+               SUM(opi.quantity)::float AS ordered,
+               COALESCE((
+                 SELECT SUM(CASE WHEN r.status::text = 'CANCELLED' THEN ri.quantity ELSE ri."deliveredQuantity" END)
+                 FROM remito_items ri JOIN remitos r ON r.id = ri."remitoId"
+                 WHERE r."ordenPedidoId" = op.id AND r."stockBehavior"::text = 'RESERVE'
+                   AND ri."productId" = ${productId} ${itemVariant('ri')}
+               ), 0)::float AS resolved
+        FROM orden_pedido_items opi
+        JOIN orden_pedidos op ON op.id = opi."ordenPedidoId"
+        LEFT JOIN customers c ON c.id = op."customerId"
+        WHERE opi."productId" = ${productId} ${itemVariant('opi')}
+          AND op."companyId" = ${companyId} ${opFiscal}
+          AND op."stockBehavior" = 'RESERVE'
+          AND op.status <> 'CANCELLED'
+        GROUP BY op.id, op.number, op.date, c.name, op."warehouseId"
+        ORDER BY date`;
+
+      const whName = new Map(warehouses.map((w) => [w.warehouseId, w.warehouseName]));
+      const reservations = docs
+        .map((d) => ({
+          kind: d.kind,
+          id: d.id,
+          number: d.number,
+          date: d.date,
+          customerName: d.customerName,
+          warehouseId: d.warehouseId,
+          warehouseName: d.warehouseId ? whName.get(d.warehouseId) ?? null : null,
+          quantity: round2(d.ordered - d.resolved),
+        }))
+        .filter((r) => r.quantity > 0);
+
+      const attributed = new Map<string, number>();
+      for (const r of reservations) {
+        if (r.warehouseId) attributed.set(r.warehouseId, (attributed.get(r.warehouseId) ?? 0) + r.quantity);
+      }
+      const unattributed = warehouses
+        .map((w) => ({
+          warehouseId: w.warehouseId,
+          warehouseName: w.warehouseName,
+          quantity: round2(w.reserved - (attributed.get(w.warehouseId) ?? 0)),
+        }))
+        .filter((u) => u.quantity > 0);
+
+      const rows = warehouses.map((w) => ({ ...w, available: round2(w.quantity - w.reserved) }));
+      const totals = rows.reduce(
+        (a, w) => ({ quantity: a.quantity + w.quantity, reserved: a.reserved + w.reserved, available: a.available + w.available }),
+        { quantity: 0, reserved: 0, available: 0 },
+      );
+
+      res.json({
+        status: 'success',
+        data: {
+          product,
+          variantId: noVariant ? 'none' : variantId,
+          defaultWarehouseId,
+          warehouses: rows,
+          totals: { quantity: round2(totals.quantity), reserved: round2(totals.reserved), available: round2(totals.available) },
+          reservations,
+          unattributed,
+        },
+      });
+    } catch (error) { next(error); }
+  }
 }
+
+const round2 = (n: number) => Math.round(n * 100) / 100;

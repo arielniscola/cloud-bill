@@ -137,6 +137,26 @@ export interface PriceOperationItem extends PriceChangeValues {
 }
 
 // ── Ficha del producto (GET /products/:id/overview) ──────────────
+/** GET /products/:id/stock-breakdown — modal de existencias de factura / OP. */
+export interface ProductStockBreakdown {
+  product: { id: string; name: string; sku: string | null; barcode: string | null; trackStock: boolean; hasVariants: boolean };
+  /** Variante consultada; 'none' = solo el stock sin variante; null = todas sumadas. */
+  variantId: string | null;
+  defaultWarehouseId: string | null;
+  warehouses: {
+    warehouseId: string; warehouseName: string; isDefault: boolean; isActive: boolean;
+    quantity: number; reserved: number; available: number; minQuantity: number | null;
+  }[];
+  totals: { quantity: number; reserved: number; available: number };
+  /** Comprobantes que retienen lo reservado (cantidad pendiente de entregar). */
+  reservations: {
+    kind: 'INVOICE' | 'ORDEN_PEDIDO'; id: string; number: string; date: string;
+    customerName: string | null; warehouseId: string | null; warehouseName: string | null; quantity: number;
+  }[];
+  /** Reservado en `stocks` que no se pudo atribuir a un comprobante visible. */
+  unattributed: { warehouseId: string; warehouseName: string; quantity: number }[];
+}
+
 export interface ProductOverview {
   stock: { warehouseId: string; warehouseName: string; quantity: number; reserved: number; minQuantity: number | null }[];
   movements: {

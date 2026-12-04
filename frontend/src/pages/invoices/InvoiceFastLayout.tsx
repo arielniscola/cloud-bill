@@ -101,6 +101,8 @@ export interface InvoiceFastLayoutProps {
   renderItemDetail?: (index: number) => ReactNode;
   stockFor: (productId: string, variantId: string | null) =>
     { state: 'loading' | 'error' } | { state: 'ok'; available: number };
+  /** Abre el modal de existencias de la línea. */
+  onShowStock?: (index: number) => void;
   calcItemAmounts: (index: number) => { base: number; discount: number; net: number; tax: number; total: number };
   itemDiscountPct: (index: number) => number;
   onProductChange: (index: number, productId: string, picked?: Product) => void;
@@ -151,7 +153,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
     warehouses, warehouseId, effectiveWarehouseId, onWarehouseChange,
     needsCustomerId = false, buyerFields, cashIdThreshold = 0, dateAdvanceWarning = false, advanceDaysLimit = 0,
     register, products, fields, items, itemErrors, itemsError,
-    findProduct, variantsByProduct, stockFor, renderLotPicker, renderItemDetail, calcItemAmounts, itemDiscountPct,
+    findProduct, variantsByProduct, stockFor, onShowStock, renderLotPicker, renderItemDetail, calcItemAmounts, itemDiscountPct,
     onProductChange, onVariantChange, onAddProduct, onQuantityChange,
     onItemDiscountChange, onLineTotalChange, onRemoveItem, onOpenCatalog, onOpenImport, barcodeSlot,
     discountType, discountValue, hasPerItemDiscount, onGlobalDiscountChange,
@@ -219,9 +221,12 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
     const requested = Number(item.quantity) || 0;
     const short = requested > stock.available;
     return (
-      <span
-        title={`Disponible en ${warehouseName ?? 'el depósito'} (cantidad menos reservado)`}
-        className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border leading-tight ${
+      <button
+        type="button"
+        onClick={() => onShowStock?.(index)}
+        disabled={!onShowStock}
+        title={`Disponible en ${warehouseName ?? 'el depósito'} (cantidad menos reservado). Clic para ver existencias.`}
+        className={`inline-flex items-center gap-1 text-[11px] font-semibold enabled:cursor-pointer enabled:hover:ring-2 enabled:hover:ring-indigo-300 px-2 py-0.5 rounded-full border leading-tight ${
           short
             ? 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800'
             : stock.available <= 0
@@ -237,7 +242,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
           : stock.available <= 0
             ? 'Sin stock'
             : `Disp. ${formatNumber(stock.available, Number.isInteger(stock.available) ? 0 : 2)}`}
-      </span>
+      </button>
     );
   };
 

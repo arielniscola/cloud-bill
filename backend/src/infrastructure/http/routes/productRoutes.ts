@@ -45,6 +45,8 @@ router.post('/price-history/operations/:ref/revert', requireRoles('ADMIN', 'SELL
 router.get('/', validate({ query: productQuerySchema }), productController.findAll);
 router.get('/:id/price-history', priceHistoryController.byProduct);
 router.get('/:id/overview', overviewController.overview);
+// Existencias por depósito + quién tiene reservado (modal de factura / OP).
+router.get('/:id/stock-breakdown', overviewController.stockBreakdown);
 router.get('/:id', productController.findById);
 router.put('/:id', requireRoles('ADMIN', 'SELLER'), validate({ body: updateProductSchema }), productController.update);
 router.delete('/:id', requireRoles('ADMIN', 'SELLER'), productController.delete);

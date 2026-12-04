@@ -10,6 +10,7 @@ import type {
   PriceOperation,
   PriceOperationItem,
   ProductOverview,
+  ProductStockBreakdown,
 } from '../types';
 import { resizeImage } from '../utils/imageResize';
 
@@ -63,6 +64,14 @@ export const productsService = {
   /** Recalcula el costo en pesos de todos los productos con costo en USD (sin `rate` usa la cotización del día). */
   async getOverview(id: string): Promise<ProductOverview> {
     const response = await api.get<ApiResponse<ProductOverview>>(`/products/${id}/overview`);
+    return response.data.data;
+  },
+
+  /** Stock / reservado / disponible por depósito y quién tiene reservado. variantId 'none' = sin variante; omitido = todas. */
+  async getStockBreakdown(id: string, variantId?: string | null): Promise<ProductStockBreakdown> {
+    const response = await api.get<ApiResponse<ProductStockBreakdown>>(`/products/${id}/stock-breakdown`, {
+      params: variantId ? { variantId } : undefined,
+    });
     return response.data.data;
   },
 

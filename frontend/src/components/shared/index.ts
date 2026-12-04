@@ -5,6 +5,7 @@ export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as CcImputationsPanel } from './CcImputationsPanel';
 export { default as LineTotalInput } from './LineTotalInput';
 export { default as PriceListLookupModal } from './PriceListLookupModal';
+export { default as ProductStockModal } from './ProductStockModal';
 export type { ImputationRow, ImputationLine } from './CcImputationsPanel';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { Plus, Trash2, Calculator, AlertTriangle, Info, ClipboardList, Search, FileText, Send, Zap, RotateCcw, X, Clock, Tags } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Select, Textarea, Modal } from '../../components/ui';
-import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, ImportFromOPModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton, LineTotalInput, PriceListLookupModal } from '../../components/shared';
+import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, ImportFromOPModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton, LineTotalInput, PriceListLookupModal, ProductStockModal } from '../../components/shared';
 import { unitPriceFromFinal, unitPriceFromLineTotal } from '../../utils/finalPrice';
 import type { ImportedItem } from '../../components/shared';
 import type { BarcodeProductInputHandle } from '../../components/shared';
@@ -230,6 +230,8 @@ export default function InvoiceFormPage() {
   const navigate = useNavigate();
   // Lista de precios en modo consulta (no modifica nada).
   const [priceListOpen, setPriceListOpen] = useState(false);
+  // Fila cuyo modal de existencias está abierto (null = cerrado).
+  const [stockModalIndex, setStockModalIndex] = useState<number | null>(null);
   const location = useLocation();
   const { id } = useParams();
   const isEditing = !!id;
@@ -1445,6 +1447,17 @@ export default function InvoiceFormPage() {
         }
       />
       <PriceListLookupModal isOpen={priceListOpen} onClose={() => setPriceListOpen(false)} />
+      <ProductStockModal
+        isOpen={stockModalIndex !== null && !!items[stockModalIndex]?.productId}
+        onClose={() => setStockModalIndex(null)}
+        productId={stockModalIndex !== null ? items[stockModalIndex]?.productId ?? null : null}
+        variantId={stockModalIndex !== null ? items[stockModalIndex]?.variantId ?? null : null}
+        variantName={stockModalIndex !== null && items[stockModalIndex]?.productId
+          ? variantsByProduct[items[stockModalIndex].productId]?.find((v) => v.id === items[stockModalIndex]?.variantId)?.name ?? null
+          : null}
+        warehouseId={effectiveWarehouseId || null}
+        requestedQty={stockModalIndex !== null ? Number(items[stockModalIndex]?.quantity) || 0 : 0}
+      />
 
       {pendingDraft && (
         <div className="mb-4 flex flex-wrap items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
@@ -1508,6 +1521,7 @@ export default function InvoiceFormPage() {
             findProduct={findProduct}
             variantsByProduct={variantsByProduct}
             stockFor={stockFor}
+            onShowStock={setStockModalIndex}
             renderItemDetail={renderItemDetail}
             calcItemAmounts={calcItemAmounts}
             onAddProduct={handleBarcodeAdd}
@@ -1584,6 +1598,7 @@ export default function InvoiceFormPage() {
             findProduct={findProduct}
             variantsByProduct={variantsByProduct}
             stockFor={stockFor}
+            onShowStock={setStockModalIndex}
             renderLotPicker={renderLotPicker}
             renderItemDetail={renderItemDetail}
             calcItemAmounts={calcItemAmounts}
@@ -1697,9 +1712,11 @@ export default function InvoiceFormPage() {
                           const requested = Number(items[index]?.quantity) || 0;
                           const short = requested > available;
                           return (
-                            <span
-                              title={`Disponible en ${warehouses.find((w) => w.id === effectiveWarehouseId)?.name ?? 'el depósito'} (cantidad menos reservado)`}
-                              className={`inline-flex items-center gap-1 mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
+                            <button
+                              type="button"
+                              onClick={() => setStockModalIndex(index)}
+                              title={`Disponible en ${warehouses.find((w) => w.id === effectiveWarehouseId)?.name ?? 'el depósito'} (cantidad menos reservado). Clic para ver existencias.`}
+                              className={`inline-flex items-center gap-1 mt-1 cursor-pointer hover:ring-2 hover:ring-indigo-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
                                 short
                                   ? 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800'
                                   : available <= 0
@@ -1711,7 +1728,7 @@ export default function InvoiceFormPage() {
                               {available <= 0
                                 ? 'Sin stock'
                                 : `Disp. ${formatNumber(available, Number.isInteger(available) ? 0 : 2)}`}
-                            </span>
+                            </button>
                           );
                         })()}
                         {items[index]?.productId && (variantsByProduct[items[index].productId]?.length ?? 0) > 0 && (

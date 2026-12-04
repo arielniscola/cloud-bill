@@ -63,6 +63,8 @@ interface Props {
   variantsByProduct: Record<string, ProductVariant[]>;
   stockFor: (productId: string, variantId: string | null) =>
     { state: 'loading' | 'error' } | { state: 'ok'; available: number };
+  /** Abre el modal de existencias de la línea. */
+  onShowStock?: (index: number) => void;
   /** Detalle libre de la línea (servicios), o null. */
   renderItemDetail?: (index: number) => ReactNode;
   calcItemAmounts: (index: number) => { total: number; net?: number; tax?: number };
@@ -210,7 +212,7 @@ export default function InvoiceCounterLayout(props: Props) {
     type = '', typeOptions = [], onTypeChange, isTypeC = false, currency = 'ARS',
     warehouses, effectiveWarehouseId, onWarehouseChange,
     saleCondition, onSaleConditionChange, needsCustomerId = false, buyerFields, cashIdThreshold = 0,
-    products, fields, items, itemsError, findProduct, variantsByProduct, stockFor, renderItemDetail, calcItemAmounts,
+    products, fields, items, itemsError, findProduct, variantsByProduct, stockFor, onShowStock, renderItemDetail, calcItemAmounts,
     onAddProduct, onQuantityChange, onPriceChange, onUnitPriceChange, onTaxRateChange, onLineTotalChange, onVariantChange, onRemoveItem, onOpenCatalog,
     totals, grandTotal, discountType, discountValue, onDiscountChange,
     payment, onPaymentChange, cashRegisters, bankAccounts,
@@ -614,9 +616,16 @@ export default function InvoiceCounterLayout(props: Props) {
                       <p className="text-xs font-mono text-gray-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
                         <span>{product?.barcode || product?.sku}</span>
                         {stock?.state === 'ok' && (
-                          <span className={clsx(stock.available - qty < 0 ? 'text-red-600 dark:text-red-400' : stock.available - qty <= 2 ? 'text-amber-600 dark:text-amber-400' : '')}>
+                          <button
+                            type="button"
+                            onClick={() => onShowStock?.(index)}
+                            disabled={!onShowStock}
+                            title="Ver existencias por depósito"
+                            className={clsx('enabled:underline enabled:decoration-dotted enabled:underline-offset-2 enabled:hover:text-indigo-600 dark:enabled:hover:text-indigo-400',
+                              stock.available - qty < 0 ? 'text-red-600 dark:text-red-400' : stock.available - qty <= 2 ? 'text-amber-600 dark:text-amber-400' : '')}
+                          >
                             · Stock {formatNumber(stock.available, 0)}
-                          </span>
+                          </button>
                         )}
                       </p>
                       {variants.length > 0 && (
