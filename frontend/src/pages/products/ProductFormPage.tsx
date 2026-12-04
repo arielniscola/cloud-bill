@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -142,9 +142,19 @@ function IvaSelector({
   );
 }
 
+// Margen sobre el precio de venta sin IVA: precio = costo / (1 − margen).
+// Un margen de 100% o más no tiene precio posible.
+const priceFromMarginPct = (cost: number, m: number) => Math.round((cost / (1 - m / 100)) * 100) / 100;
+const marginPctOf = (cost: number, price: number) => ((price - cost) / price) * 100;
+
+// Margen con hasta 2 decimales, sin ceros de más (30 → "30", 33.5 → "33.5").
+const formatMarginPct = (m: number) => String(Math.round(m * 100) / 100);
+
 // ── Price preview card ───────────────────────────────────────────
 function PricePreview({ cost, price, taxRate }: { cost: number; price: number; taxRate: number }) {
   const margin = price > 0 && cost >= 0 ? price - cost : null;
+  // Margen SOBRE EL PRECIO DE VENTA SIN IVA (criterio de todo el sistema):
+  // costo 70 / precio 100 → 30%. Mismo cálculo que el input "Margen".
   const marginPct = margin !== null && price > 0 ? (margin / price) * 100 : null;
   const pvpFinal = price * (1 + taxRate / 100);
 
@@ -168,7 +178,7 @@ function PricePreview({ cost, price, taxRate }: { cost: number; price: number; t
       <div>
         <p className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">Margen %</p>
         <p className={`text-sm font-bold ${marginColor}`}>
-          {marginPct !== null ? `${marginPct.toFixed(1)}%` : '—'}
+          {marginPct !== null ? `${formatMarginPct(marginPct)}%` : '—'}
         </p>
       </div>
       <div>
@@ -386,17 +396,40 @@ export default function ProductFormPage() {
 
   // Derived margin state — not saved, just a calculation helper
   const [marginPct, setMarginPct] = useState<string>('');
+  // Precio que calculó el propio input de margen. Cuando el precio cambia por
+  // eso no se recalcula el margen: el precio está redondeado a centavos y el
+  // margen recalculado no da exacto lo tipeado (costo 1,23 con 17% → 1,48 → 16,89%),
+  // así que pisaba el input mientras se escribía.
+  const priceFromMargin = useRef<number | null>(null);
+  // El último que tocó el usuario entre margen y precio. Si fue el margen y
+  // después cambia el costo, se mantiene el margen y se recalcula el precio.
+  const lastEdited = useRef<'margin' | 'price' | null>(null);
+  const prevCost = useRef<number>(Number(cost));
 
   // Sync margin display when cost/price change externally
   useEffect(() => {
     const c = Number(cost);
     const p = Number(price);
+    const costChanged = c !== prevCost.current;
+    prevCost.current = c;
+    const m = parseFloat(marginPct);
+    if (costChanged && lastEdited.current === 'margin' && c > 0 && !isNaN(m) && m >= 0 && m < 100) {
+      const next = priceFromMarginPct(c, m);
+      if (Math.abs(next - p) >= 0.005) {
+        priceFromMargin.current = next;
+        setValue('price', next, { shouldValidate: true });
+      }
+      return;
+    }
+    if (priceFromMargin.current !== null && Math.abs(p - priceFromMargin.current) < 0.005) return;
+    priceFromMargin.current = null;
     if (c > 0 && p > 0) {
-      setMarginPct(((( p - c) / c) * 100).toFixed(2).replace(/\.00$/, ''));
+      setMarginPct(formatMarginPct(marginPctOf(c, p)));
     } else {
       setMarginPct('');
     }
-  }, [cost, price]);
+  // marginPct y setValue fuera a propósito: solo reacciona a cambios de costo o precio.
+  }, [cost, price]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load dropdowns
   useEffect(() => {
@@ -734,26 +767,33 @@ export default function ProductFormPage() {
                       Margen
                     </label>
                     <div className="relative">
+                      {/* Sin min/max/step: es un campo auxiliar (no se guarda) y el
+                          form no tiene noValidate, así que un margen calculado
+                          negativo o de 100 % bloqueaba el guardado del producto. */}
                       <input
                         type="number"
-                        step="0.01"
-                        min="0"
+                        step="any"
                         placeholder="0.00"
                         value={marginPct}
                         onChange={(e) => {
                           const m = e.target.value;
+                          lastEdited.current = 'margin';
                           setMarginPct(m);
                           const c = Number(cost);
                           const mNum = parseFloat(m);
-                          if (c > 0 && !isNaN(mNum) && mNum >= 0) {
-                            setValue('price', Math.round(c * (1 + mNum / 100) * 100) / 100, { shouldValidate: true });
+                          if (c > 0 && !isNaN(mNum) && mNum >= 0 && mNum < 100) {
+                            const p = priceFromMarginPct(c, mNum);
+                            priceFromMargin.current = p;
+                            setValue('price', p, { shouldValidate: true });
                           }
                         }}
                         className="w-full px-3 py-2 pr-8 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 dark:text-slate-500 pointer-events-none">%</span>
                     </div>
-                    <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">Calcula el precio</p>
+                    <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">
+                      {parseFloat(marginPct) >= 100 ? 'Debe ser menor a 100%' : 'Sobre el precio de venta sin IVA'}
+                    </p>
                   </div>
                   <Input
                     label="Precio venta *"
@@ -761,7 +801,7 @@ export default function ProductFormPage() {
                     step="0.01"
                     min="0"
                     placeholder="0.00"
-                    {...register('price')}
+                    {...register('price', { onChange: () => { lastEdited.current = 'price'; } })}
                     error={errors.price?.message}
                     hint="Sin IVA"
                   />
