@@ -114,3 +114,18 @@ export interface CheckFilters {
   /** N° de cheque o de recibo. */
   search?: string;
 }
+
+// Imputación de cliente: recibo de compensación (factura ↔ NC / pago a cuenta).
+export interface CustomerImputation {
+  id: string;
+  number: string;
+  createdAt: string;
+  amount: number;
+  discountAmount: number;
+  interestAmount: number;
+  currency: string;
+  notes: string | null;
+  userName: string | null;
+  invoice: { id: string; number: string; type: string } | null;
+  credit: { kind: 'INVOICE' | 'MOVEMENT'; id: string; number: string; description: string | null } | null;
+}

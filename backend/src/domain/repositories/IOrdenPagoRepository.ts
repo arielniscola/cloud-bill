@@ -70,4 +70,6 @@ export interface IOrdenPagoRepository {
   // Imputación manual de cuenta corriente (fuera del flujo de Orden de Pago)
   getOpenAccountItems(supplierId: string, companyId?: string, tx?: Prisma.TransactionClient): Promise<{ debits: OpenDebitItem[]; credits: OpenCreditItem[] }>;
   createCcAdjustment(input: CreateSupplierCcAdjustmentInput): Promise<SupplierCcAdjustment>;
+  listCcAdjustments(supplierId: string, companyId: string, fiscalMode?: string): Promise<SupplierCcAdjustment[]>;
+  deleteCcAdjustment(adjustmentId: string, supplierId: string, companyId: string, fiscalMode?: string): Promise<SupplierCcAdjustment>;
 }

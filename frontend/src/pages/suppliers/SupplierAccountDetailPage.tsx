@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui';
-import { PageHeader, ArsAmount, ExchangeRateBadge, formatChequeNumber } from '../../components/shared';
+import { PageHeader, ArsAmount, ExchangeRateBadge, formatChequeNumber, CcImputationsPanel, type ImputationRow } from '../../components/shared';
+import { usePermissions } from '../../hooks/usePermissions';
 import { suppliersService, ordenPagosService, chequesService, internalNotesService } from '../../services';
 import { formatCurrency, formatCuit } from '../../utils/formatters';
 import { exportToExcel } from '../../utils/excelExport';
@@ -17,8 +18,33 @@ import type { Supplier, TaxCondition } from '../../types';
 import { CHEQUE_STATUS_LABELS, type Cheque } from '../../types/cheque.types';
 import type {
   SupplierAccountMovement, SupplierMovementKind, SupplierMovementType,
-  OpenAccountItems, OpenDebitItem, OpenCreditItem,
+  OpenAccountItems, OpenDebitItem, OpenCreditItem, SupplierCcAdjustment, SupplierCcAdjustmentItem,
 } from '../../types/ordenPago.types';
+
+// Etiqueta corta del comprobante de un ítem de imputación.
+function adjustmentItemLabel(i: SupplierCcAdjustmentItem): string {
+  const t = i.docType ?? '';
+  const prefix = t.startsWith('NOTA_CREDITO') ? 'NC' : t.startsWith('NOTA_DEBITO') ? 'ND' : t.startsWith('FACTURA') ? 'FC'
+    : t === 'NOTA_INTERNA' ? 'Nota interna' : t === 'PAGO_A_CUENTA' ? 'Pago a cuenta' : '';
+  return [prefix, i.docNumber].filter(Boolean).join(' ') || 'Comprobante';
+}
+
+function toImputationRow(a: SupplierCcAdjustment): ImputationRow {
+  const line = (i: SupplierCcAdjustmentItem) => ({
+    label: adjustmentItemLabel(i), amount: Number(i.amount), currency: i.docCurrency ?? a.currency,
+  });
+  const docs = a.items.filter((i) => i.purchaseInvoiceId || i.movementId);
+  const manual = Number(a.manualAmount);
+  return {
+    id: a.id,
+    date: a.createdAt,
+    userName: a.userName,
+    notes: a.description,
+    debits: docs.filter((i) => i.side === 'DEBIT').map(line),
+    credits: docs.filter((i) => i.side === 'CREDIT').map(line),
+    extras: manual > 0 ? [{ label: 'Ajuste / diferencia manual', amount: manual, currency: a.currency }] : [],
+  };
+}
 
 // ── Avatar helper ────────────────────────────────────────────────
 const AVATAR_COLORS = [
@@ -169,6 +195,9 @@ export default function SupplierAccountDetailPage() {
   const [manualAmount, setManualAmount] = useState('');
   const [adjDescription, setAdjDescription] = useState('');
   const [savingAdjustment, setSavingAdjustment] = useState(false);
+  // Imputaciones ya hechas (se pueden eliminar: solo ADMIN)
+  const [adjustments, setAdjustments] = useState<SupplierCcAdjustment[]>([]);
+  const { isAdmin } = usePermissions();
 
   // Ajuste manual (ND/NC interna que mueve la cuenta)
   const [showAdjust, setShowAdjust] = useState(false);
@@ -261,8 +290,12 @@ export default function SupplierAccountDetailPage() {
     if (!supplierId) return;
     setOpenItemsLoading(true);
     try {
-      const data = await ordenPagosService.getOpenItems(supplierId);
+      const [data, adjs] = await Promise.all([
+        ordenPagosService.getOpenItems(supplierId),
+        ordenPagosService.getAdjustments(supplierId).catch(() => [] as SupplierCcAdjustment[]),
+      ]);
       setOpenItems(data);
+      setAdjustments(adjs);
       setSelectedDebits(new Map());
       setSelectedCredits(new Map());
       setManualAmount(''); setAdjDescription('');
@@ -271,7 +304,8 @@ export default function SupplierAccountDetailPage() {
     } finally {
       setOpenItemsLoading(false);
     }
-  }, [supplierId]);
+    // Comprobantes abiertos e imputaciones dependen del modo fiscal.
+  }, [supplierId, fiscalMode]);
 
   useEffect(() => {
     if (tab === 'cuentaCorriente') fetchOpenItems();
@@ -390,6 +424,20 @@ export default function SupplierAccountDetailPage() {
       toast.error(err.response?.data?.message || 'Error al registrar el ajuste');
     } finally {
       setSavingAdjustment(false);
+    }
+  };
+
+  const handleDeleteAdjustment = async (adjustmentId: string) => {
+    if (!supplierId) return;
+    try {
+      await ordenPagosService.deleteAdjustment(supplierId, adjustmentId);
+      toast.success('Imputación eliminada');
+      fetchOpenItems();
+      fetchData();
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { message?: string } } };
+      toast.error(err.response?.data?.message || 'Error al eliminar la imputación');
+      throw e;
     }
   };
 
@@ -1080,6 +1128,18 @@ export default function SupplierAccountDetailPage() {
                 )}
               </div>
 
+              {ccDiff > 0.01 && ccSumCredits + (parseFloat(manualAmount) || 0) < ccSumDebits - 0.01 && (
+                <p className="text-xs text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg px-3 py-2">
+                  {ccSumCredits + (parseFloat(manualAmount) || 0) > 0.005 ? (
+                    <>Se aplican <b className="tabular-nums">{formatCurrency(ccSumCredits + (parseFloat(manualAmount) || 0), 'ARS')}</b>.{' '}
+                    Lo que no se cubre (<b className="tabular-nums">{formatCurrency(ccSumDebits - ccSumCredits - (parseFloat(manualAmount) || 0), 'ARS')}</b>)
+                    queda pendiente en la factura, que pasa a <b>parcialmente pagada</b>.</>
+                  ) : (
+                    <>Tildá una NC o un pago a cuenta (o cargá un ajuste manual) para cancelar la factura.</>
+                  )}
+                </p>
+              )}
+
               {ccDiff > 0.01 && (
                 <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-700">
                   <div>
@@ -1122,12 +1182,21 @@ export default function SupplierAccountDetailPage() {
               )}
 
               <div className="flex justify-end">
-                <Button size="sm" onClick={handleCreateCcAdjustment} isLoading={savingAdjustment} disabled={ccCreditsExceed}>
+                <Button size="sm" onClick={handleCreateCcAdjustment} isLoading={savingAdjustment}
+                  disabled={ccCreditsExceed || (ccSumDebits > 0 && ccSumCredits + (parseFloat(manualAmount) || 0) <= 0.005)}>
                   Ajustar
                 </Button>
               </div>
             </div>
           )}
+
+          <CcImputationsPanel
+            rows={adjustments.map(toImputationRow)}
+            isLoading={openItemsLoading}
+            canDelete={isAdmin}
+            onDelete={handleDeleteAdjustment}
+            hint="Eliminar una imputación la borra y deja facturas, NC y pagos a cuenta como estaban antes."
+          />
         </div>
       )}
 

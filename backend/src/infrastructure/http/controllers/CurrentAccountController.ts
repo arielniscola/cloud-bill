@@ -11,7 +11,7 @@ import { IReciboRepository } from '../../../domain/repositories/IReciboRepositor
 import { ICashRegisterRepository } from '../../../domain/repositories/ICashRegisterRepository';
 import { createPaymentSchema } from '../../../application/dtos/currentAccount.dto';
 import { addCustomerMovement } from '../../services/customerAccountMovements';
-import { getCustomerCredits } from '../../services/CustomerSettlementService';
+import { getCustomerCredits, listCustomerImputations, deleteCustomerImputation } from '../../services/CustomerSettlementService';
 import { recordPaymentReceived } from '../../services/AccountingService';
 import { Currency } from '../../../shared/types';
 import prisma from '../../database/prisma';
@@ -213,6 +213,36 @@ export class CurrentAccountController {
         fiscalMode: req.fiscalMode,
       });
       res.json({ status: 'success', data: credits });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getImputations(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await assertCustomerInCompany(req.params.customerId, req.companyId);
+      const data = await listCustomerImputations(req.params.customerId, req.companyId!, req.fiscalMode);
+      res.json({ status: 'success', data });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteImputation(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await assertCustomerInCompany(req.params.customerId, req.companyId);
+      const result = await deleteCustomerImputation(req.params.reciboId, {
+        customerId: req.params.customerId,
+        companyId: req.companyId!,
+        userId: req.user!.userId,
+        fiscalMode: req.fiscalMode,
+      });
+      logActivity(req, {
+        action: 'DELETE', entity: 'Recibo', entityId: req.params.reciboId,
+        description: `Imputación ${result.number} eliminada`,
+        metadata: { customerId: req.params.customerId, invoiceId: result.invoiceId, creditInvoiceId: result.creditInvoiceId },
+      });
+      res.json({ status: 'success', data: { id: req.params.reciboId } });
     } catch (error) {
       next(error);
     }

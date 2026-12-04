@@ -9,7 +9,9 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Modal, Input } from '../../components/ui';
-import { PageHeader } from '../../components/shared';
+import { PageHeader, CcImputationsPanel, type ImputationRow } from '../../components/shared';
+import { usePermissions } from '../../hooks/usePermissions';
+import type { CustomerImputation } from '../../types/recibo.types';
 import Pagination from '../../components/shared/Pagination';
 import { LoadingOverlay } from '../../components/ui/Spinner';
 import { currentAccountsService, customersService, cashRegistersService } from '../../services';
@@ -61,6 +63,33 @@ const ORIGINS: { key: MovementOrigin; label: string }[] = [
 // La deuda se expresa en pesos: los saldos en moneda extranjera se convierten
 // con la cotización del día y quedan como referencia debajo. El límite de
 // crédito se sigue leyendo de la cuenta en pesos (es donde está definido).
+// Tipo de comprobante de venta en corto (FC B / NC B / ND A…).
+function shortType(type: string): string {
+  const letter = type.split('_').pop() ?? '';
+  const prefix = type.startsWith('NOTA_CREDITO') ? 'NC' : type.startsWith('NOTA_DEBITO') ? 'ND' : 'FC';
+  return `${prefix} ${letter}`;
+}
+
+function imputationToRow(i: CustomerImputation): ImputationRow {
+  const applied = i.amount + i.discountAmount - i.interestAmount;
+  const creditLabel = !i.credit ? 'Saldo a favor'
+    : i.credit.kind === 'INVOICE' ? `NC ${i.credit.number}`
+    : i.credit.number === 'Pago a cuenta' ? 'Pago a cuenta' : `Saldo a favor ${i.credit.number}`;
+  const extras = [];
+  if (i.discountAmount > 0) extras.push({ label: 'Descuento cedido', amount: i.discountAmount, currency: i.currency });
+  if (i.interestAmount > 0) extras.push({ label: 'Recargo', amount: i.interestAmount, currency: i.currency });
+  return {
+    id: i.id,
+    date: i.createdAt,
+    number: i.number,
+    userName: i.userName,
+    notes: i.notes,
+    debits: i.invoice ? [{ label: `${shortType(i.invoice.type)} ${i.invoice.number}`, amount: applied, currency: i.currency }] : [],
+    credits: [{ label: creditLabel, amount: i.amount, currency: i.currency }],
+    extras,
+  };
+}
+
 function BalanceCard({
   accounts, summary, isLoading, rate,
 }: {
@@ -326,6 +355,10 @@ export default function AccountDetailPage() {
   const [isCreditModalOpen,      setIsCreditModalOpen]      = useState(false);
   const [isInternalNoteModalOpen, setIsInternalNoteModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // Imputaciones (recibos de compensación): se pueden eliminar, solo ADMIN.
+  const [imputations, setImputations] = useState<CustomerImputation[]>([]);
+  const [imputationsLoading, setImputationsLoading] = useState(false);
+  const { isAdmin } = usePermissions();
 
   // Filtros del extracto
   const [search,     setSearch]     = useState('');
@@ -386,6 +419,35 @@ export default function AccountDetailPage() {
   }, [customerId, page, limit, selectedCurrency, navigate, fiscalMode, typeFilter, origin, search, startDate, endDate]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  const fetchImputations = useCallback(async () => {
+    if (!customerId) return;
+    setImputationsLoading(true);
+    try {
+      setImputations(await currentAccountsService.getImputations(customerId));
+    } catch {
+      setImputations([]);
+    } finally {
+      setImputationsLoading(false);
+    }
+    // El backend filtra por modo fiscal: al cambiar de modo se vuelve a pedir.
+  }, [customerId, fiscalMode]);
+
+  useEffect(() => { fetchImputations(); }, [fetchImputations]);
+
+  const handleDeleteImputation = async (reciboId: string) => {
+    if (!customerId) return;
+    try {
+      await currentAccountsService.deleteImputation(customerId, reciboId);
+      toast.success('Imputación eliminada');
+      fetchImputations();
+      fetchData();
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { message?: string } } };
+      toast.error(err.response?.data?.message || 'Error al eliminar la imputación');
+      throw e;
+    }
+  };
 
   // Una fila seleccionada que ya no está en la lista no debe sumar al neto.
   useEffect(() => {
@@ -845,6 +907,15 @@ export default function AccountDetailPage() {
           )}
         </div>
       </div>
+
+      {/* ── Imputaciones (factura ↔ NC / pago a cuenta) ── */}
+      <CcImputationsPanel
+        rows={imputations.map(imputationToRow)}
+        isLoading={imputationsLoading}
+        canDelete={isAdmin}
+        onDelete={handleDeleteImputation}
+        hint="Eliminar una imputación la borra y deja la factura y el saldo a favor como estaban antes."
+      />
 
       {/* ── Payment modal ── */}
       {customerId && (

@@ -1,4 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
+
 import { endOfUtcDay } from '../../../shared/utils/dateRange';
 import { container } from 'tsyringe';
 import { IOrdenPagoRepository } from '../../../domain/repositories/IOrdenPagoRepository';
@@ -226,6 +227,42 @@ export class OrdenPagoController {
       const { supplierId } = req.params;
       const data = await repo.getOpenAccountItems(supplierId, req.companyId);
       res.json({ status: 'success', data });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async listAdjustments(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const repo = container.resolve<IOrdenPagoRepository>('OrdenPagoRepository');
+      const data = await repo.listCcAdjustments(req.params.supplierId, req.companyId!, req.fiscalMode);
+      res.json({ status: 'success', data });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteAdjustment(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const repo = container.resolve<IOrdenPagoRepository>('OrdenPagoRepository');
+      const activityLogRepo = container.resolve<IActivityLogRepository>('ActivityLogRepository');
+      const { supplierId, adjustmentId } = req.params;
+      const deleted = await repo.deleteCcAdjustment(adjustmentId, supplierId, req.companyId!, req.fiscalMode);
+
+      await activityLogRepo.create({
+        userId:      req.user!.userId,
+        action:      'DELETE',
+        entity:      'SupplierCcAdjustment',
+        entityId:    adjustmentId,
+        description: `Imputación de cuenta corriente eliminada (proveedor ${supplierId})`,
+        metadata:    {
+          supplierId,
+          manualAmount: Number(deleted.manualAmount),
+          items: deleted.items.map((i) => ({ side: i.side, purchaseInvoiceId: i.purchaseInvoiceId, movementId: i.movementId, amount: Number(i.amount) })),
+        },
+      });
+
+      res.json({ status: 'success', data: { id: adjustmentId } });
     } catch (error) {
       next(error);
     }

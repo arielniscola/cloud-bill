@@ -12,6 +12,7 @@ export interface SupplierCcAdjustmentItem {
   // Enriquecido para display (no persistido)
   docNumber?: string | null;
   docType?: string | null;
+  docCurrency?: string | null;
 }
 
 export interface SupplierCcAdjustment {
@@ -25,6 +26,7 @@ export interface SupplierCcAdjustment {
   userId: string;
   createdAt: Date;
   items: SupplierCcAdjustmentItem[];
+  userName?: string | null;
 }
 
 // Débito abierto: factura o ND pendiente/parcial (deuda al proveedor).

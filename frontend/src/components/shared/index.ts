@@ -2,6 +2,8 @@ export { default as PageHeader } from './PageHeader';
 export type { PageHeaderProps } from './PageHeader';
 
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as CcImputationsPanel } from './CcImputationsPanel';
+export type { ImputationRow, ImputationLine } from './CcImputationsPanel';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 
 export { default as SearchInput } from './SearchInput';

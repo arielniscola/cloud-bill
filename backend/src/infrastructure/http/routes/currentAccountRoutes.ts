@@ -23,6 +23,13 @@ router.get('/customer/:customerId', currentAccountController.findByCustomerId);
 router.get('/customer/:customerId/summary', currentAccountController.getSummary);
 router.get('/customer/:customerId/balance', currentAccountController.getBalance);
 router.get('/customer/:customerId/credits', currentAccountController.getCredits);
+router.get('/customer/:customerId/imputations', currentAccountController.getImputations);
+// Eliminar una imputación la borra físicamente y reabre factura / NC: solo ADMIN.
+router.delete(
+  '/customer/:customerId/imputations/:reciboId',
+  requireRoles('ADMIN'),
+  currentAccountController.deleteImputation
+);
 router.get(
   '/customer/:customerId/movements',
   validate({ query: movementQuerySchema }),

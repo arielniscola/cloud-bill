@@ -1,7 +1,7 @@
 import api from './api';
 import type {
   OrdenPago, CreateOrdenPagoDTO, OrdenPagoFilters, OrdenPagoSummary, SupplierAccount,
-  SupplierMovementFilters, OpenAccountItems, CreateSupplierCcAdjustmentDTO,
+  SupplierMovementFilters, OpenAccountItems, CreateSupplierCcAdjustmentDTO, SupplierCcAdjustment,
 } from '../types/ordenPago.types';
 import type { PaginatedResponse } from '../types/api.types';
 
@@ -41,6 +41,15 @@ const ordenPagosService = {
 
   createAdjustment(supplierId: string, data: CreateSupplierCcAdjustmentDTO): Promise<void> {
     return api.post(`/orden-pagos/supplier/${supplierId}/adjustments`, data).then((r) => r.data.data);
+  },
+
+  getAdjustments(supplierId: string): Promise<SupplierCcAdjustment[]> {
+    return api.get(`/orden-pagos/supplier/${supplierId}/adjustments`).then((r) => r.data.data);
+  },
+
+  /** Borra la imputación (solo ADMIN): reabre facturas y libera los créditos. */
+  deleteAdjustment(supplierId: string, adjustmentId: string): Promise<void> {
+    return api.delete(`/orden-pagos/supplier/${supplierId}/adjustments/${adjustmentId}`).then(() => undefined);
   },
 };
 

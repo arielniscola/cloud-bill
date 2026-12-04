@@ -1596,6 +1596,91 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
   // (sin generar movimiento — ya están reflejados en el saldo agregado) y, si
   // `manualAmount` > 0, agrega un crédito sintético (condonación/diferencia) que
   // SÍ genera un único movimiento nuevo en el ledger.
+  /** Imputaciones del proveedor, con el número de cada comprobante tocado. */
+  async listCcAdjustments(supplierId: string, companyId: string, fiscalMode?: string): Promise<SupplierCcAdjustment[]> {
+    // Las imputaciones viejas no tienen modo: cuentan como FORMAL.
+    const modeFilter = fiscalMode
+      ? Prisma.sql`AND COALESCE(a."fiscalMode", 'FORMAL') = ${fiscalMode}`
+      : Prisma.empty;
+    const headers = await prisma.$queryRaw<any[]>`
+      SELECT a.*, u.name AS "userName"
+      FROM "supplier_cc_adjustments" a
+      LEFT JOIN "users" u ON u.id = a."userId"
+      WHERE a."supplierId" = ${supplierId} AND a."companyId" = ${companyId}
+        ${modeFilter}
+      ORDER BY a."createdAt" DESC
+    `;
+    if (headers.length === 0) return [];
+    const items = await prisma.$queryRaw<any[]>`
+      SELECT it.*,
+             COALESCE(pi.number, n.number, op.number, sam.description) AS "docNumber",
+             COALESCE(pi.currency, sam.currency) AS "docCurrency",
+             COALESCE(pi.type::text, CASE WHEN n.id IS NOT NULL THEN 'NOTA_INTERNA'
+                                          WHEN op.id IS NOT NULL THEN 'PAGO_A_CUENTA' END) AS "docType"
+      FROM "supplier_cc_adjustment_items" it
+      LEFT JOIN "purchase_invoices" pi ON pi.id = it."purchaseInvoiceId"
+      LEFT JOIN "supplier_account_movements" sam ON sam.id = it."movementId"
+      LEFT JOIN "internal_notes" n ON n.id = sam."internalNoteId"
+      LEFT JOIN "orden_pagos" op ON op.id = sam."ordenPagoId"
+      WHERE it."adjustmentId" IN (${Prisma.join(headers.map((h) => h.id))})
+    `;
+    return headers.map((h) => ({ ...h, items: items.filter((i) => i.adjustmentId === h.id) }));
+  }
+
+  /**
+   * Elimina una imputación como si nunca se hubiera hecho: borra sus ítems (los
+   * saldos de facturas, NC, pagos a cuenta y notas internas salen de sumar esos
+   * ítems, así que quedan liberados solos), borra el movimiento de la
+   * diferencia manual corrigiendo el saldo corrido de los posteriores y
+   * recalcula el estado de cada comprobante tocado.
+   */
+  async deleteCcAdjustment(adjustmentId: string, supplierId: string, companyId: string, fiscalMode?: string): Promise<SupplierCcAdjustment> {
+    let deleted!: SupplierCcAdjustment;
+    await prisma.$transaction(async (tx) => {
+      const [header] = await tx.$queryRaw<any[]>`
+        SELECT * FROM "supplier_cc_adjustments"
+        WHERE id = ${adjustmentId} AND "supplierId" = ${supplierId} AND "companyId" = ${companyId}
+        FOR UPDATE
+      `;
+      if (!header) throw new AppError('Imputación no encontrada', 404);
+      if (fiscalMode && (header.fiscalMode ?? 'FORMAL') !== fiscalMode) throw new AppError('Imputación no encontrada', 404);
+      const items = await tx.$queryRaw<any[]>`
+        SELECT * FROM "supplier_cc_adjustment_items" WHERE "adjustmentId" = ${adjustmentId}
+      `;
+
+      const movements = await tx.$queryRaw<{ id: string; type: string; amount: any; currency: string; createdAt: Date }[]>`
+        SELECT id, type, amount, currency, "createdAt" FROM "supplier_account_movements"
+        WHERE "adjustmentId" = ${adjustmentId}
+      `;
+      for (const m of movements) {
+        await tx.$executeRaw`
+          SELECT pg_advisory_xact_lock(hashtext(${`supplier_cc:${companyId}:${supplierId}:${m.currency}`})::bigint)
+        `;
+        const signed = m.type === 'DEBIT' ? Number(m.amount) : -Number(m.amount);
+        await tx.$executeRaw`
+          UPDATE "supplier_account_movements" SET balance = balance - ${signed}
+          WHERE "supplierId" = ${supplierId} AND "companyId" = ${companyId} AND currency = ${m.currency}
+            AND ("createdAt", id) > (${m.createdAt}, ${m.id})
+        `;
+        await tx.$executeRaw`DELETE FROM "supplier_account_movements" WHERE id = ${m.id}`;
+      }
+
+      await tx.$executeRaw`DELETE FROM "supplier_cc_adjustment_items" WHERE "adjustmentId" = ${adjustmentId}`;
+      await tx.$executeRaw`DELETE FROM "supplier_cc_adjustments" WHERE id = ${adjustmentId}`;
+
+      const invoiceIds = new Set<string>(items.map((i) => i.purchaseInvoiceId).filter(Boolean));
+      for (const invoiceId of invoiceIds) {
+        // Una factura anulada después de imputarla no se "reabre".
+        const [inv] = await tx.$queryRaw<{ status: string }[]>`
+          SELECT status FROM "purchase_invoices" WHERE id = ${invoiceId}
+        `;
+        if (inv && inv.status !== 'CANCELLED') await this._recalcPurchaseInvoicePaymentStatus(invoiceId, tx);
+      }
+      deleted = { ...header, items };
+    }, { timeout: 30000 });
+    return deleted;
+  }
+
   async createCcAdjustment(input: CreateSupplierCcAdjustmentInput): Promise<SupplierCcAdjustment> {
     // En modo ARS los importes llegan en pesos: las sumas y el `manualAmount`
     // se validan en pesos, y cada ítem se convierte a la moneda de SU
@@ -1603,7 +1688,7 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
     const inArs = input.amountCurrency === 'ARS';
     const rate = input.exchangeRate ?? 0;
     if (inArs && rate <= 0) {
-      throw new Error('Falta la cotización para imputar en pesos');
+      throw new AppError('Falta la cotización para imputar en pesos', 400);
     }
 
     const sumDebits = input.debits.reduce((s, d) => s + d.amount, 0);
@@ -1611,14 +1696,39 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
     const manualAmount = Math.max(0, input.manualAmount ?? 0);
 
     if (sumDebits <= 0 && sumExplicitCredits <= 0 && manualAmount <= 0) {
-      throw new Error('Seleccioná al menos un comprobante para imputar');
+      throw new AppError('Seleccioná al menos un comprobante para imputar', 400);
     }
     const gap = sumDebits - sumExplicitCredits;
     if (sumExplicitCredits > 0 && gap < -0.01) {
-      throw new Error('Los créditos seleccionados superan lo que se cancela: usá solo la parte necesaria del crédito');
+      throw new AppError('Los créditos seleccionados superan lo que se cancela: usá solo la parte necesaria del crédito', 400);
     }
     if (manualAmount > gap + 0.01) {
-      throw new Error('El ajuste manual no puede superar la diferencia entre lo seleccionado');
+      throw new AppError('El ajuste manual no puede superar la diferencia entre lo seleccionado', 400);
+    }
+
+    // Lo que se cancela de las facturas/ND es lo que cubren los créditos más la
+    // diferencia manual, nunca más. Si el crédito no alcanza (p.ej. un pago a
+    // cuenta de 5.000 contra una factura de 12.100), la factura recibe solo esos
+    // 5.000 y queda PARTIALLY_PAID con su saldo pendiente. Antes se guardaba el
+    // importe tildado completo y la factura quedaba PAID sin plata que la cubra.
+    const coverage = Math.round((sumExplicitCredits + manualAmount) * 100) / 100;
+    if (sumDebits > 0 && coverage <= 0) {
+      throw new AppError('Seleccioná con qué se cancela: una NC, un pago a cuenta o un ajuste manual', 400);
+    }
+    if (sumDebits > coverage + 0.01) {
+      // Se recorta en el orden en que llegaron: primero se cubre lo primero que
+      // se tildó y la última factura absorbe el faltante.
+      let left = coverage;
+      input = {
+        ...input,
+        debits: input.debits
+          .map((d) => {
+            const use = Math.round(Math.max(0, Math.min(d.amount, left)) * 100) / 100;
+            left = Math.round((left - use) * 100) / 100;
+            return { ...d, amount: use };
+          })
+          .filter((d) => d.amount > 0),
+      };
     }
 
     const adjustmentId = (await prisma.$queryRaw<{ id: string }[]>`SELECT gen_random_uuid()::text AS id`)[0].id;
@@ -1655,18 +1765,18 @@ export class PrismaOrdenPagoRepository implements IOrdenPagoRepository {
 
       for (const d of input.debits) {
         const found = debitMap.get(debitKey(d));
-        if (!found) throw new Error(`El débito ${debitKey(d)} no está pendiente`);
+        if (!found) throw new AppError(`El débito ${debitKey(d)} no está pendiente`, 400);
         const native = toNative(d.amount, found);
-        if (native > found.balance + 0.01) throw new Error(`El monto supera el saldo pendiente de ${found.number}`);
+        if (native > found.balance + 0.01) throw new AppError(`El monto supera el saldo pendiente de ${found.number}`, 400);
         debitNative.set(debitKey(d), native);
         currenciesTouched.add(found.currency);
       }
       for (const c of input.credits) {
         const key = c.purchaseInvoiceId ?? c.movementId;
         const found = c.purchaseInvoiceId ? creditByInvoice.get(c.purchaseInvoiceId) : c.movementId ? creditByMovement.get(c.movementId) : undefined;
-        if (!found || !key) throw new Error('Crédito no disponible');
+        if (!found || !key) throw new AppError('Crédito no disponible', 400);
         const native = toNative(c.amount, found);
-        if (native > found.balance + 0.01) throw new Error(`El monto supera el saldo disponible de ${found.number}`);
+        if (native > found.balance + 0.01) throw new AppError(`El monto supera el saldo disponible de ${found.number}`, 400);
         creditNative.set(key, native);
         currenciesTouched.add(found.currency);
       }

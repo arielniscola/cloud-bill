@@ -11,6 +11,7 @@ import type {
   ApiResponse,
   PaginatedResponse,
   CustomerCredit,
+  CustomerImputation,
 } from '../types';
 
 export const currentAccountsService = {
@@ -53,6 +54,16 @@ export const currentAccountsService = {
   },
 
   /** Saldo a favor aplicable a facturas (NC con remanente, NC internas, pagos a cuenta). */
+  async getImputations(customerId: string): Promise<CustomerImputation[]> {
+    const response = await api.get<ApiResponse<CustomerImputation[]>>(`/current-accounts/customer/${customerId}/imputations`);
+    return response.data.data;
+  },
+
+  /** Borra la imputación (solo ADMIN): reabre la factura y libera el saldo a favor. */
+  async deleteImputation(customerId: string, reciboId: string): Promise<void> {
+    await api.delete(`/current-accounts/customer/${customerId}/imputations/${reciboId}`);
+  },
+
   async getCredits(customerId: string, currency?: string): Promise<CustomerCredit[]> {
     const response = await api.get<ApiResponse<CustomerCredit[]>>(
       `/current-accounts/customer/${customerId}/credits`,

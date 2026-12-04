@@ -388,3 +388,141 @@ export async function cancelCompensationsFromCreditNote(ncId: string, tx: Prisma
   }
   if (comps.length > 0) await recalcInvoiceStatus(ncId, tx, userId);
 }
+
+// ── Imputaciones (recibos de compensación): listado y eliminación ────────────
+
+export interface CustomerImputation {
+  id: string;
+  number: string;
+  createdAt: Date;
+  amount: number;
+  discountAmount: number;
+  interestAmount: number;
+  currency: string;
+  notes: string | null;
+  userName: string | null;
+  invoice: { id: string; number: string; type: string } | null;
+  credit: { kind: 'INVOICE' | 'MOVEMENT'; id: string; number: string; description: string | null } | null;
+}
+
+/** Imputaciones vigentes del cliente: cada recibo de compensación emitido. */
+export async function listCustomerImputations(
+  customerId: string,
+  companyId: string,
+  fiscalMode?: string,
+): Promise<CustomerImputation[]> {
+  // Sin modo (vista "Ambos") se listan todas; con modo, solo las de ese modo.
+  const modeFilter = fiscalMode ? Prisma.sql`AND r."fiscalMode" = ${fiscalMode}` : Prisma.empty;
+  const rows = await prisma.$queryRaw<any[]>`
+    SELECT r.id, r.number, r."createdAt", r.amount, r."discountAmount", r."interestAmount", r.currency, r.notes,
+           u.name AS "userName",
+           i.id AS "invoiceId", i.number AS "invoiceNumber", i.type::text AS "invoiceType",
+           r."creditInvoiceId", nc.number AS "creditInvoiceNumber",
+           r."creditMovementId", cm.description AS "creditMovementDescription",
+           COALESCE(cmr.number, cmn.number) AS "creditMovementNumber"
+    FROM "recibos" r
+    LEFT JOIN "users" u ON u.id = r."userId"
+    LEFT JOIN "invoices" i ON i.id = r."invoiceId"
+    LEFT JOIN "invoices" nc ON nc.id = r."creditInvoiceId"
+    LEFT JOIN "account_movements" cm ON cm.id = r."creditMovementId"
+    LEFT JOIN "recibos" cmr ON cmr.id = cm."reciboId"
+    LEFT JOIN "internal_notes" cmn ON cmn.id = cm."internalNoteId"
+    WHERE r."customerId" = ${customerId} AND r."companyId" = ${companyId}
+      AND r.status = 'EMITTED' AND r."paymentMethod"::text = 'COMPENSACION'
+      ${modeFilter}
+    ORDER BY r."createdAt" DESC
+  `;
+  return rows.map((r) => ({
+    id: r.id,
+    number: r.number,
+    createdAt: r.createdAt,
+    amount: Number(r.amount),
+    discountAmount: Number(r.discountAmount ?? 0),
+    interestAmount: Number(r.interestAmount ?? 0),
+    currency: r.currency,
+    notes: r.notes,
+    userName: r.userName,
+    invoice: r.invoiceId ? { id: r.invoiceId, number: r.invoiceNumber, type: r.invoiceType } : null,
+    credit: r.creditInvoiceId
+      ? { kind: 'INVOICE', id: r.creditInvoiceId, number: r.creditInvoiceNumber ?? '—', description: null }
+      : r.creditMovementId
+        ? { kind: 'MOVEMENT', id: r.creditMovementId, number: r.creditMovementNumber ?? 'Pago a cuenta', description: r.creditMovementDescription }
+        : null,
+  }));
+}
+
+/**
+ * Elimina una imputación de cliente (recibo de compensación) como si nunca se
+ * hubiera hecho: borra sus movimientos de cuenta corriente (devolviendo el
+ * saldo de la cuenta y corrigiendo el saldo corrido de los movimientos
+ * posteriores), borra el recibo y recalcula la factura y la NC aplicada (si la
+ * NC deja de estar consumida, su mercadería vuelve a salir del depósito).
+ */
+export async function deleteCustomerImputation(
+  reciboId: string,
+  ctx: { customerId: string; companyId: string; userId: string; fiscalMode?: string },
+): Promise<{ number: string; invoiceId: string | null; creditInvoiceId: string | null }> {
+  return prisma.$transaction(async (tx) => {
+    type Row = { id: string; number: string; status: string; paymentMethod: string; invoiceId: string | null; creditInvoiceId: string | null; fiscalMode: string };
+    const readRecibo = async (lock: boolean) => {
+      const [row] = await tx.$queryRaw<Row[]>`
+        SELECT id, number, status::text AS status, "paymentMethod"::text AS "paymentMethod", "invoiceId", "creditInvoiceId", "fiscalMode"
+        FROM "recibos"
+        WHERE id = ${reciboId} AND "customerId" = ${ctx.customerId} AND "companyId" = ${ctx.companyId}
+        ${lock ? Prisma.sql`FOR UPDATE` : Prisma.empty}
+      `;
+      return row;
+    };
+
+    // Mismo orden de cerrojos que el cobro (factura → recibo → cuenta
+    // corriente): primero se lee el recibo sin bloquear para saber la factura,
+    // se bloquea la factura y recién después el recibo. Al revés, un cobro
+    // simultáneo sobre la misma factura terminaba en deadlock.
+    const peek = await readRecibo(false);
+    if (!peek) throw new AppError('Imputación no encontrada', 404);
+    if (peek.invoiceId) await lockInvoiceRow(peek.invoiceId, tx);
+
+    const r = await readRecibo(true);
+    if (!r) throw new AppError('Imputación no encontrada', 404);
+    if (ctx.fiscalMode && r.fiscalMode !== ctx.fiscalMode) throw new AppError('Imputación no encontrada', 404);
+    if (r.paymentMethod !== 'COMPENSACION') throw new AppError('Solo se pueden eliminar imputaciones (recibos de compensación)', 400);
+    if (r.status !== 'EMITTED') throw new AppError('La imputación no está vigente', 400);
+
+    const movements = await tx.$queryRaw<{ id: string; currentAccountId: string; type: string; amount: any; createdAt: Date }[]>`
+      SELECT id, "currentAccountId", type::text AS type, amount, "createdAt"
+      FROM "account_movements" WHERE "reciboId" = ${r.id} OR "sourceReciboId" = ${r.id}
+    `;
+    // Si algún movimiento de esta imputación se usó a su vez como saldo a favor,
+    // primero hay que eliminar la imputación que lo consume.
+    if (movements.length > 0) {
+      const [used] = await tx.$queryRaw<{ number: string }[]>`
+        SELECT number FROM "recibos"
+        WHERE status = 'EMITTED' AND "creditMovementId" IN (${Prisma.join(movements.map((m) => m.id))})
+        LIMIT 1
+      `;
+      if (used) throw new AppError(`Esta imputación generó un saldo que se usó en ${used.number}: eliminá esa primero`, 400);
+    }
+
+    for (const m of movements) {
+      const signed = m.type === 'DEBIT' ? Number(m.amount) : -Number(m.amount);
+      await tx.$queryRaw`SELECT id FROM "current_accounts" WHERE id = ${m.currentAccountId} FOR UPDATE`;
+      await tx.$executeRaw`
+        UPDATE "current_accounts" SET balance = balance - ${signed}, "updatedAt" = NOW() WHERE id = ${m.currentAccountId}
+      `;
+      // Saldo corrido del extracto: los movimientos posteriores ya no lo incluyen.
+      await tx.$executeRaw`
+        UPDATE "account_movements" SET balance = balance - ${signed}
+        WHERE "currentAccountId" = ${m.currentAccountId}
+          AND ("createdAt", id) > (${m.createdAt}, ${m.id})
+      `;
+      await tx.$executeRaw`DELETE FROM "account_movements" WHERE id = ${m.id}`;
+    }
+
+    await tx.$executeRaw`DELETE FROM "recibos" WHERE id = ${r.id}`;
+
+    if (r.invoiceId) await recalcInvoiceStatus(r.invoiceId, tx, ctx.userId);
+    if (r.creditInvoiceId) await recalcInvoiceStatus(r.creditInvoiceId, tx, ctx.userId);
+
+    return { number: r.number, invoiceId: r.invoiceId, creditInvoiceId: r.creditInvoiceId };
+  }, { timeout: 30000 });
+}

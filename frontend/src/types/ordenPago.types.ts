@@ -328,3 +328,26 @@ export interface OrdenPagoSummary {
   onAccountCount: number;
   statusCounts: { all: number; EMITTED: number; PAID: number; CANCELLED: number };
 }
+
+// Imputación manual de cuenta corriente ya registrada (para listarla / eliminarla).
+export interface SupplierCcAdjustmentItem {
+  id: string;
+  side: 'DEBIT' | 'CREDIT';
+  purchaseInvoiceId: string | null;
+  movementId: string | null;
+  amount: number | string;
+  docNumber: string | null;
+  docType: string | null;
+  docCurrency: string | null;
+}
+
+export interface SupplierCcAdjustment {
+  id: string;
+  supplierId: string;
+  currency: string;
+  manualAmount: number | string;
+  description: string | null;
+  userName: string | null;
+  createdAt: string;
+  items: SupplierCcAdjustmentItem[];
+}
