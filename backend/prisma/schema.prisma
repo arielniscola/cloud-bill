@@ -406,7 +406,7 @@ model InvoiceItem {
   variantId   String?
   detail      String? // Detalle libre de la línea (servicios / no inventariados)
   quantity    Decimal @db.Decimal(10, 2)
-  unitPrice   Decimal @db.Decimal(12, 2)
+  unitPrice   Decimal @db.Decimal(16, 6) // 6 decimales: neto derivado de un precio final con IVA
   discountPct Decimal @default(0) @db.Decimal(12, 8)
   taxRate     Decimal @db.Decimal(5, 2)
   subtotal    Decimal @db.Decimal(12, 2)
@@ -1228,7 +1228,7 @@ model OrdenPedidoItem {
   description   String
   detail        String? // Detalle libre de la línea (servicios / no inventariados)
   quantity      Decimal @db.Decimal(10, 2)
-  unitPrice     Decimal @db.Decimal(12, 2)
+  unitPrice     Decimal @db.Decimal(16, 6) // 6 decimales: neto derivado de un precio final con IVA
   discountPct   Decimal @default(0) @db.Decimal(12, 8)
   taxRate       Decimal @db.Decimal(5, 2)
   subtotal      Decimal @db.Decimal(12, 2)

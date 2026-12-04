@@ -65,11 +65,20 @@ interface Props {
     { state: 'loading' | 'error' } | { state: 'ok'; available: number };
   /** Detalle libre de la línea (servicios), o null. */
   renderItemDetail?: (index: number) => ReactNode;
-  calcItemAmounts: (index: number) => { total: number };
+  calcItemAmounts: (index: number) => { total: number; net?: number; tax?: number };
   onAddProduct: (product: Product, qty?: number) => void;
   onQuantityChange: (index: number, quantity: number) => void;
   /** Precio unitario FINAL (con IVA salvo Factura C) tipeado en la línea. */
   onPriceChange: (index: number, finalPrice: number) => void;
+  /**
+   * Unitario NETO tipeado. Con esto, en comprobantes que discriminan IVA
+   * (Factura A) la columna de precio muestra y edita el neto.
+   */
+  onUnitPriceChange?: (index: number, unitPrice: number) => void;
+  /** IVA % de la línea. Sin esto la alícuota se muestra pero no se edita. */
+  onTaxRateChange?: (index: number, taxRate: number) => void;
+  /** Total de la línea tipeado (neto del descuento + IVA): el padre ajusta el unitario. */
+  onLineTotalChange?: (index: number, lineTotal: number) => void;
   onVariantChange: (index: number, variantId: string) => void;
   onRemoveItem: (index: number) => void;
   onOpenCatalog: () => void;
@@ -143,6 +152,46 @@ function cashSuggestions(total: number): number[] {
 }
 
 
+/**
+ * Número editable de la grilla: mientras se escribe muestra lo tipeado y avisa
+ * cada cambio válido; fuera de foco muestra el valor que surge del formulario.
+ */
+function CellNumberInput({ value, onCommit, decimals = 2, className, ...rest }: {
+  value: number;
+  onCommit: (v: number) => void;
+  decimals?: number;
+  className?: string;
+  'aria-label': string;
+  title?: string;
+  max?: number;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const f = 10 ** decimals;
+  const shown = Math.round((value || 0) * f) / f;
+  return (
+    <input
+      type="number"
+      min="0"
+      step="any"
+      {...rest}
+      value={draft ?? String(shown)}
+      onFocus={(e) => { setDraft(String(shown)); e.target.select(); }}
+      onBlur={() => setDraft(null)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        const v = Number(raw);
+        if (raw !== '' && Number.isFinite(v) && v >= 0) onCommit(v);
+      }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+      className={clsx(
+        'w-full h-9 rounded-lg border border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 bg-white dark:bg-slate-900 px-2 text-right tabular-nums focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none',
+        className,
+      )}
+    />
+  );
+}
+
 function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <kbd className={clsx(
@@ -162,7 +211,7 @@ export default function InvoiceCounterLayout(props: Props) {
     warehouses, effectiveWarehouseId, onWarehouseChange,
     saleCondition, onSaleConditionChange, needsCustomerId = false, buyerFields, cashIdThreshold = 0,
     products, fields, items, itemsError, findProduct, variantsByProduct, stockFor, renderItemDetail, calcItemAmounts,
-    onAddProduct, onQuantityChange, onPriceChange, onVariantChange, onRemoveItem, onOpenCatalog,
+    onAddProduct, onQuantityChange, onPriceChange, onUnitPriceChange, onTaxRateChange, onLineTotalChange, onVariantChange, onRemoveItem, onOpenCatalog,
     totals, grandTotal, discountType, discountValue, onDiscountChange,
     payment, onPaymentChange, cashRegisters, bankAccounts,
     withArca = false, arcaDisabledReason, onWithArcaChange, isLoading, onSubmit, onSaveDraft, onCancel,
@@ -341,6 +390,29 @@ export default function InvoiceCounterLayout(props: Props) {
   const finalUnitPrice = (item: CounterItem) =>
     (Number(item.unitPrice) || 0) * (isTypeC ? 1 : 1 + (Number(item.taxRate) || 0) / 100);
 
+  // Factura A discrimina IVA: el precio de la línea es el NETO y el IVA va
+  // aparte. En B / C / orden de pedido se vende con precio final.
+  const showIva = !isTypeC;
+  const netPrices = !isTypeC && type.endsWith('_A') && !!onUnitPriceChange;
+  const rowCols = showIva
+    ? 'md:grid-cols-[150px_minmax(0,1fr)_120px_76px_140px_40px]'
+    : 'md:grid-cols-[150px_minmax(0,1fr)_120px_140px_40px]';
+
+  // IVA por alícuota, para el resumen (solo cuando se discrimina).
+  const ivaByRate = showIva
+    ? Array.from(
+        // Mismas líneas que suman en `totals` (también las sin producto),
+        // para que el desglose cierre con el IVA y el total.
+        items.reduce((acc, it, index) => {
+          const tax = calcItemAmounts(index).tax ?? 0;
+          if (!tax) return acc;
+          const rate = Number(it?.taxRate) || 0;
+          acc.set(rate, (acc.get(rate) ?? 0) + tax);
+          return acc;
+        }, new Map<number, number>()),
+      ).sort((a, b) => b[0] - a[0])
+    : [];
+
   const submitLabel = submitLabels
     ? (tender === 'CC' ? submitLabels.cc : submitLabels.pay)
     : tender === 'CC'
@@ -483,8 +555,13 @@ export default function InvoiceCounterLayout(props: Props) {
 
         {/* Lista de lo que se lleva */}
         <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-          <div className="hidden md:grid grid-cols-[150px_minmax(0,1fr)_120px_130px_40px] gap-3 px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
-            <span>Cantidad</span><span>Producto</span><span className="text-right">Precio</span><span className="text-right">Subtotal</span><span />
+          <div className={clsx('hidden md:grid gap-3 px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400', rowCols)}>
+            <span>Cantidad</span>
+            <span>Producto</span>
+            <span className="text-right">{netPrices ? 'P. unit. neto' : 'Precio final'}</span>
+            {showIva && <span className="text-right">IVA %</span>}
+            <span className="text-right">Total</span>
+            <span />
           </div>
 
           {visibleRows.length === 0 ? (
@@ -507,7 +584,8 @@ export default function InvoiceCounterLayout(props: Props) {
                     key={field.id}
                     id={`invoice-item-${index}`}
                     className={clsx(
-                      'grid grid-cols-[150px_minmax(0,1fr)] md:grid-cols-[150px_minmax(0,1fr)_120px_130px_40px] gap-3 px-4 py-3 items-center border-b border-gray-50 dark:border-slate-700/60 last:border-0',
+                      'grid grid-cols-[150px_minmax(0,1fr)] gap-3 px-4 py-3 items-center border-b border-gray-50 dark:border-slate-700/60 last:border-0',
+                      rowCols,
                       isLast && 'bg-indigo-50/70 dark:bg-indigo-900/20 shadow-[inset_3px_0_0_theme(colors.indigo.500)]'
                     )}
                   >
@@ -555,24 +633,50 @@ export default function InvoiceCounterLayout(props: Props) {
                       {renderItemDetail?.(index)}
                     </div>
 
-                    <input
-                      key={`price-${item.unitPrice}-${item.taxRate}`}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      aria-label="Precio unitario"
-                      title="Precio unitario (editable)"
-                      defaultValue={Math.round(finalUnitPrice(item) * 100) / 100}
-                      onBlur={(e) => {
-                        const v = Number(e.target.value);
-                        if (e.target.value !== '' && Number.isFinite(v) && v >= 0) onPriceChange(index, v);
-                      }}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
-                      className="hidden md:block w-full h-9 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-600 bg-transparent text-right text-sm tabular-nums text-gray-600 dark:text-slate-300 focus:outline-none focus:border-indigo-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                    />
-                    <span className="col-start-2 md:col-start-auto text-right text-[15px] font-semibold tabular-nums text-gray-900 dark:text-white">
-                      {formatCurrency(calcItemAmounts(index).total, currency)}
-                    </span>
+                    {/* Precio: neto en Factura A, final (con IVA) en el resto */}
+                    <div className="col-start-2 md:col-start-auto">
+                      <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">{netPrices ? 'P. unit. neto' : 'Precio final'}</span>
+                      <CellNumberInput
+                        aria-label={netPrices ? 'Precio unitario neto' : 'Precio unitario final'}
+                        title={netPrices ? 'Precio unitario sin IVA' : 'Precio unitario final (con IVA)'}
+                        decimals={netPrices ? 6 : 2}
+                        value={netPrices ? Number(item.unitPrice) || 0 : finalUnitPrice(item)}
+                        onCommit={(v) => (netPrices ? onUnitPriceChange!(index, v) : onPriceChange(index, v))}
+                        className="text-sm text-gray-700 dark:text-slate-200"
+                      />
+                    </div>
+                    {showIva && (
+                      <div className="col-start-2 md:col-start-auto">
+                        <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">IVA %</span>
+                        {onTaxRateChange ? (
+                          <CellNumberInput
+                            aria-label="IVA %"
+                            max={100}
+                            value={Number(item.taxRate) || 0}
+                            onCommit={(v) => onTaxRateChange(index, Math.min(v, 100))}
+                            className="text-sm text-gray-700 dark:text-slate-200"
+                          />
+                        ) : (
+                          <span className="block text-right text-sm tabular-nums text-gray-600 dark:text-slate-300">{formatNumber(Number(item.taxRate) || 0, 1)} %</span>
+                        )}
+                      </div>
+                    )}
+                    <div className="col-start-2 md:col-start-auto">
+                      <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">Total</span>
+                      {onLineTotalChange ? (
+                        <CellNumberInput
+                          aria-label="Total de la línea"
+                          title="Total de la línea: el precio unitario se ajusta solo"
+                          value={calcItemAmounts(index).total}
+                          onCommit={(v) => onLineTotalChange(index, v)}
+                          className="text-[15px] font-semibold text-gray-900 dark:text-white"
+                        />
+                      ) : (
+                        <span className="block text-right text-[15px] font-semibold tabular-nums text-gray-900 dark:text-white">
+                          {formatCurrency(calcItemAmounts(index).total, currency)}
+                        </span>
+                      )}
+                    </div>
                     <button type="button" aria-label="Quitar ítem" onClick={() => onRemoveItem(index)}
                       className="hidden md:flex w-9 h-9 items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                       <Trash2 className="w-4 h-4" />
@@ -605,12 +709,32 @@ export default function InvoiceCounterLayout(props: Props) {
           <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
             {formatCurrency(grandTotal, currency)}
           </p>
-          <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
-            {isTypeC
-              ? 'Factura C: sin IVA discriminado'
-              : `Neto ${formatCurrency(totals.subtotal - totals.discountAmount, currency)} · IVA ${formatCurrency(totals.taxAmount, currency)}`}
-            {totals.discountAmount > 0 && ` · Descuento −${formatCurrency(totals.discountAmount, currency)}`}
-          </p>
+          {isTypeC ? (
+            <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+              Factura C: sin IVA discriminado
+              {totals.discountAmount > 0 && ` · Descuento −${formatCurrency(totals.discountAmount, currency)}`}
+            </p>
+          ) : (
+            <dl className="mt-3 space-y-1 text-sm tabular-nums">
+              <div className="flex justify-between text-gray-600 dark:text-slate-300">
+                <dt>Subtotal neto</dt><dd>{formatCurrency(totals.subtotal, currency)}</dd>
+              </div>
+              {totals.discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                  <dt>Descuento</dt><dd>−{formatCurrency(totals.discountAmount, currency)}</dd>
+                </div>
+              )}
+              {ivaByRate.length === 0 ? (
+                <div className="flex justify-between text-gray-600 dark:text-slate-300">
+                  <dt>IVA</dt><dd>{formatCurrency(totals.taxAmount, currency)}</dd>
+                </div>
+              ) : ivaByRate.map(([rate, tax]) => (
+                <div key={rate} className="flex justify-between text-gray-600 dark:text-slate-300">
+                  <dt>IVA {formatNumber(rate, rate % 1 ? 1 : 0)} %</dt><dd>{formatCurrency(tax, currency)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

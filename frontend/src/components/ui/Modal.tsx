@@ -8,7 +8,7 @@ export interface ModalProps {
   onClose: () => void;
   title?: string;
   children: ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' | 'wide';
   showCloseButton?: boolean;
 }
 
@@ -26,6 +26,7 @@ export default function Modal({
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     full: 'max-w-4xl',
+    wide: 'max-w-7xl',
   };
 
   return (

@@ -5,7 +5,7 @@ import {
   AlertTriangle, ChevronDown, ChevronUp, ClipboardList, Info, Minus, Plus, Search, Trash2,
 } from 'lucide-react';
 import { Input, Select, Textarea } from '../../components/ui';
-import { CustomerSearchSelect, ProductSearchSelect } from '../../components/shared';
+import { CustomerSearchSelect, ProductSearchSelect, LineTotalInput } from '../../components/shared';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
 import type { Currency, Customer, Invoice, Product, Warehouse } from '../../types';
 import type { ProductVariant } from '../../types/product-variant.types';
@@ -108,6 +108,8 @@ export interface InvoiceFastLayoutProps {
   onAddProduct: (product: Product, quantity?: number) => void;
   onQuantityChange: (index: number, quantity: number) => void;
   onItemDiscountChange: (index: number, pct: number) => void;
+  /** Total de la línea tipeado (neto del descuento + IVA): el padre ajusta el unitario. */
+  onLineTotalChange?: (index: number, lineTotal: number) => void;
   onRemoveItem: (index: number) => void;
   onOpenCatalog: () => void;
   onOpenImport?: () => void;
@@ -151,10 +153,19 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
     register, products, fields, items, itemErrors, itemsError,
     findProduct, variantsByProduct, stockFor, renderLotPicker, renderItemDetail, calcItemAmounts, itemDiscountPct,
     onProductChange, onVariantChange, onAddProduct, onQuantityChange,
-    onItemDiscountChange, onRemoveItem, onOpenCatalog, onOpenImport, barcodeSlot,
+    onItemDiscountChange, onLineTotalChange, onRemoveItem, onOpenCatalog, onOpenImport, barcodeSlot,
     discountType, discountValue, hasPerItemDiscount, onGlobalDiscountChange,
     totals, grandTotal, priceEditMode, onPriceEditModeChange, actions, paymentToggle,
   } = props;
+
+  // En el modo de precios editables el "Total" de la línea también se edita
+  // (ajusta el unitario). Clases literales: Tailwind no ve las armadas con template.
+  const tableCols = isTypeC
+    ? 'grid-cols-[3fr_72px_104px_72px_128px_32px]'
+    : 'grid-cols-[3fr_72px_104px_60px_72px_128px_32px]';
+  const tableRowCols = isTypeC
+    ? 'md:grid-cols-[3fr_72px_104px_72px_128px_32px]'
+    : 'md:grid-cols-[3fr_72px_104px_60px_72px_128px_32px]';
 
   // Lo que el usuario decidió explícitamente sobre el panel del comprobante
   // (null = todavía no lo tocó para este cliente: manda el criterio automático).
@@ -459,7 +470,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
 
         {priceEditMode ? (
           <div className="px-4 py-3">
-            <div className={`hidden md:grid ${isTypeC ? 'grid-cols-[3fr_72px_104px_72px_104px_32px]' : 'grid-cols-[3fr_72px_104px_60px_72px_104px_32px]'} gap-3 pb-2 border-b border-gray-100 dark:border-slate-700`}>
+            <div className={`hidden md:grid ${tableCols} gap-3 pb-2 border-b border-gray-100 dark:border-slate-700`}>
               {(isTypeC
                 ? ['Producto', 'Cant.', 'Precio unit.', 'Desc. %', 'Total', '']
                 : ['Producto', 'Cant.', 'Precio unit.', 'IVA %', 'Desc. %', 'Total', '']
@@ -472,7 +483,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                 <div
                   key={field.id}
                   id={`invoice-item-${index}`}
-                  className={`grid grid-cols-1 ${isTypeC ? 'md:grid-cols-[3fr_72px_104px_72px_104px_32px]' : 'md:grid-cols-[3fr_72px_104px_60px_72px_104px_32px]'} gap-3 items-start py-3`}
+                  className={`grid grid-cols-1 ${tableRowCols} gap-3 items-start py-3`}
                 >
                   <div className="min-w-0">
                     <ProductSearchSelect
@@ -488,7 +499,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                     {renderItemDetail?.(index)}
                   </div>
                   <Input type="number" step="1" min="1" {...register(`items.${index}.quantity`)} error={itemErrors[index]?.quantity?.message} />
-                  <Input type="number" step="0.01" min="0" {...register(`items.${index}.unitPrice`)} error={itemErrors[index]?.unitPrice?.message} />
+                  <Input type="number" step="any" min="0" {...register(`items.${index}.unitPrice`)} error={itemErrors[index]?.unitPrice?.message} />
                   {!isTypeC && <Input type="number" step="0.01" min="0" max="100" {...register(`items.${index}.taxRate`)} />}
                   <Input
                     type="number"
@@ -498,9 +509,16 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                     value={itemDiscountPct(index)}
                     onChange={(e) => onItemDiscountChange(index, Number(e.target.value) || 0)}
                   />
-                  <div className="text-right md:pt-[9px] text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
-                    {formatCurrency(calcItemAmounts(index).total, currency)}
-                  </div>
+                  {onLineTotalChange ? (
+                    <LineTotalInput
+                      value={calcItemAmounts(index).total}
+                      onChange={(v) => onLineTotalChange(index, v)}
+                    />
+                  ) : (
+                    <div className="text-right md:pt-[9px] text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                      {formatCurrency(calcItemAmounts(index).total, currency)}
+                    </div>
+                  )}
                   <div className="flex justify-end md:pt-1.5">
                     {fields.length > 1 && (
                       <button
@@ -646,7 +664,7 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                         <Input
                           label="Precio unit."
                           type="number"
-                          step="0.01"
+                          step="any"
                           min="0"
                           autoFocus
                           {...register(`items.${index}.unitPrice`)}
@@ -673,10 +691,20 @@ export default function InvoiceFastLayout(props: InvoiceFastLayoutProps) {
                           />
                         )}
                         <div className="text-right">
-                          <span className="block text-xs text-gray-400 dark:text-slate-500">Neto de la línea</span>
-                          <span className="block text-sm font-bold text-gray-900 dark:text-white tabular-nums">
-                            {formatCurrency(amounts.total, currency)}
-                          </span>
+                          {onLineTotalChange ? (
+                            <LineTotalInput
+                              label="Total de la línea"
+                              value={amounts.total}
+                              onChange={(v) => onLineTotalChange(index, v)}
+                            />
+                          ) : (
+                            <>
+                              <span className="block text-xs text-gray-400 dark:text-slate-500">Neto de la línea</span>
+                              <span className="block text-sm font-bold text-gray-900 dark:text-white tabular-nums">
+                                {formatCurrency(amounts.total, currency)}
+                              </span>
+                            </>
+                          )}
                           {amounts.discount > 0 && (
                             <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums">
                               -{formatCurrency(amounts.discount, currency)}

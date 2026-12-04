@@ -5,10 +5,11 @@ import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { clsx } from 'clsx';
-import { Plus, Trash2, Calculator, Info, AlertTriangle, UserPlus, Search, Clock, FileText, CheckCircle2, RotateCcw, X } from 'lucide-react';
+import { Plus, Trash2, Calculator, Info, AlertTriangle, UserPlus, Search, Clock, FileText, CheckCircle2, RotateCcw, X, Tags } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Select, Textarea, Modal } from '../../components/ui';
-import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, CreateCustomerModal, PaymentModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton } from '../../components/shared';
+import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogModal, CustomerSearchSelect, ConfirmDialog, CreateCustomerModal, PaymentModal, ItemDetailInput, ConsumidorFinalFields, buyerDocumentError, SubmitSplitButton, LineTotalInput, PriceListLookupModal } from '../../components/shared';
+import { unitPriceFromFinal, unitPriceFromLineTotal } from '../../utils/finalPrice';
 import type { BarcodeProductInputHandle, SubmitSplitOption } from '../../components/shared';
 import { useFormKeyboardShortcuts } from '../../hooks/useFormKeyboardShortcuts';
 import { ordenPedidosService, customersService, productsService, appSettingsService, stockService, budgetsService, warehousesService, productVariantsService, cashRegistersService, bankService } from '../../services';
@@ -182,6 +183,8 @@ function SkeletonForm() {
 
 export default function OrdenPedidoFormPage() {
   const navigate = useNavigate();
+  // Lista de precios en modo consulta (no modifica nada).
+  const [priceListOpen, setPriceListOpen] = useState(false);
   const { id } = useParams();
   const location = useLocation();
   const fromBudget = (location.state as { fromBudget?: Budget; fromOrdenPedido?: OrdenPedido } | null)?.fromBudget ?? null;
@@ -743,10 +746,11 @@ export default function OrdenPedidoFormPage() {
     setValue(`items.${index}.quantity`, quantity);
   };
 
-  // Mostrador: el precio se edita con IVA incluido; se guarda neto.
+  // Precio final con IVA: se guarda el neto que, sumado el IVA, da exactamente
+  // ese precio. Lo usa el Mostrador.
   const handleCounterPriceChange = (index: number, finalPrice: number) => {
     const taxRate = Number(items[index]?.taxRate) || 0;
-    setValue(`items.${index}.unitPrice`, Math.round((finalPrice / (1 + taxRate / 100)) * 1e6) / 1e6, { shouldDirty: true });
+    setValue(`items.${index}.unitPrice`, unitPriceFromFinal(finalPrice, taxRate), { shouldDirty: true, shouldValidate: true });
   };
 
   const itemBase = (item: FormItem | undefined) =>
@@ -772,6 +776,22 @@ export default function OrdenPedidoFormPage() {
     const net = base - discount;
     const tax = net * ((Number(item?.taxRate) || 0) / 100);
     return { base, discount, net, tax, total: net + tax };
+  };
+
+  // Total de la línea tipeado: se recalcula el unitario neto para que
+  // cantidad × unitario − descuento + IVA dé exactamente ese total.
+  const handleLineTotalChange = (index: number, lineTotal: number) => {
+    const item = items[index];
+    const globalAmount = !hasPerItemDiscount && discountType === '$' ? discountValue : 0;
+    const unitPrice = unitPriceFromLineTotal({
+      lineTotal,
+      quantity: Number(item?.quantity) || 0,
+      taxRate: Number(item?.taxRate) || 0,
+      discountPct: globalAmount > 0 ? 0 : itemDiscountPct(index),
+      globalDiscountAmount: globalAmount,
+      otherLinesBase: subtotalBase - itemBase(item),
+    });
+    if (unitPrice !== null) setValue(`items.${index}.unitPrice`, unitPrice, { shouldDirty: true, shouldValidate: true });
   };
 
   const totals = items.reduce(
@@ -1407,7 +1427,17 @@ export default function OrdenPedidoFormPage() {
 
   return (
     <div>
-      <PageHeader title={pageTitle} backTo={backTo} />
+      <PageHeader
+        title={pageTitle}
+        backTo={backTo}
+        actions={
+          <Button type="button" variant="outline" size="sm" onClick={() => setPriceListOpen(true)} title="Consultar la lista de precios (solo lectura)">
+            <Tags className="w-4 h-4 mr-1.5" />
+            Lista de precios
+          </Button>
+        }
+      />
+      <PriceListLookupModal isOpen={priceListOpen} onClose={() => setPriceListOpen(false)} />
 
       {pendingDraft && (
         <div className="mb-4 flex flex-wrap items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
@@ -1468,6 +1498,8 @@ export default function OrdenPedidoFormPage() {
             onAddProduct={handleBarcodeAdd}
             onQuantityChange={handleQuantityChange}
             onPriceChange={handleCounterPriceChange}
+            onTaxRateChange={(index, taxRate) => setValue(`items.${index}.taxRate`, taxRate, { shouldDirty: true, shouldValidate: true })}
+            onLineTotalChange={handleLineTotalChange}
             onVariantChange={handleVariantChange}
             onRemoveItem={remove}
             onOpenCatalog={() => setShowCatalog(true)}
@@ -1537,6 +1569,7 @@ export default function OrdenPedidoFormPage() {
             onAddProduct={handleBarcodeAdd}
             onQuantityChange={handleQuantityChange}
             onItemDiscountChange={handleItemDiscountChange}
+            onLineTotalChange={handleLineTotalChange}
             onRemoveItem={remove}
             onOpenCatalog={() => setShowCatalog(true)}
             barcodeSlot={<BarcodeProductInput ref={barcodeRef} products={products} onAdd={handleBarcodeAdd} />}
@@ -1575,7 +1608,7 @@ export default function OrdenPedidoFormPage() {
 
               <div className="px-5 py-3">
                 {/* Column headers */}
-                <div className="hidden md:grid grid-cols-[2fr_3fr_72px_104px_60px_88px_32px] gap-3 pb-2 mb-1 border-b border-gray-100 dark:border-slate-700">
+                <div className="hidden md:grid grid-cols-[2fr_3fr_72px_104px_60px_128px_32px] gap-3 pb-2 mb-1 border-b border-gray-100 dark:border-slate-700">
                   {['Producto', 'Descripción', 'Cant.', 'Precio unit.', 'IVA %', 'Total', ''].map((h) => (
                     <span key={h} className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
                   ))}
@@ -1589,7 +1622,7 @@ export default function OrdenPedidoFormPage() {
                     <div
                       key={field.id}
                       id={`invoice-item-${index}`}
-                      className="grid grid-cols-1 md:grid-cols-[2fr_3fr_72px_104px_60px_88px_32px] gap-3 items-start py-3"
+                      className="grid grid-cols-1 md:grid-cols-[2fr_3fr_72px_104px_60px_128px_32px] gap-3 items-start py-3"
                     >
                       {/* Product */}
                       <div>
@@ -1661,7 +1694,7 @@ export default function OrdenPedidoFormPage() {
                         )}>
                           <Input
                             type="number"
-                            step="0.01"
+                            step="any"
                             min="0"
                             placeholder="0.00"
                             {...register(`items.${index}.unitPrice`)}
@@ -1694,12 +1727,13 @@ export default function OrdenPedidoFormPage() {
                         />
                       </div>
 
-                      {/* Total — ya neto del descuento, para que cierre con el resumen */}
-                      <div className="text-right md:pt-[9px]">
+                      {/* Total — neto del descuento + IVA; editable, ajusta el unitario */}
+                      <div className="text-right">
                         <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Total</label>
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
-                          {formatCurrency(calcItemAmounts(index).total, currency)}
-                        </span>
+                        <LineTotalInput
+                          value={calcItemAmounts(index).total}
+                          onChange={(v) => handleLineTotalChange(index, v)}
+                        />
                         {calcItemAmounts(index).discount > 0 && (
                           <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-0.5">
                             -{formatCurrency(calcItemAmounts(index).discount, currency)} ({itemDiscountPct(index).toFixed(2).replace(/\.?0+$/, '')}%)

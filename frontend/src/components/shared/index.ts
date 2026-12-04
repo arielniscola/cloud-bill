@@ -3,6 +3,8 @@ export type { PageHeaderProps } from './PageHeader';
 
 export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as CcImputationsPanel } from './CcImputationsPanel';
+export { default as LineTotalInput } from './LineTotalInput';
+export { default as PriceListLookupModal } from './PriceListLookupModal';
 export type { ImputationRow, ImputationLine } from './CcImputationsPanel';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 
