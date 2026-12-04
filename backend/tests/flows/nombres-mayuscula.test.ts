@@ -1,5 +1,6 @@
 import { api, auth, expectStatus } from '../helpers';
-import { ADMIN_A } from '../fixtures';
+import { ADMIN_A, ADMIN_B, COMPANY_B } from '../fixtures';
+import prisma from '../../src/infrastructure/database/prisma';
 
 /**
  * Nombres de clientes y proveedores normalizados en mayúscula (alta y edición),
@@ -26,6 +27,26 @@ describe('Nombres de clientes/proveedores en mayúscula', () => {
     const upd = await api.put(`/api/suppliers/${res.body.data.id}`).set(auth(A)).send({ name: 'Otra razón (test)' });
     expectStatus(upd, 200);
     expect(upd.body.data.name).toBe('OTRA RAZÓN (TEST)');
+  });
+
+  it('la venta sin cliente reusa el genérico "Consumidor Final" creado antes de la migración (no lo duplica)', async () => {
+    const B = ADMIN_B;
+    const legacy = await prisma.customer.create({
+      data: { companyId: COMPANY_B, name: 'Consumidor Final', taxCondition: 'CONSUMIDOR_FINAL', taxId: null, saleCondition: 'CONTADO' },
+    });
+    const product = await api.post('/api/products').set(auth(B)).send({ sku: `CF-${Date.now()}`, name: 'Producto CF (test)', cost: 10, price: 100, taxRate: 21 });
+    expectStatus(product, 201);
+
+    const inv = await api.post('/api/invoices').set(auth(B)).send({
+      type: 'FACTURA_C', saleCondition: 'CONTADO', stockBehavior: 'DISCOUNT',
+      items: [{ productId: product.body.data.id, quantity: 1, unitPrice: 100, taxRate: 21 }],
+    });
+    expectStatus(inv, 201);
+    expect(inv.body.data.customerId).toBe(legacy.id);
+    const generics = await prisma.customer.count({
+      where: { companyId: COMPANY_B, name: { equals: 'consumidor final', mode: 'insensitive' }, taxId: null },
+    });
+    expect(generics).toBe(1);
   });
 
   it('nombre de un solo carácter sigue siendo rechazado en clientes', async () => {

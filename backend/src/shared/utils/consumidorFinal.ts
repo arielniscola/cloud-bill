@@ -13,12 +13,15 @@ export const CONSUMIDOR_FINAL_NAME = 'CONSUMIDOR FINAL'; // los nombres de clien
  * existe se crea; el advisory lock evita duplicarlo con dos ventas simultáneas.
  */
 export async function resolveConsumidorFinalCustomerId(companyId: string): Promise<string> {
-  const where = {
+  const data = {
     companyId,
     name: CONSUMIDOR_FINAL_NAME,
     taxCondition: 'CONSUMIDOR_FINAL' as const,
     taxId: null,
   };
+  // Sin distinguir mayúsculas: el genérico creado antes de la migración
+  // 20261130120000 se llama "Consumidor Final" y no hay que duplicarlo.
+  const where = { ...data, name: { equals: CONSUMIDOR_FINAL_NAME, mode: 'insensitive' as const } };
 
   const existing = await prisma.customer.findFirst({ where, select: { id: true }, orderBy: { createdAt: 'asc' } });
   if (existing) return existing.id;
@@ -28,7 +31,7 @@ export async function resolveConsumidorFinalCustomerId(companyId: string): Promi
     const again = await tx.customer.findFirst({ where, select: { id: true }, orderBy: { createdAt: 'asc' } });
     if (again) return again.id;
     const created = await tx.customer.create({
-      data: { ...where, saleCondition: 'CONTADO' },
+      data: { ...data, saleCondition: 'CONTADO' },
       select: { id: true },
     });
     await assignCustomerCode(created.id, companyId, tx);
