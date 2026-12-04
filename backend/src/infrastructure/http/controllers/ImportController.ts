@@ -271,7 +271,7 @@ export class ImportController {
         const structural = malformed.get(i);
         if (structural) { errors.push({ row: rowNum, message: structural }); skipped++; continue; }
 
-        const name = pick(row, 'nombre', 'name', 'razonsocial');
+        const name = pick(row, 'nombre', 'name', 'razonsocial').toUpperCase(); // clientes siempre en mayúscula
         if (!name) { errors.push({ row: rowNum, message: 'Nombre requerido' }); skipped++; continue; }
 
         const taxId = pick(row, 'cuit', 'taxid', 'cuit/cuil', 'cuil') || null;
@@ -391,7 +391,7 @@ export class ImportController {
         const structural = malformed.get(i);
         if (structural) { errors.push({ row: rowNum, message: structural }); skipped++; continue; }
 
-        const name = pick(row, 'nombre', 'name', 'razonsocial');
+        const name = pick(row, 'nombre', 'name', 'razonsocial').toUpperCase(); // proveedores siempre en mayúscula
         if (!name) { errors.push({ row: rowNum, message: 'Nombre requerido' }); skipped++; continue; }
 
         const cuit  = pick(row, 'cuit', 'taxid') || null;

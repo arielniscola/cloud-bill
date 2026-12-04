@@ -105,7 +105,7 @@ describe('Stock por lote', () => {
     expectStatus(res, 200);
     const outs = res.body.data.movements.filter((m: { outgoing: boolean }) => m.outgoing);
     expect(outs).toHaveLength(1);
-    expect(outs[0]).toMatchObject({ documentType: 'REMITO', customerName: 'Cliente lotes (test)', quantity: 3 });
+    expect(outs[0]).toMatchObject({ documentType: 'REMITO', customerName: 'CLIENTE LOTES (TEST)', quantity: 3 });
   });
 
   it('otra empresa no ve los lotes ni su trazabilidad', async () => {

@@ -139,6 +139,6 @@ describe('Flujo crítico: aislamiento multi-tenant', () => {
 
     const check = await api.get(`/api/customers/${customerId}`).set(auth(A));
     expectStatus(check, 200);
-    expect(check.body.data.name).toBe('Cliente Privado A (test)');
+    expect(check.body.data.name).toBe('CLIENTE PRIVADO A (TEST)'); // los nombres se guardan en mayúscula
   });
 });

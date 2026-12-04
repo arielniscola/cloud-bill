@@ -9,7 +9,8 @@ const optionalText = (max: number) =>
 // esté acá (companyId, relaciones anidadas, fechas…). Sin este schema en la
 // ruta, un body crudo podía mover el proveedor de empresa o escribir relaciones.
 export const createSupplierSchema = z.object({
-  name: z.string().trim().min(1, 'El nombre es requerido').max(200),
+  // Razón social siempre en mayúscula.
+  name: z.string().trim().min(1, 'El nombre es requerido').max(200).transform((v) => v.toUpperCase()),
   cuit: optionalText(20),
   taxCondition: z
     .enum(['RESPONSABLE_INSCRIPTO', 'MONOTRIBUTISTA', 'EXENTO', 'CONSUMIDOR_FINAL'])

@@ -1,7 +1,7 @@
 import prisma from '../../infrastructure/database/prisma';
 import { assignCustomerCode } from '../../infrastructure/database/partyExtras';
 
-export const CONSUMIDOR_FINAL_NAME = 'Consumidor Final';
+export const CONSUMIDOR_FINAL_NAME = 'CONSUMIDOR FINAL'; // los nombres de clientes se guardan en mayúscula
 
 /**
  * Cliente genérico "Consumidor Final" de la empresa. Se usa cuando una venta
