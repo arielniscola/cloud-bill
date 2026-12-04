@@ -24,7 +24,7 @@ import { authorizeInvoiceWithArca, toArcaAppError } from '../../services/ArcaEmi
 import { ARCA_MAX_DAYS_BACK, arcaDayOf, isBeforeToday, isTooOldForArca, sortForArcaBatch } from '../../../shared/utils/arcaBatch';
 import { sendInvoiceEmail } from '../../services/EmailService';
 import { computeDeliveryStatus, computeDeliveryStatusBatch } from '../../../shared/utils/deliveryStatus';
-import { resolveSaleWarehouse, setSaleWarehouse } from '../../../shared/utils/saleWarehouse';
+import { resolveSaleWarehouse, setSaleWarehouse, pinSaleWarehouse } from '../../../shared/utils/saleWarehouse';
 import { resolveConsumidorFinalCustomerId } from '../../../shared/utils/consumidorFinal';
 import { payInvoiceSchema } from '../../../application/dtos/invoice.dto';
 import { round2 } from '../../../shared/utils/money';
@@ -133,6 +133,8 @@ async function applyIssuanceEffects(invoice: any, ctx: IssuanceCtx, opts: Issuan
 
     // Stock (solo facturas; la de remitos ya lo movió con ellos)
     if (isFactura && defaultWarehouse && !fromRemitos) {
+      // Anular / entregar tiene que volver al mismo depósito aunque después cambie el por defecto.
+      await pinSaleWarehouse('invoices', invoice.id, defaultWarehouse.id, tx);
       if (stockBehavior === 'RESERVE') {
         for (const item of invoice.items) {
           await stockRepository.incrementReserved(

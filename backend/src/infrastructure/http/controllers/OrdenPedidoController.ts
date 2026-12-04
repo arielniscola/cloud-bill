@@ -24,7 +24,7 @@ import {
   ordenPedidoQuerySchema,
 } from '../../../application/dtos/ordenPedido.dto';
 import { createReciboSchema } from '../../../application/dtos/recibo.dto';
-import { resolveSaleWarehouse, setSaleWarehouse, getSaleWarehouseId } from '../../../shared/utils/saleWarehouse';
+import { resolveSaleWarehouse, setSaleWarehouse, getSaleWarehouseId, pinSaleWarehouse } from '../../../shared/utils/saleWarehouse';
 import { resolveConsumidorFinalCustomerId } from '../../../shared/utils/consumidorFinal';
 import { readBuyer, writeBuyer, normalizeBuyer } from '../../database/partyExtras';
 import prisma from '../../database/prisma';
@@ -258,6 +258,8 @@ export class OrdenPedidoController {
           throw new AppError('No se encontró un almacén por defecto. Seleccioná un almacén para registrar el movimiento de stock.', 400);
         }
         const defaultWarehouse = stockWarehouse;
+        // Cancelar / entregar tiene que volver al mismo depósito aunque después cambie el por defecto.
+        await pinSaleWarehouse('orden_pedidos', op.id, defaultWarehouse.id);
         const pool = new LotPool(lotSelections);
         for (const item of itemsWithProduct) {
           const variantId = (item as any).variantId ?? null;

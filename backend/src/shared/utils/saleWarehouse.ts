@@ -65,6 +65,24 @@ export async function getSaleWarehouseId(table: SaleTable, docId: string): Promi
   return rows[0]?.warehouseId ?? null;
 }
 
+/**
+ * Fija en el documento el depósito con el que se movió (o reservó) el stock,
+ * solo si no tenía uno. Sin esto, un documento "por defecto" resolvía el
+ * depósito de nuevo al anular o entregar: si en el medio cambió el depósito
+ * por defecto, la reserva / la devolución iba a otro depósito.
+ */
+export async function pinSaleWarehouse(
+  table: SaleTable,
+  docId: string,
+  warehouseId: string,
+  tx?: Prisma.TransactionClient
+): Promise<void> {
+  if (!(await hasWarehouseColumn(table))) return;
+  await (tx ?? prisma).$executeRaw`
+    UPDATE ${tableSql(table)} SET "warehouseId" = ${warehouseId} WHERE id = ${docId} AND "warehouseId" IS NULL
+  `;
+}
+
 /** Persiste el depósito elegido en el documento (no-op si la migración no corrió). */
 export async function setSaleWarehouse(
   table: SaleTable,
