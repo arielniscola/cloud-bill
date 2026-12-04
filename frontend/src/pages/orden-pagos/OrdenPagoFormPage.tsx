@@ -1370,11 +1370,29 @@ export default function OrdenPagoFormPage() {
                   />
                   {l.bankAccountId && (() => {
                     const acc = opBankAccounts.find((b) => b.id === l.bankAccountId);
-                    return acc ? (
-                      <p className="col-span-2 text-[11px] text-gray-500 dark:text-slate-400">
-                        Saldo: <span className="tabular-nums">{formatCurrency(Number(acc.balance), acc.currency as any)}</span> · se debita al pagar la OP
-                      </p>
-                    ) : null;
+                    if (!acc) return null;
+                    // Todas las transferencias de la OP desde esta cuenta, no solo esta línea.
+                    const fromAccount = payLines
+                      .filter((p) => p.method === 'BANK_TRANSFER' && p.bankAccountId === acc.id)
+                      .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+                    const short = fromAccount - Number(acc.balance);
+                    return (
+                      <>
+                        <p className="col-span-2 text-[11px] text-gray-500 dark:text-slate-400">
+                          Saldo: <span className="tabular-nums">{formatCurrency(Number(acc.balance), acc.currency as any)}</span> · se debita al pagar la OP
+                        </p>
+                        {short > 0.005 && (
+                          <p className="col-span-2 flex items-start gap-1 text-[11px] text-amber-700 dark:text-amber-400">
+                            <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                            <span>
+                              Saldo insuficiente: la cuenta quedaría en{' '}
+                              <span className="tabular-nums font-semibold">{formatCurrency(-short, acc.currency as any)}</span>.
+                              Se puede guardar igual.
+                            </span>
+                          </p>
+                        )}
+                      </>
+                    );
                   })()}
                 </div>
               ) : (

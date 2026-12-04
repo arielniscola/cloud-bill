@@ -5,7 +5,7 @@ import { pdf } from '@react-pdf/renderer';
 import toast from 'react-hot-toast';
 import { Badge, Button, Card } from '../../components/ui';
 import { PageHeader, ConfirmDialog, formatChequeNumber, DocumentHistory } from '../../components/shared';
-import { ordenPagosService } from '../../services';
+import { ordenPagosService, bankService } from '../../services';
 import { formatCurrency, formatDate, formatCuit } from '../../utils/formatters';
 import { RETENTION_TYPE_OPTIONS, RETENTION_BASE_OPTIONS, OP_PAYMENT_METHOD_LABELS } from '../../utils/constants';
 import type { OrdenPago } from '../../types/ordenPago.types';
@@ -38,6 +38,8 @@ export default function OrdenPagoDetailPage() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+  // Aviso (no bloquea) si alguna transferencia deja su cuenta bancaria en negativo.
+  const [payWarning, setPayWarning] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
@@ -76,6 +78,26 @@ export default function OrdenPagoDetailPage() {
     }, { replace: true });
     handlePdf('print', op);
   }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openPay = async () => {
+    setPayWarning(null);
+    setPayOpen(true);
+    if (!op) return;
+    const byAccount = new Map<string, number>();
+    for (const p of op.payments ?? []) {
+      if (p.method === 'BANK_TRANSFER' && p.bankAccountId) {
+        byAccount.set(p.bankAccountId, (byAccount.get(p.bankAccountId) ?? 0) + Number(p.amount));
+      }
+    }
+    if (byAccount.size === 0) return;
+    try {
+      const accounts = await bankService.getAll();
+      const short = accounts
+        .filter((a) => byAccount.has(a.id) && byAccount.get(a.id)! - Number(a.balance) > 0.005)
+        .map((a) => `"${a.name}" quedaría en ${formatCurrency(Number(a.balance) - byAccount.get(a.id)!, a.currency as any)}`);
+      if (short.length) setPayWarning(`Saldo insuficiente: ${short.join('; ')}. Se puede pagar igual.`);
+    } catch { /* sin permiso para ver cuentas o sin conexión: sin aviso */ }
+  };
 
   const handlePay = async () => {
     if (!op) return;
@@ -142,7 +164,7 @@ export default function OrdenPagoDetailPage() {
               </>
             )}
             {isEmitted && (
-              <Button onClick={() => setPayOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button onClick={openPay} className="bg-emerald-600 hover:bg-emerald-700 text-white">
                 <CheckCircle className="w-4 h-4 mr-2" />Marcar como Pagada
               </Button>
             )}
@@ -446,6 +468,7 @@ export default function OrdenPagoDetailPage() {
         onConfirm={handlePay}
         title="Confirmar Pago"
         message="Al marcar como Pagada se registrarán los movimientos en las cuentas del proveedor y se actualizará el estado de las facturas. ¿Confirmar?"
+        warning={payWarning}
         confirmText="Marcar como Pagada"
         isLoading={isPaying}
       />

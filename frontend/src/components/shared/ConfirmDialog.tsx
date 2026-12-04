@@ -8,6 +8,8 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   title?: string;
   message: string;
+  /** Aviso destacado (no bloquea la confirmación). */
+  warning?: string | null;
   confirmText?: string;
   confirmLabel?: string;
   cancelText?: string;
@@ -22,6 +24,7 @@ export default function ConfirmDialog({
   onConfirm,
   title = 'Confirmar acción',
   message,
+  warning,
   confirmText,
   confirmLabel,
   cancelText = 'Cancelar',
@@ -51,7 +54,12 @@ export default function ConfirmDialog({
           <AlertTriangle className="w-6 h-6" />
         </div>
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{title}</h3>
-        <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">{message}</p>
+        <p className={`text-sm text-gray-500 dark:text-slate-400 ${warning ? 'mb-3' : 'mb-6'}`}>{message}</p>
+        {warning && (
+          <p className="mb-6 w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-left text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+            {warning}
+          </p>
+        )}
         <div className="flex gap-3 w-full">
           <Button
             variant="outline"
