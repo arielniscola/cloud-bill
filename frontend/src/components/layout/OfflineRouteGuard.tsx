@@ -26,10 +26,10 @@ export default function OfflineRouteGuard({ children }: { children: React.ReactN
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-500">
         <CloudOff size={26} />
       </span>
-      <h2 className="mt-5 text-lg font-semibold text-gray-900 dark:text-slate-100">
+      <h2 className="mt-5 text-base font-semibold text-slate-900 dark:text-slate-100">
         Esta sección necesita conexión
       </h2>
-      <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
         Sin internet solo podés cargar ventas y revisar las que están esperando
         subir. El resto vuelve solo cuando se recupere la conexión.
       </p>

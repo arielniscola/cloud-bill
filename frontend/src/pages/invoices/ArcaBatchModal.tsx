@@ -20,7 +20,7 @@ const OUTCOME_CFG: Record<ArcaBatchResult['outcome'], { label: string; icon: typ
   AUTHORIZED:    { label: 'Autorizada',   icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
   ERROR:         { label: 'Error',        icon: XCircle,      cls: 'text-red-600 dark:text-red-400' },
   SKIPPED:       { label: 'Salteada',     icon: MinusCircle,  cls: 'text-amber-600 dark:text-amber-400' },
-  NOT_PROCESSED: { label: 'Sin procesar', icon: PauseCircle,  cls: 'text-gray-500 dark:text-slate-400' },
+  NOT_PROCESSED: { label: 'Sin procesar', icon: PauseCircle,  cls: 'text-slate-500 dark:text-slate-400' },
 };
 
 interface Props {
@@ -79,7 +79,7 @@ export default function ArcaBatchModal({ isOpen, invoices, onClose, onDone }: Pr
     <Modal isOpen={isOpen} onClose={close} title="Emitir ante ARCA" size="full" showCloseButton={phase !== 'running'}>
       {phase === 'confirm' && (
         <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Se van a emitir <strong>{invoices.length}</strong> {invoices.length === 1 ? 'factura' : 'facturas'} ante ARCA,
             una por vez y en orden de fecha. Si ARCA deja de responder, el lote se corta y las restantes quedan pendientes.
           </p>
@@ -96,7 +96,7 @@ export default function ArcaBatchModal({ isOpen, invoices, onClose, onDone }: Pr
                   type="checkbox"
                   checked={redate}
                   onChange={(e) => setRedate(e.target.checked)}
-                  className="mt-0.5 rounded border-amber-300 text-indigo-600 focus:ring-indigo-500"
+                  className="mt-0.5 rounded border-amber-300 text-primary-600 focus:ring-primary-500"
                 />
                 Pasar a la fecha de hoy las de días anteriores (el vencimiento se corre igual). Si alguna falla, vuelve a su fecha.
               </label>
@@ -116,10 +116,10 @@ export default function ArcaBatchModal({ isOpen, invoices, onClose, onDone }: Pr
       {phase === 'running' && (
         <div className="py-10 flex flex-col items-center gap-3 text-center">
           <Spinner />
-          <p className="text-sm text-gray-700 dark:text-slate-200">
+          <p className="text-sm text-slate-700 dark:text-slate-200">
             Emitiendo {snapshot.length} {snapshot.length === 1 ? 'factura' : 'facturas'} ante ARCA…
           </p>
-          <p className="text-xs text-gray-400 dark:text-slate-500">
+          <p className="text-xs text-slate-400 dark:text-slate-500">
             Puede tardar unos segundos por factura. No cierres esta ventana.
           </p>
         </div>
@@ -144,34 +144,34 @@ export default function ArcaBatchModal({ isOpen, invoices, onClose, onDone }: Pr
                     );
                   })}
               </div>
-              <div className="max-h-[50vh] overflow-y-auto border border-gray-100 dark:border-slate-700 rounded-lg">
+              <div className="max-h-[50vh] overflow-y-auto border border-slate-100 dark:border-slate-700 rounded-lg">
                 <table className="w-full text-xs">
-                  <thead className="bg-gray-50 dark:bg-slate-700/50 sticky top-0">
+                  <thead className="bg-slate-50 dark:bg-slate-700/50 sticky top-0">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-gray-500 dark:text-slate-400">Comprobante</th>
-                      <th className="px-3 py-2 text-left font-semibold text-gray-500 dark:text-slate-400">Fecha</th>
-                      <th className="px-3 py-2 text-left font-semibold text-gray-500 dark:text-slate-400">Resultado</th>
-                      <th className="px-3 py-2 text-left font-semibold text-gray-500 dark:text-slate-400 w-full">Detalle</th>
+                      <th className="px-3 py-2 text-left">Comprobante</th>
+                      <th className="px-3 py-2 text-left">Fecha</th>
+                      <th className="px-3 py-2 text-left">Resultado</th>
+                      <th className="px-3 py-2 text-left w-full">Detalle</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                     {results.map((r) => {
                       const inv = byId.get(r.id);
                       const cfg = OUTCOME_CFG[r.outcome];
                       const Icon = cfg.icon;
                       return (
                         <tr key={r.id} className="align-top">
-                          <td className="px-3 py-2 font-mono font-semibold text-gray-800 dark:text-slate-200 whitespace-nowrap">
+                          <td className="px-3 py-2 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                             {inv ? formatInvoiceNumber(inv) : r.number}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-gray-600 dark:text-slate-300">
+                          <td className="px-3 py-2 whitespace-nowrap text-slate-600 dark:text-slate-300">
                             {inv ? formatDate(inv.date) : '—'}
-                            {r.redated && <span className="block text-[10px] text-amber-600 dark:text-amber-400">pasada a hoy</span>}
+                            {r.redated && <span className="block text-[11px] text-amber-600 dark:text-amber-400">pasada a hoy</span>}
                           </td>
                           <td className={`px-3 py-2 whitespace-nowrap font-semibold ${cfg.cls}`}>
                             <span className="inline-flex items-center gap-1"><Icon className="w-3.5 h-3.5" />{cfg.label}</span>
                           </td>
-                          <td className="px-3 py-2 text-gray-600 dark:text-slate-300 break-words">
+                          <td className="px-3 py-2 text-slate-600 dark:text-slate-300 break-words">
                             {r.outcome === 'AUTHORIZED'
                               ? <>CAE {r.cae} · {String(r.afipPtVenta).padStart(4, '0')}-{String(r.afipCbtNum).padStart(8, '0')}{r.message ? ` · ${r.message}` : ''}</>
                               : r.message}

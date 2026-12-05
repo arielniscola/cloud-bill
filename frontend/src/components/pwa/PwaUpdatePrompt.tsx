@@ -32,17 +32,17 @@ export function PwaUpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-4 z-[60] w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-gray-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+      className="fixed bottom-4 left-4 z-[60] w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-800"
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-950 dark:text-primary-400">
           <RefreshCw size={16} />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
             Hay una version nueva
           </p>
-          <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             Se aplica al recargar. Guarda lo que tengas abierto antes de
             continuar.
           </p>

@@ -48,7 +48,7 @@ export default function ItemDetailInput({ value, onChange, disabled }: ItemDetai
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         placeholder="Detalle del servicio (se imprime en el comprobante)"
-        className="w-full border border-gray-200 dark:border-slate-600 rounded-lg px-2 py-1 pr-6 text-xs bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-200 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y disabled:opacity-60"
+        className="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 pr-6 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y disabled:opacity-60"
       />
       {!disabled && (
         <button
@@ -58,7 +58,7 @@ export default function ItemDetailInput({ value, onChange, disabled }: ItemDetai
             onChange('');
             setOpen(false);
           }}
-          className="absolute top-1 right-1 text-gray-400 hover:text-red-500 dark:text-slate-500"
+          className="absolute top-1 right-1 text-slate-400 hover:text-red-500 dark:text-slate-500"
         >
           <X className="w-3 h-3" />
         </button>

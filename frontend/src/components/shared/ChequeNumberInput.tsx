@@ -18,9 +18,9 @@ interface Props {
 }
 
 const cellCls =
-  'w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 ' +
-  'text-gray-900 dark:text-white px-2 py-2 text-sm font-mono text-center tabular-nums ' +
-  'focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50';
+  'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 ' +
+  'text-slate-900 dark:text-white px-2 py-2 text-sm font-mono text-center tabular-nums ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50';
 
 export function ChequeNumberInput({
   value, onChange, label = 'N° de cheque', bancoCode, sucursal,
@@ -45,7 +45,7 @@ export function ChequeNumberInput({
   return (
     <div>
       {label && (
-        <label className={labelClassName ?? 'block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1'}>
+        <label className={labelClassName ?? 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1'}>
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -58,7 +58,7 @@ export function ChequeNumberInput({
           title="N° de banco"
           className={`${cellCls} basis-1/4`}
         />
-        <span className="text-gray-400 dark:text-slate-500 select-none">-</span>
+        <span className="text-slate-400 dark:text-slate-500 select-none">-</span>
         <input
           type="text" inputMode="numeric" disabled={disabled}
           value={parts.sucursal}
@@ -67,7 +67,7 @@ export function ChequeNumberInput({
           title="N° de sucursal"
           className={`${cellCls} basis-1/4`}
         />
-        <span className="text-gray-400 dark:text-slate-500 select-none">-</span>
+        <span className="text-slate-400 dark:text-slate-500 select-none">-</span>
         <input
           type="text" inputMode="numeric" disabled={disabled}
           value={parts.numero}
@@ -77,7 +77,7 @@ export function ChequeNumberInput({
           className={`${cellCls} basis-2/4`}
         />
       </div>
-      <p className="mt-1 text-[11px] text-gray-400 dark:text-slate-500">Formato: banco-sucursal-n° cheque</p>
+      <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">Formato: banco-sucursal-n° cheque</p>
       {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );

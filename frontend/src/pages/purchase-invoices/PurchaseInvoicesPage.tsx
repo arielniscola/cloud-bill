@@ -20,11 +20,12 @@ import type {
   PurchaseInvoice, PurchaseInvoiceStatus,
   PurchaseInvoiceFilters, PurchaseInvoiceSummary,
 } from '../../types';
+import { statusPillFor } from '../../utils/statusStyles';
 
 const STATUS_CFG: Record<PurchaseInvoiceStatus, { label: string; className: string; icon: typeof CheckCircle2 }> = {
-  PENDING:        { label: 'Pendiente',  className: 'text-amber-700 bg-amber-50 border-amber-200',     icon: Clock },
-  PARTIALLY_PAID: { label: 'Pago parcial', className: 'text-blue-700 bg-blue-50 border-blue-200',      icon: Clock },
-  PAID:           { label: 'Pagada',     className: 'text-emerald-700 bg-emerald-50 border-emerald-200', icon: CheckCircle2 },
+  PENDING:        { label: 'Pendiente',  className: `${statusPillFor('PENDING').cls} ring-1 ring-inset`,     icon: Clock },
+  PARTIALLY_PAID: { label: 'Pago parcial', className: `${statusPillFor('PARTIALLY_PAID').cls} ring-1 ring-inset`,      icon: Clock },
+  PAID:           { label: 'Pagada',     className: `${statusPillFor('PAID').cls} ring-1 ring-inset`, icon: CheckCircle2 },
 };
 
 type Tab = 'all' | PurchaseInvoiceStatus;
@@ -58,7 +59,7 @@ const TYPE_SHORT: Record<string, string> = {
   RECIBO: 'Recibo', OTRO: 'Otro',
 };
 
-const SELECT_CLS = 'w-full text-sm px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300';
+const SELECT_CLS = 'w-full text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300';
 
 type ViewMode = 'summary' | 'sheet';
 const VIEW_MODE_KEY = 'purchaseInvoices.viewMode';
@@ -362,7 +363,7 @@ export default function PurchaseInvoicesPage() {
     <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
       isCreditNote(inv.type)
         ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-        : 'text-indigo-700 bg-indigo-50 border-indigo-200'
+        : 'text-primary-700 bg-primary-50 border-primary-200'
     }`}>
       {TYPE_SHORT[inv.type] ?? inv.type}
     </span>
@@ -370,11 +371,11 @@ export default function PurchaseInvoicesPage() {
 
   const dueBadge = (inv: PurchaseInvoice) => {
     const days = daysUntil(inv.dueDate);
-    if (days === null) return <span className="text-gray-300 dark:text-slate-600">—</span>;
+    if (days === null) return <span className="text-slate-300 dark:text-slate-600">—</span>;
     const settled = inv.status === 'PAID';
     return (
       <>
-        <p className={`text-sm tabular-nums ${settled ? 'text-gray-400 dark:text-slate-500' : 'text-gray-700 dark:text-slate-300'}`}>
+        <p className={`text-sm tabular-nums ${settled ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
           {formatDate(inv.dueDate!)}
         </p>
         {!settled && days < 0 && (
@@ -399,17 +400,17 @@ export default function PurchaseInvoicesPage() {
     <div className="inline-flex items-center gap-0.5">
       <button
         onClick={(e) => { e.stopPropagation(); openView(inv); }}
-        className="w-7 h-7 inline-flex items-center justify-center rounded-md text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
+        className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
         title="Ver detalle e historia">
         <Eye className="w-4 h-4" />
       </button>
       <button
         disabled={fullyReceived}
         onClick={(e) => { e.stopPropagation(); if (!fullyReceived) handleGenerateRemito(inv); }}
-        className={`w-7 h-7 inline-flex items-center justify-center rounded-md transition-colors ${
+        className={`w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors ${
           fullyReceived
-            ? 'text-gray-200 dark:text-slate-700 cursor-not-allowed'
-            : 'text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'
+            ? 'text-slate-200 dark:text-slate-700 cursor-not-allowed'
+            : 'text-slate-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
         }`}
         title={fullyReceived
           ? 'Mercadería ya recibida por completo en remitos de compra'
@@ -419,7 +420,7 @@ export default function PurchaseInvoicesPage() {
       {canModify(inv) && (
         <button
           onClick={(e) => { e.stopPropagation(); setToDelete(inv); }}
-          className="w-7 h-7 inline-flex items-center justify-center rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-300 hover:text-red-500 transition-colors"
+          className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-300 hover:text-red-500 transition-colors"
           title="Eliminar">
           <Trash2 className="w-4 h-4" />
         </button>
@@ -438,7 +439,7 @@ export default function PurchaseInvoicesPage() {
         actions={
           <>
             <Button variant="outline" size="md" onClick={exportRows}>
-              <Download className="w-4 h-4 mr-1.5 text-gray-400" />
+              <Download className="w-4 h-4 mr-1.5 text-slate-400" />
               {selectedIds.length > 0 ? `Exportar (${selectedIds.length})` : 'Exportar'}
             </Button>
             <Button onClick={openNew}>
@@ -451,11 +452,11 @@ export default function PurchaseInvoicesPage() {
       {/* Situación de lo que se está mirando (todo el filtro, no solo la página) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <Card padding="none" className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Saldo pendiente</p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
+          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Saldo pendiente</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {summary ? formatCurrency(summary.balanceArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary ? `${summary.count} comprobantes · ${summary.supplierCount} proveedores` : 'Cargando…'}
           </p>
         </Card>
@@ -464,10 +465,10 @@ export default function PurchaseInvoicesPage() {
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400">
             <AlertTriangle className="w-3 h-3" /> Vencido
           </p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-red-700 dark:text-red-400">
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-red-700 dark:text-red-400">
             {summary ? formatCurrency(summary.overdueArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary && summary.overdueCount > 0
               ? `${summary.overdueCount} ${summary.overdueCount === 1 ? 'factura' : 'facturas'}${
                   summary.oldestOverdueDate ? ` · la más vieja, ${Math.abs(daysUntil(summary.oldestOverdueDate)!)} días` : ''
@@ -477,11 +478,11 @@ export default function PurchaseInvoicesPage() {
         </Card>
 
         <Card padding="none" className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Vence esta semana</p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">
+          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Vence esta semana</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">
             {summary ? formatCurrency(summary.dueSoonArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary
               ? `${summary.dueSoonCount} ${summary.dueSoonCount === 1 ? 'factura' : 'facturas'} en los próximos 7 días`
               : 'Cargando…'}
@@ -489,13 +490,13 @@ export default function PurchaseInvoicesPage() {
         </Card>
 
         <Card padding="none" className="px-4 py-3.5">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
             <DollarSign className="w-3 h-3" /> Dólar BNA (venta)
           </p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-indigo-600 dark:text-indigo-400">
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-primary-600 dark:text-primary-400">
             {usdRate ? formatCurrency(usdRate, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {usdRate ? 'Cotización del día · para las facturas en USD' : 'Sin conexión a la cotización'}
           </p>
         </Card>
@@ -509,7 +510,7 @@ export default function PurchaseInvoicesPage() {
               <button key={t.key}
                 onClick={() => setTab(t.key)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  tab === t.key ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700'
+                  tab === t.key ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                 }`}>
                 {t.label}
               </button>
@@ -519,23 +520,23 @@ export default function PurchaseInvoicesPage() {
           <div className="flex-1" />
 
           {/* Conmutador de vista */}
-          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800">
+          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
             <button
               onClick={() => setViewMode('summary')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm transition-colors ${
                 viewMode === 'summary'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 font-medium'
+                  ? 'bg-white dark:bg-slate-700 text-primary-700 dark:text-primary-300 font-semibold shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 font-medium'
               }`}
               title="Vista resumen">
               <Rows3 className="w-3.5 h-3.5" /> Resumen
             </button>
             <button
               onClick={() => setViewMode('sheet')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm transition-colors ${
                 viewMode === 'sheet'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 font-medium'
+                  ? 'bg-white dark:bg-slate-700 text-primary-700 dark:text-primary-300 font-semibold shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 font-medium'
               }`}
               title="Vista planilla (densa, con neto e IVA discriminados)">
               <Table2 className="w-3.5 h-3.5" /> Planilla
@@ -543,13 +544,13 @@ export default function PurchaseInvoicesPage() {
           </div>
 
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por N° de factura…"
-              className="w-56 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+              className="w-56 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
             />
           </div>
 
@@ -560,21 +561,21 @@ export default function PurchaseInvoicesPage() {
               onClick={() => setFiltersOpen((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                 activeFilters.length > 0
-                  ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800'
-                  : 'text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700'
+                  ? 'text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 border-primary-200 dark:border-primary-800'
+                  : 'text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
               }`}>
               <SlidersHorizontal className="w-3.5 h-3.5" /> Filtros
               {activeFilters.length > 0 && (
-                <span className="tabular-nums text-[10px] font-bold text-white bg-indigo-600 rounded-full px-1.5 py-px">
+                <span className="tabular-nums text-[11px] font-bold text-white bg-primary-600 rounded-full px-1.5 py-px">
                   {activeFilters.length}
                 </span>
               )}
             </button>
 
             {filtersOpen && (
-              <div className="absolute right-0 top-full mt-2 z-20 w-80 p-4 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-lg space-y-3">
+              <div className="absolute right-0 top-full mt-2 z-20 w-80 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg space-y-3">
                 <div>
-                  <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Proveedor</label>
+                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Proveedor</label>
                   <SupplierSearchSelect
                     suppliers={suppliers}
                     value={supplierFilter}
@@ -584,7 +585,7 @@ export default function PurchaseInvoicesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Tipo de comprobante</label>
+                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Tipo de comprobante</label>
                   <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={SELECT_CLS}>
                     <option value="">Todos los tipos</option>
                     {TYPE_FILTER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -592,7 +593,7 @@ export default function PurchaseInvoicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Condición</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Condición</label>
                     <select value={conditionFilter} onChange={(e) => setConditionFilter(e.target.value)} className={SELECT_CLS}>
                       <option value="">Toda condición</option>
                       <option value="CONTADO">Contado</option>
@@ -600,7 +601,7 @@ export default function PurchaseInvoicesPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Moneda</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Moneda</label>
                     <select value={currencyFilter} onChange={(e) => setCurrencyFilter(e.target.value)} className={SELECT_CLS}>
                       <option value="">Toda moneda</option>
                       <option value="ARS">ARS</option>
@@ -610,17 +611,17 @@ export default function PurchaseInvoicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Desde</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Desde</label>
                     <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={SELECT_CLS} />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Hasta</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hasta</label>
                     <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={SELECT_CLS} />
                   </div>
                 </div>
                 {hasFilters && (
                   <button type="button" onClick={clearAllFilters}
-                    className="w-full text-sm px-3 py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                    className="w-full text-sm px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
                     Limpiar todo
                   </button>
                 )}
@@ -633,18 +634,18 @@ export default function PurchaseInvoicesPage() {
         {hasFilters && (
           <div className="flex flex-wrap items-center gap-1.5">
             {search && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
                 N° «{search}»
-                <button onClick={() => setSearch('')} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                <button onClick={() => setSearch('')} className="text-slate-400 hover:text-red-500"><X className="w-3 h-3" /></button>
               </span>
             )}
             {activeFilters.map((f) => (
-              <span key={f.key} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
+              <span key={f.key} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
                 {f.label}
-                <button onClick={f.clear} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                <button onClick={f.clear} className="text-slate-400 hover:text-red-500"><X className="w-3 h-3" /></button>
               </span>
             ))}
-            <button type="button" onClick={clearAllFilters} className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-1">
+            <button type="button" onClick={clearAllFilters} className="text-xs text-slate-400 hover:text-red-500 px-1.5 py-1">
               Limpiar todo
             </button>
           </div>
@@ -656,8 +657,8 @@ export default function PurchaseInvoicesPage() {
           {viewMode === 'summary' ? (
             /* ── Vista resumen ───────────────────────────────────────────── */
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
-                <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
+                <tr className="text-left">
                   <th className="px-4 py-3">Comprobante</th>
                   <th className="px-4 py-3">Proveedor</th>
                   <th className="px-4 py-3">Vencimiento</th>
@@ -666,11 +667,11 @@ export default function PurchaseInvoicesPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {isLoading ? (
-                  <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
                 ) : invoices.length === 0 ? (
-                  <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400">Sin facturas de compra</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">Sin facturas de compra</td></tr>
                 ) : (
                   invoices.map((inv) => {
                     const paid = Number(inv.paidAmount ?? 0);
@@ -683,22 +684,22 @@ export default function PurchaseInvoicesPage() {
                       <tr key={inv.id} onClick={() => openRow(inv)}
                         className={`cursor-pointer transition-colors ${
                           overdue ? 'bg-red-50/40 dark:bg-red-900/10 hover:bg-red-50/70 dark:hover:bg-red-900/20'
-                                  : 'hover:bg-indigo-50/30 dark:hover:bg-slate-700/50'
+                                  : 'hover:bg-primary-50/30 dark:hover:bg-slate-700/50'
                         }`}>
                         <td className="px-4 py-3.5 align-top">
                           <div className="flex items-center gap-2">
                             {typeBadge(inv)}
-                            <span className="font-mono text-[13px] font-semibold text-gray-800 dark:text-slate-200">{inv.number}</span>
+                            <span className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">{inv.number}</span>
                           </div>
-                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-1 tabular-nums">{formatDate(inv.date)}</p>
+                          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 tabular-nums">{formatDate(inv.date)}</p>
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <span className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-slate-300">
-                            <Truck className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                            <Truck className="w-3.5 h-3.5 text-slate-400" />
                             {inv.supplier?.name ?? '—'}
                           </span>
                           <p className={`text-[11px] font-semibold mt-0.5 ${
-                            inv.saleCondition === 'CUENTA_CORRIENTE' ? 'text-indigo-700 dark:text-indigo-400' : 'text-gray-400 dark:text-slate-500'
+                            inv.saleCondition === 'CUENTA_CORRIENTE' ? 'text-primary-700 dark:text-primary-400' : 'text-slate-400 dark:text-slate-500'
                           }`}>
                             {inv.saleCondition === 'CUENTA_CORRIENTE' ? 'Cta. Cte.' : 'Contado'}
                           </p>
@@ -707,11 +708,11 @@ export default function PurchaseInvoicesPage() {
                         <td className="px-4 py-3.5 align-top text-right">
                           {/* El importe se lee en pesos (cotización del día); el original
                               en moneda extranjera y el valor al emitir quedan de referencia. */}
-                          <p className={`text-sm font-semibold tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-200'}`}>
+                          <p className={`text-sm font-semibold tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}`}>
                             {credit && '− '}{formatCurrency(toArs(amount, inv.currency, usdRate) ?? amount, isForeign(inv.currency) && usdRate === null ? inv.currency! : 'ARS')}
                           </p>
                           {isForeign(inv.currency) && (
-                            <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5 tabular-nums">
+                            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">
                               {formatCurrency(amount, inv.currency!)}
                               {Number(inv.exchangeRate) > 1 && ` · al emitir ${formatCurrency(amount * Number(inv.exchangeRate), 'ARS')}`}
                             </p>
@@ -728,19 +729,19 @@ export default function PurchaseInvoicesPage() {
                             <>
                               {/* Lo que se adeuda de esta factura, también en pesos */}
                               <div className="flex items-baseline justify-between gap-2">
-                                <span className={`text-sm font-semibold tabular-nums ${paid > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-800 dark:text-slate-200'}`}>
+                                <span className={`text-sm font-semibold tabular-nums ${paid > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}`}>
                                   {formatCurrency(toArs(balance, inv.currency, usdRate) ?? balance, isForeign(inv.currency) && usdRate === null ? inv.currency! : 'ARS')}
                                 </span>
-                                <span className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+                                <span className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                                   {paid > 0 ? `${pct} % pagado` : 'sin pagos'}
                                 </span>
                               </div>
                               {isForeign(inv.currency) && usdRate !== null && (
-                                <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+                                <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                                   {formatCurrency(balance, inv.currency!)} pendientes
                                 </p>
                               )}
-                              <div className="mt-1.5 h-1 rounded-full bg-gray-100 dark:bg-slate-700 overflow-hidden">
+                              <div className="mt-1.5 h-1 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
                                 <div className="h-1 rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
                               </div>
                             </>
@@ -756,11 +757,11 @@ export default function PurchaseInvoicesPage() {
           ) : (
             /* ── Vista planilla ──────────────────────────────────────────── */
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
-                <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                <tr className="text-left">
                   <th className="pl-4 pr-2 py-2.5 w-9">
                     <input type="checkbox" checked={allOnPageSelected} onChange={toggleAllOnPage}
-                      className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                      className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer" />
                   </th>
                   <th className="px-3 py-2.5 w-24">Fecha</th>
                   <th className="px-3 py-2.5 w-24">Tipo</th>
@@ -775,11 +776,11 @@ export default function PurchaseInvoicesPage() {
                   <th className="px-3 py-2.5 w-28">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {isLoading ? (
-                  <tr><td colSpan={12} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+                  <tr><td colSpan={12} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
                 ) : invoices.length === 0 ? (
-                  <tr><td colSpan={12} className="px-4 py-10 text-center text-gray-400">Sin facturas de compra</td></tr>
+                  <tr><td colSpan={12} className="px-4 py-10 text-center text-slate-400">Sin facturas de compra</td></tr>
                 ) : (
                   invoices.map((inv) => {
                     const cfg = STATUS_CFG[inv.status];
@@ -798,56 +799,56 @@ export default function PurchaseInvoicesPage() {
                     return (
                       <tr key={inv.id} onClick={() => openRow(inv)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-indigo-50 dark:bg-indigo-900/20' : 'hover:bg-indigo-50/30 dark:hover:bg-slate-700/50'
+                          isSelected ? 'bg-primary-50 dark:bg-primary-900/20' : 'hover:bg-primary-50/30 dark:hover:bg-slate-700/50'
                         }`}>
                         <td className="pl-4 pr-2 py-2 w-9" onClick={(e) => e.stopPropagation()}>
                           <input type="checkbox" checked={isSelected} onChange={() => toggleRow(inv.id)}
-                            className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                            className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer" />
                         </td>
-                        <td className="px-3 py-2 text-[13px] tabular-nums text-gray-600 dark:text-slate-300">{formatDate(inv.date)}</td>
+                        <td className="px-3 py-2 text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatDate(inv.date)}</td>
                         <td className="px-3 py-2 whitespace-nowrap">{typeBadge(inv)}</td>
-                        <td className="px-3 py-2 font-mono text-[13px] font-semibold text-gray-800 dark:text-slate-200">{inv.number}</td>
-                        <td className="px-3 py-2 text-[13px] text-gray-700 dark:text-slate-300 truncate">
+                        <td className="px-3 py-2 font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">{inv.number}</td>
+                        <td className="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 truncate">
                           {inv.supplier?.name ?? '—'}
                           {cur !== 'ARS' && (
-                            <span className="ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded-full border text-gray-600 bg-gray-50 border-gray-200 tabular-nums"
+                            <span className="ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded-full border text-slate-600 bg-slate-50 border-slate-200 tabular-nums"
                               title={`Importe original ${formatCurrency(Number(inv.amount), cur)} · cotización al emitir ${Number(inv.exchangeRate).toLocaleString('es-AR')}`}>
                               {cur} {formatCurrency(Number(inv.amount), cur)}
                             </span>
                           )}
                         </td>
-                        <td className={`px-3 py-2 text-[13px] tabular-nums ${
+                        <td className={`px-3 py-2 text-sm tabular-nums ${
                           inv.status !== 'PAID' && days !== null && days < 0 ? 'text-red-600 dark:text-red-400 font-semibold'
                             : inv.status !== 'PAID' && days !== null && days <= 7 ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                            : 'text-gray-500 dark:text-slate-400'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}>
                           {inv.dueDate ? formatDate(inv.dueDate) : '—'}
                         </td>
-                        <td className={`px-3 py-2 text-[13px] text-right tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-600 dark:text-slate-300'}`}>
+                        <td className={`px-3 py-2 text-sm text-right tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}`}>
                           {sign}{formatCurrency(toA(Number(inv.subtotal ?? 0)), dispCur)}
                         </td>
-                        <td className={`px-3 py-2 text-[13px] text-right tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-600 dark:text-slate-300'}`}>
+                        <td className={`px-3 py-2 text-sm text-right tabular-nums ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}`}>
                           {Number(inv.taxAmount ?? 0) === 0
-                            ? <span className="text-gray-300 dark:text-slate-600">—</span>
+                            ? <span className="text-slate-300 dark:text-slate-600">—</span>
                             : <>{sign}{formatCurrency(toA(Number(inv.taxAmount)), dispCur)}</>}
                         </td>
-                        <td className="px-3 py-2 text-[13px] text-right tabular-nums text-gray-600 dark:text-slate-300">
+                        <td className="px-3 py-2 text-sm text-right tabular-nums text-slate-600 dark:text-slate-300">
                           {Number(inv.tributosAmount ?? 0) === 0
-                            ? <span className="text-gray-300 dark:text-slate-600">—</span>
+                            ? <span className="text-slate-300 dark:text-slate-600">—</span>
                             : formatCurrency(toA(Number(inv.tributosAmount)), dispCur)}
                         </td>
-                        <td className={`px-3 py-2 text-[13px] text-right tabular-nums font-semibold ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-200'}`}>
+                        <td className={`px-3 py-2 text-sm text-right tabular-nums font-semibold ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}`}>
                           {sign}{formatCurrency(toA(Number(inv.amount)), dispCur)}
                         </td>
-                        <td className="px-3 py-2 text-[13px] text-right tabular-nums font-semibold">
+                        <td className="px-3 py-2 text-sm text-right tabular-nums font-semibold">
                           {inv.status === 'PAID'
-                            ? <span className="text-gray-300 dark:text-slate-600">—</span>
+                            ? <span className="text-slate-300 dark:text-slate-600">—</span>
                             : <span className={credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
                                 {sign}{formatCurrency(toA(balance), dispCur)}
                               </span>}
                         </td>
                         <td className="px-3 py-2">
-                          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${cfg.className}`}>
+                          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${cfg.className}`}>
                             <StatusIcon className="w-3 h-3" /> {cfg.label}
                           </span>
                         </td>
@@ -858,10 +859,10 @@ export default function PurchaseInvoicesPage() {
               </tbody>
 
               {!isLoading && invoices.length > 0 && (
-                <tfoot className="bg-gray-50 dark:bg-slate-800/50 border-t border-gray-200 dark:border-slate-700">
-                  <tr className="text-[13px] font-semibold text-gray-700 dark:text-slate-200">
+                <tfoot className="bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700">
+                  <tr className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                     <td className="pl-4 pr-2 py-2.5" />
-                    <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-slate-400 font-medium" colSpan={4}>
+                    <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 font-medium" colSpan={4}>
                       Totales de esta página ({invoices.length} de {total})
                     </td>
                     <td className="px-3 py-2.5" />
@@ -876,7 +877,7 @@ export default function PurchaseInvoicesPage() {
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       {formatCurrency(invoices.reduce((s, i) => s + (toArs(Number(i.tributosAmount ?? 0), i.currency, usdRate) ?? 0), 0), 'ARS')}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-gray-900 dark:text-white">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-900 dark:text-white">
                       {formatCurrency(invoices.reduce((s, i) => s + (toArs(Number(i.amount), i.currency, usdRate) ?? 0), 0), 'ARS')}
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-amber-700 dark:text-amber-400">
@@ -899,10 +900,10 @@ export default function PurchaseInvoicesPage() {
           <>
             {/* Totales de toda la consulta (no solo la página) */}
             {summary && (
-              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 px-4 py-2.5 bg-gray-50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-slate-700 text-[13px] text-gray-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400">
                 <span>
                   Total del filtro{' '}
-                  <span className="font-semibold tabular-nums text-gray-800 dark:text-slate-200">{formatCurrency(summary.totalArs, 'ARS')}</span>
+                  <span className="font-semibold tabular-nums text-slate-800 dark:text-slate-200">{formatCurrency(summary.totalArs, 'ARS')}</span>
                 </span>
                 <span>
                   Saldo{' '}
@@ -924,30 +925,30 @@ export default function PurchaseInvoicesPage() {
 
       {/* Barra de acciones en lote (planilla, con selección) */}
       {viewMode === 'sheet' && selectedIds.length > 0 && (
-        <div className="sticky bottom-4 mt-4 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl bg-indigo-950 shadow-xl shadow-indigo-950/30">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold tabular-nums">
+        <div className="sticky bottom-4 mt-4 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl bg-primary-950 shadow-xl shadow-primary-950/30">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold tabular-nums">
             {selectedIds.length}
           </span>
-          <p className="text-sm text-indigo-100">
+          <p className="text-sm text-primary-100">
             {selectedIds.length === 1 ? 'comprobante seleccionado' : 'comprobantes seleccionados'} ·{' '}
             <span className="font-bold tabular-nums text-white">{formatCurrency(selectionBalanceArs, 'ARS')}</span>
-            <span className="text-indigo-300"> de saldo</span>
+            <span className="text-primary-300"> de saldo</span>
           </p>
-          {opBlockReason && <span className="text-[13px] text-indigo-300">{opBlockReason}</span>}
+          {opBlockReason && <span className="text-sm text-primary-300">{opBlockReason}</span>}
           <div className="flex-1" />
           <button onClick={exportRows}
-            className="px-3.5 py-1.5 text-[13px] font-medium rounded-lg border border-indigo-700 text-indigo-200 hover:bg-indigo-900 transition-colors">
+            className="px-3.5 py-1.5 text-sm font-medium rounded-lg border border-primary-700 text-primary-200 hover:bg-primary-900 transition-colors">
             Exportar selección
           </button>
           <button
             onClick={generateOP}
             disabled={!canGenerateOP}
             title={opBlockReason ?? 'Generar orden de pago con las facturas seleccionadas'}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[13px] font-semibold rounded-lg bg-white text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold rounded-lg bg-white text-primary-900 hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
             <Receipt className="w-3.5 h-3.5" /> Generar orden de pago
           </button>
           <button onClick={() => setSelectedIds([])}
-            className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-indigo-300 hover:text-white hover:bg-indigo-900 transition-colors"
+            className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-primary-300 hover:text-white hover:bg-primary-900 transition-colors"
             title="Limpiar selección">
             <X className="w-4 h-4" />
           </button>

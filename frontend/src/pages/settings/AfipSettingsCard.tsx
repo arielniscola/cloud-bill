@@ -109,7 +109,7 @@ export default function AfipSettingsCard() {
   if (isLoading) {
     return (
       <Card>
-        <p className="text-sm text-gray-500">Cargando configuración AFIP...</p>
+        <p className="text-sm text-slate-500">Cargando configuración AFIP...</p>
       </Card>
     );
   }
@@ -118,8 +118,8 @@ export default function AfipSettingsCard() {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Configuración ARCA (AFIP)</h3>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Configuración ARCA (AFIP)</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Configuración para emisión de facturas electrónicas
           </p>
         </div>
@@ -213,11 +213,11 @@ export default function AfipSettingsCard() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
             Certificado (.crt) — pegue el contenido completo
           </label>
           <textarea
-            className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm font-mono bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             rows={5}
             placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"
             value={form.cert}
@@ -231,11 +231,11 @@ export default function AfipSettingsCard() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-slate-700 mb-1">
             Clave Privada (.key) — pegue el contenido completo
           </label>
           <textarea
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             rows={5}
             placeholder="-----BEGIN RSA PRIVATE KEY-----&#10;...&#10;-----END RSA PRIVATE KEY-----"
             value={form.privateKey}
@@ -252,13 +252,13 @@ export default function AfipSettingsCard() {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              className="w-4 h-4 text-indigo-600 border-gray-300 rounded"
+              className="w-4 h-4 text-primary-600 border-slate-300 rounded"
               checked={form.isProduction}
               onChange={(e) => setForm((f) => ({ ...f, isProduction: e.target.checked }))}
             />
-            <span className="text-sm text-gray-700">Usar entorno de producción</span>
+            <span className="text-sm text-slate-700">Usar entorno de producción</span>
           </label>
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-slate-400">
             (Sin tilde = homologación / testing)
           </span>
         </div>

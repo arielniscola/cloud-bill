@@ -140,8 +140,8 @@ export default function ProductCatalogModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Buscar producto" size="full" showCloseButton>
       {/* Search box */}
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-400">
-        <Search className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus-within:ring-2 focus-within:ring-primary-500/30 focus-within:border-primary-400">
+        <Search className="w-4 h-4 text-primary-400 flex-shrink-0" />
         <input
           ref={inputRef}
           type="text"
@@ -155,13 +155,13 @@ export default function ProductCatalogModal({
           aria-activedescendant={
             filtered[activeIndex] ? `catalog-opt-${activeIndex}` : undefined
           }
-          className="flex-1 text-sm bg-transparent outline-none placeholder-gray-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
+          className="flex-1 text-sm bg-transparent outline-none placeholder-slate-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+            className="flex-shrink-0 p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
           >
             <X className="w-4 h-4" />
           </button>
@@ -169,7 +169,7 @@ export default function ProductCatalogModal({
       </div>
 
       {/* Column headers */}
-      <div className="grid grid-cols-[120px_1fr_120px_100px_88px] gap-3 px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider border-b border-gray-100 dark:border-slate-700">
+      <div className="grid grid-cols-[120px_1fr_120px_100px_88px] gap-3 px-3 pt-4 pb-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700">
         <span>Código</span>
         <span>Producto</span>
         <span className="text-right">Precio</span>
@@ -182,12 +182,12 @@ export default function ProductCatalogModal({
         ref={listRef}
         id="catalog-results"
         role="listbox"
-        className="max-h-[55vh] overflow-y-auto [scrollbar-width:thin] divide-y divide-gray-50 dark:divide-slate-700/60"
+        className="max-h-[55vh] overflow-y-auto [scrollbar-width:thin] divide-y divide-slate-50 dark:divide-slate-700/60"
       >
         {filtered.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <Package className="w-8 h-8 text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-            <p className="text-sm text-gray-400 dark:text-slate-500">
+            <Package className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+            <p className="text-sm text-slate-400 dark:text-slate-500">
               {query ? `Sin resultados para "${query}"` : 'Sin productos disponibles'}
             </p>
           </div>
@@ -205,37 +205,37 @@ export default function ProductCatalogModal({
                 aria-selected={isActive}
                 onMouseEnter={() => setActiveIndex(idx)}
                 className={`grid grid-cols-[120px_1fr_120px_100px_88px] gap-3 items-center px-3 py-2.5 transition-colors ${
-                  isActive ? 'bg-gray-50 dark:bg-slate-700/40' : ''
+                  isActive ? 'bg-slate-50 dark:bg-slate-700/40' : ''
                 }`}
               >
                 {/* SKU */}
-                <span className="font-mono text-[11px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 px-1.5 py-0.5 rounded truncate" title={p.sku}>
+                <span className="font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded truncate" title={p.sku}>
                   {p.sku}
                 </span>
 
                 {/* Name + brand/rubro */}
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate leading-tight">{p.name}</p>
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate leading-tight">{p.name}</p>
                   {(p.brand || p.rubro) && (
-                    <p className="text-xs text-gray-400 dark:text-slate-500 truncate leading-none mt-0.5">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 truncate leading-none mt-0.5">
                       {[p.brand?.name, p.rubro?.name].filter(Boolean).join(' · ')}
                     </p>
                   )}
                 </div>
 
                 {/* Price */}
-                <span className="text-right text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                <span className="text-right text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                   {formatCurrency(priceOf(p), currency)}
                 </span>
 
                 {/* Stock */}
                 <span className="text-right text-sm tabular-nums">
                   {stockLoading ? (
-                    <span className="text-gray-300 dark:text-slate-600">…</span>
+                    <span className="text-slate-300 dark:text-slate-600">…</span>
                   ) : stock === undefined ? (
-                    <span className="text-gray-300 dark:text-slate-600">—</span>
+                    <span className="text-slate-300 dark:text-slate-600">—</span>
                   ) : (
-                    <span className={stock <= 0 ? 'text-red-500 font-semibold' : 'text-gray-600 dark:text-slate-300'}>
+                    <span className={stock <= 0 ? 'text-red-500 font-semibold' : 'text-slate-600 dark:text-slate-300'}>
                       {Number.isInteger(stock) ? stock : stock.toFixed(2)}
                     </span>
                   )}
@@ -249,7 +249,7 @@ export default function ProductCatalogModal({
                     className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${
                       added
                         ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
-                        : 'border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'
+                        : 'border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                     }`}
                   >
                     {added ? (
@@ -272,14 +272,14 @@ export default function ProductCatalogModal({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-100 dark:border-slate-700">
-        <p className="text-xs text-gray-400 dark:text-slate-500">
+      <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-100 dark:border-slate-700">
+        <p className="text-xs text-slate-400 dark:text-slate-500">
           {filtered.length === 80 ? 'Mostrando 80 resultados · refiná la búsqueda' : `${filtered.length} producto${filtered.length !== 1 ? 's' : ''}`}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="text-sm font-medium px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+          className="text-sm font-medium px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
         >
           Listo
         </button>

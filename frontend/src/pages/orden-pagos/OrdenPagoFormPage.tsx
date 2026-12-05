@@ -83,7 +83,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 // Label unico para los campos del cheque propio: los componentes traen labels
 // con tipografias distintas (Input usa text-sm/mb-1.5, BancoSelect text-xs) y
 // eso desalineaba las filas de la grilla.
-const FIELD_LABEL = 'block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1';
+const FIELD_LABEL = 'block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1';
 
 export default function OrdenPagoFormPage() {
   const navigate = useNavigate();
@@ -648,7 +648,7 @@ export default function OrdenPagoFormPage() {
       key: 'cheques', label: 'Cheques',
       count: chequesCount,
       detail: chequesTotal > 0 ? formatCurrency(chequesTotal, effectiveCurrency as any) : 'Endosar o emitir',
-      tone: 'text-gray-700 dark:text-slate-300',
+      tone: 'text-slate-700 dark:text-slate-300',
     },
     {
       key: 'extra', label: 'Excedente / notas',
@@ -656,7 +656,7 @@ export default function OrdenPagoFormPage() {
       detail: excedenteAmount > 0
         ? `Excedente + ${formatCurrency(excedenteAmount, effectiveCurrency as any)}`
         : notes.trim() ? notes.trim() : 'Pagar de más · observaciones',
-      tone: 'text-indigo-700 dark:text-indigo-400',
+      tone: 'text-primary-700 dark:text-primary-400',
     },
   ];
 
@@ -680,7 +680,7 @@ export default function OrdenPagoFormPage() {
         <Card>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-start">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Proveedor *</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Proveedor *</label>
               <SupplierSearchSelect
                 suppliers={suppliers}
                 value={supplierId}
@@ -692,7 +692,7 @@ export default function OrdenPagoFormPage() {
             <Input label="Fecha" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             {isPagoACuenta && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Moneda</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Moneda</label>
                 <select
                   value={currency}
                   onChange={(e) => {
@@ -701,7 +701,7 @@ export default function OrdenPagoFormPage() {
                     if (v === 'USD') { if ((!exchangeRate || exchangeRate === '1') && usdRate) setExchangeRate(String(usdRate)); }
                     else setExchangeRate('1');
                   }}
-                  className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="ARS">ARS — Peso</option>
                   <option value="USD">USD — Dólar</option>
@@ -710,18 +710,18 @@ export default function OrdenPagoFormPage() {
             )}
             {showRate && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Cotización USD → ARS</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Cotización USD → ARS</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number" min="0" step="0.01" placeholder="0.00"
                     value={exchangeRate}
                     onChange={(e) => setExchangeRate(e.target.value)}
-                    className="w-full text-right border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full text-right border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                   <button
                     type="button"
                     onClick={fetchDayRate}
-                    className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30"
+                    className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30"
                     title="Traer la cotización del día (Banco Nación venta)"
                   >
                     Hoy
@@ -735,13 +735,13 @@ export default function OrdenPagoFormPage() {
         {/* Facturas pendientes */}
         <Card>
           <div className="flex items-baseline justify-between gap-3 mb-3">
-            <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-white">
               Facturas a pagar
               {invoices.length > 0 && (
-                <span className="ml-1.5 font-normal text-gray-500 dark:text-slate-400">· {items.length} de {invoices.length} pendientes</span>
+                <span className="ml-1.5 font-normal text-slate-500 dark:text-slate-400">· {items.length} de {invoices.length} pendientes</span>
               )}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400">Sin facturas marcadas es un <strong>pago a cuenta</strong>.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Sin facturas marcadas es un <strong>pago a cuenta</strong>.</p>
           </div>
           {overImputed.length > 0 && (
             <p className="mb-3 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
@@ -751,46 +751,46 @@ export default function OrdenPagoFormPage() {
           )}
 
           {!supplierId ? (
-            <p className="text-sm text-gray-400 dark:text-slate-500 py-4 text-center">Seleccioná un proveedor para ver sus facturas pendientes</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 py-4 text-center">Seleccioná un proveedor para ver sus facturas pendientes</p>
           ) : loadingInvoices ? (
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
+                <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg animate-pulse" />
               ))}
             </div>
           ) : invoices.length === 0 ? (
-            <p className="text-sm text-gray-400 dark:text-slate-500 py-4 text-center">No hay facturas pendientes de pago para este proveedor</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 py-4 text-center">No hay facturas pendientes de pago para este proveedor</p>
           ) : (
             <div className="overflow-auto max-h-[46vh] -mx-1 px-1">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-700 sticky top-0 z-[1]">
+                <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-[1]">
                   <tr>
                     <th className="px-4 py-2 w-8"></th>
-                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400 uppercase">Factura</th>
-                    {anyPurchase && <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400 uppercase">Compra</th>}
-                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-400 uppercase">Vencimiento</th>
-                    <th className="px-4 py-2 text-right text-xs font-semibold text-gray-400 uppercase">Total</th>
-                    <th className="px-4 py-2 text-right text-xs font-semibold text-gray-400 uppercase">Monto a pagar</th>
+                    <th className="px-4 py-2 text-left">Factura</th>
+                    {anyPurchase && <th className="px-4 py-2 text-left">Compra</th>}
+                    <th className="px-4 py-2 text-left">Vencimiento</th>
+                    <th className="px-4 py-2 text-right">Total</th>
+                    <th className="px-4 py-2 text-right">Monto a pagar</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {invoices.map((inv) => {
                     const selected = items.find((i) => i.purchaseInvoiceId === inv.id);
                     return (
-                      <tr key={inv.id} className={selected ? 'bg-indigo-50/50 dark:bg-indigo-900/10' : ''}>
+                      <tr key={inv.id} className={selected ? 'bg-primary-50/50 dark:bg-primary-900/10' : ''}>
                         <td className="px-4 py-2.5">
                           <input
                             type="checkbox"
                             checked={!!selected}
                             onChange={() => toggleInvoice(inv)}
-                            className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500"
+                            className="w-4 h-4 text-primary-600 rounded border-slate-300 focus:ring-primary-500"
                           />
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-1.5">
-                            <Receipt className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                            <span className="font-mono text-xs font-semibold text-gray-800 dark:text-slate-200 whitespace-nowrap">{inv.number}</span>
-                            <span className="whitespace-nowrap text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800 px-1 py-0.5 rounded-full">
+                            <Receipt className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                            <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">{inv.number}</span>
+                            <span className="whitespace-nowrap text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800 px-1 py-0.5 rounded-full">
                               {INVOICE_TYPE_LABELS[inv.type] ?? inv.type}
                             </span>
                           </div>
@@ -798,20 +798,20 @@ export default function OrdenPagoFormPage() {
                         {anyPurchase && <td className="px-4 py-2.5">
                           {inv.purchaseNumber ? (
                             <>
-                              <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">{inv.purchaseNumber}</span>
-                              {inv.purchaseDate && <span className="text-xs text-gray-400 ml-1.5">{formatDate(inv.purchaseDate)}</span>}
+                              <span className="font-mono text-xs text-primary-600 dark:text-primary-400">{inv.purchaseNumber}</span>
+                              {inv.purchaseDate && <span className="text-xs text-slate-400 ml-1.5">{formatDate(inv.purchaseDate)}</span>}
                             </>
                           ) : (
-                            <span className="text-xs text-gray-300 dark:text-slate-600">—</span>
+                            <span className="text-xs text-slate-300 dark:text-slate-600">—</span>
                           )}
                         </td>}
-                        <td className="px-4 py-2.5 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
-                          {inv.dueDate ? formatDate(inv.dueDate) : <span className="text-gray-300">—</span>}
+                        <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          {inv.dueDate ? formatDate(inv.dueDate) : <span className="text-slate-300">—</span>}
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gray-800 dark:text-slate-200">
+                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                           {formatCurrency(Number(inv.amount), inv.currency)}
                           {Number(inv.paidAmount ?? 0) > 0 && (
-                            <p className="text-[10px] font-normal text-amber-600 dark:text-amber-400 mt-0.5">
+                            <p className="text-[11px] font-normal text-amber-600 dark:text-amber-400 mt-0.5">
                               saldo {formatCurrency(invoiceBalance(inv), inv.currency)}
                             </p>
                           )}
@@ -826,10 +826,10 @@ export default function OrdenPagoFormPage() {
                                 step="0.01"
                                 value={selected.amount}
                                 onChange={(e) => updateAmount(inv.id, e.target.value)}
-                                className="w-28 text-right border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-28 text-right border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                               {inv.currency === 'USD' && rate > 0 && (
-                                <p className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5 tabular-nums">
+                                <p className="text-[11px] text-primary-500 dark:text-primary-400 mt-0.5 tabular-nums">
                                   ≈ {formatCurrency((Number(selected.amount) || 0) * rate, 'ARS')}
                                 </p>
                               )}
@@ -846,13 +846,13 @@ export default function OrdenPagoFormPage() {
 
           {/* Pago a cuenta: sin facturas seleccionadas */}
           {supplierId && items.length === 0 && (
-            <div className="mt-4 rounded-lg border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-indigo-900/10 p-4">
+            <div className="mt-4 rounded-lg border border-dashed border-primary-300 dark:border-primary-700 bg-primary-50/40 dark:bg-primary-900/10 p-4">
               <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Importe del pago a cuenta
                   </label>
-                  <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
                     Pago al proveedor sin imputar a una factura. Queda como saldo a favor en su cuenta corriente.
                   </p>
                   <input
@@ -862,7 +862,7 @@ export default function OrdenPagoFormPage() {
                     value={accountAmount}
                     onChange={(e) => setAccountAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-48 text-right border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-48 text-right border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -880,19 +880,19 @@ export default function OrdenPagoFormPage() {
               aria-expanded={openPanel === t.key}
               className={`text-left rounded-xl border px-3.5 py-3 transition-colors ${
                 openPanel === t.key
-                  ? 'border-indigo-300 bg-indigo-50/60 dark:border-indigo-700 dark:bg-indigo-900/20'
-                  : 'border-gray-200 bg-white hover:border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600'
+                  ? 'border-primary-300 bg-primary-50/60 dark:border-primary-700 dark:bg-primary-900/20'
+                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600'
               }`}
             >
-              <span className="flex items-center justify-between gap-2 text-sm font-semibold text-gray-800 dark:text-slate-100">
+              <span className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {t.label}
                 {t.count > 0 ? (
-                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">{t.count}</span>
+                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">{t.count}</span>
                 ) : (
-                  <Plus className="w-3.5 h-3.5 text-gray-400" />
+                  <Plus className="w-3.5 h-3.5 text-slate-400" />
                 )}
               </span>
-              <span className={`block text-xs mt-1 truncate ${t.count > 0 ? t.tone : 'text-gray-500 dark:text-slate-400'}`}>{t.detail}</span>
+              <span className={`block text-xs mt-1 truncate ${t.count > 0 ? t.tone : 'text-slate-500 dark:text-slate-400'}`}>{t.detail}</span>
             </button>
           ))}
         </div>
@@ -901,21 +901,21 @@ export default function OrdenPagoFormPage() {
         {openPanel === 'retenciones' && (
         <Card>
           <div className="flex items-center justify-between mb-1">
-            <h3 className="text-sm font-semibold text-gray-800 dark:text-white flex items-center gap-1.5">
-              <Percent className="w-4 h-4 text-gray-400" /> Retenciones
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-white flex items-center gap-1.5">
+              <Percent className="w-4 h-4 text-slate-400" /> Retenciones
             </h3>
             <Button type="button" variant="outline" size="sm" onClick={addRetencion}>
               <Plus className="w-3.5 h-3.5 mr-1" /> Agregar retención
             </Button>
           </div>
-          <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Se descuentan de lo que se le paga al proveedor, pero <strong>su deuda se cancela por el total</strong>:
             lo retenido queda como impuesto a depositar y va al reporte de retenciones.
             {supplierRetentions.length > 0 && ' Se cargaron las configuradas para este proveedor.'}
           </p>
 
           {retenciones.length === 0 ? (
-            <p className="text-sm text-gray-400 dark:text-slate-500 py-2">
+            <p className="text-sm text-slate-400 dark:text-slate-500 py-2">
               {supplierId
                 ? 'Sin retenciones. Configuralas en la ficha del proveedor para que se apliquen solas, o agregá una acá.'
                 : 'Elegí un proveedor para ver sus retenciones configuradas.'}
@@ -923,23 +923,23 @@ export default function OrdenPagoFormPage() {
           ) : (
             <div className="space-y-2">
               {retenciones.map((r, idx) => (
-                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-gray-200 dark:border-slate-700 rounded-lg p-3">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-slate-200 dark:border-slate-700 rounded-lg p-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Régimen</label>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Régimen</label>
                     <select
                       value={r.type}
                       onChange={(e) => updateRetencion(idx, { type: e.target.value as RetentionType })}
-                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       {RETENTION_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Base</label>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Base</label>
                     <select
                       value={r.base}
                       onChange={(e) => updateRetencion(idx, { base: e.target.value as RetentionBase, manualBase: false })}
-                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       {RETENTION_BASE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
@@ -966,13 +966,13 @@ export default function OrdenPagoFormPage() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Retenido</label>
-                    <p className="px-2 py-2 text-sm font-semibold tabular-nums text-gray-800 dark:text-slate-200">
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Retenido</label>
+                    <p className="px-2 py-2 text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-200">
                       {formatCurrency(retencionAmount(r), effectiveCurrency as any)}
                     </p>
                   </div>
                   <div className="sm:col-span-1 flex justify-end">
-                    <button type="button" onClick={() => removeRetencion(idx)} className="p-2 text-gray-400 hover:text-red-500" title="Quitar">
+                    <button type="button" onClick={() => removeRetencion(idx)} className="p-2 text-slate-400 hover:text-red-500" title="Quitar">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -987,27 +987,27 @@ export default function OrdenPagoFormPage() {
         {canUseAccounting && openPanel === 'ajustes' && (
           <Card>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-sm font-semibold text-gray-800 dark:text-white">Ajustes (descuentos / intereses)</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Ajustes (descuentos / intereses)</h3>
               <Button type="button" variant="outline" size="sm" onClick={addAjuste}>
                 <Plus className="w-3.5 h-3.5 mr-1" /> Agregar ajuste
               </Button>
             </div>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Conceptos del plan de cuentas que ajustan el total a pagar. Un <strong>descuento</strong> resta y un <strong>interés/recargo</strong> suma.
             </p>
 
             {accounts.length === 0 ? (
-              <p className="text-sm text-gray-400 dark:text-slate-500 py-2">
+              <p className="text-sm text-slate-400 dark:text-slate-500 py-2">
                 No hay cuentas disponibles. Configurá el plan de cuentas en el módulo de Contabilidad.
               </p>
             ) : ajustes.length === 0 ? (
-              <p className="text-sm text-gray-400 dark:text-slate-500 py-2">Sin ajustes. Agregá uno para descontar o sumar intereses al pago.</p>
+              <p className="text-sm text-slate-400 dark:text-slate-500 py-2">Sin ajustes. Agregá uno para descontar o sumar intereses al pago.</p>
             ) : (
               <div className="space-y-2">
                 {ajustes.map((a, idx) => (
-                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-gray-200 dark:border-slate-700 rounded-lg p-3">
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end border border-slate-200 dark:border-slate-700 rounded-lg p-3">
                     <div className="sm:col-span-5">
-                      <label className="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Cuenta</label>
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Cuenta</label>
                       <AccountSearchSelect
                         accounts={accounts}
                         value={a.accountId}
@@ -1015,11 +1015,11 @@ export default function OrdenPagoFormPage() {
                       />
                     </div>
                     <div className="sm:col-span-3">
-                      <label className="block text-xs font-medium text-gray-600 dark:text-slate-300 mb-1">Tipo</label>
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Tipo</label>
                       <select
                         value={a.type}
                         onChange={(e) => updateAjuste(idx, { type: e.target.value as 'SUMA' | 'RESTA' })}
-                        className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                       >
                         <option value="RESTA">Descuento (resta)</option>
                         <option value="SUMA">Interés (suma)</option>
@@ -1036,7 +1036,7 @@ export default function OrdenPagoFormPage() {
                       />
                     </div>
                     <div className="sm:col-span-1 flex justify-end">
-                      <button type="button" onClick={() => removeAjuste(idx)} className="p-2 text-gray-400 hover:text-red-500" title="Quitar">
+                      <button type="button" onClick={() => removeAjuste(idx)} className="p-2 text-slate-400 hover:text-red-500" title="Quitar">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -1051,26 +1051,26 @@ export default function OrdenPagoFormPage() {
         {openPanel === 'cheques' && (
           <Card>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-sm font-semibold text-gray-800 dark:text-white flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-indigo-500" /> Cheques
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-white flex items-center gap-1.5">
+                <Wallet className="w-4 h-4 text-primary-500" /> Cheques
               </h3>
               <button
                 type="button"
                 onClick={() => { setSelectedChequeIds([]); setPropios([]); setOpenPanel(null); }}
-                className="text-xs text-gray-400 hover:text-red-500"
+                className="text-xs text-slate-400 hover:text-red-500"
               >
                 Quitar cheques
               </button>
             </div>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Endosá cheques de terceros que tengas en cartera y/o emití cheques propios desde una chequera.
             </p>
 
             {/* Cheques en cartera (terceros) */}
             <div className="mb-6">
-              <h4 className="text-xs font-semibold uppercase text-gray-400 mb-2">Cheques en cartera (terceros)</h4>
+              <h4 className="text-xs font-semibold uppercase text-slate-400 mb-2">Cheques en cartera (terceros)</h4>
               {carteraCheques.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-slate-500 py-2">No hay cheques en cartera disponibles (no vencidos).</p>
+                <p className="text-sm text-slate-400 dark:text-slate-500 py-2">No hay cheques en cartera disponibles (no vencidos).</p>
               ) : (
                 <div className="space-y-1.5">
                   {carteraCheques.map((c) => {
@@ -1078,23 +1078,23 @@ export default function OrdenPagoFormPage() {
                     return (
                       <label
                         key={carteraKey(c)}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer ${selected ? 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-900/10' : 'border-gray-200 dark:border-slate-700'}`}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer ${selected ? 'border-primary-300 bg-primary-50/50 dark:border-primary-700 dark:bg-primary-900/10' : 'border-slate-200 dark:border-slate-700'}`}
                       >
                         <input
                           type="checkbox"
                           checked={selected}
                           onChange={() => toggleCheque(carteraKey(c))}
-                          className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500"
+                          className="w-4 h-4 text-primary-600 rounded border-slate-300 focus:ring-primary-500"
                         />
-                        <span className="font-mono text-xs font-semibold text-gray-800 dark:text-slate-200">
+                        <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
                           {c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}
                         </span>
-                        <span className="text-xs text-gray-500 dark:text-slate-400">{c.bank ?? '—'}</span>
-                        {c.holder && <span className="text-xs text-gray-400 truncate">· {c.holder}</span>}
-                        <span className="text-xs text-gray-400 ml-auto tabular-nums">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{c.bank ?? '—'}</span>
+                        {c.holder && <span className="text-xs text-slate-400 truncate">· {c.holder}</span>}
+                        <span className="text-xs text-slate-400 ml-auto tabular-nums">
                           {c.dueDate ? `Vto ${formatDate(c.dueDate)}` : 'Sin vto'}
                         </span>
-                        <span className="text-sm font-semibold tabular-nums text-gray-800 dark:text-slate-200 w-28 text-right">
+                        <span className="text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-200 w-28 text-right">
                           {formatCurrency(Number(c.amount), c.currency)}
                         </span>
                       </label>
@@ -1107,13 +1107,13 @@ export default function OrdenPagoFormPage() {
             {/* Cheques propios */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-semibold uppercase text-gray-400">Cheques propios</h4>
+                <h4 className="text-xs font-semibold uppercase text-slate-400">Cheques propios</h4>
                 <Button type="button" variant="outline" size="sm" onClick={addPropio}>
                   <Plus className="w-3.5 h-3.5 mr-1" /> Agregar cheque
                 </Button>
               </div>
               {propios.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-slate-500 py-2">Sin cheques propios. Agregá uno para emitir desde una chequera.</p>
+                <p className="text-sm text-slate-400 dark:text-slate-500 py-2">Sin cheques propios. Agregá uno para emitir desde una chequera.</p>
               ) : (
                 <div className="space-y-2">
                   {propios.map((p, idx) => {
@@ -1125,7 +1125,7 @@ export default function OrdenPagoFormPage() {
                       // tipografías distintas): así los textos de ayuda que cuelgan abajo
                       // —el formato del N° de cheque, el próximo número de la chequera—
                       // no desplazan verticalmente al resto de la fila.
-                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-x-2 gap-y-3 items-start border border-gray-200 dark:border-slate-700 rounded-lg p-3">
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-x-2 gap-y-3 items-start border border-slate-200 dark:border-slate-700 rounded-lg p-3">
                         <div className="sm:col-span-4 min-w-0">
                           <label className={FIELD_LABEL}>Chequera</label>
                           <select
@@ -1146,7 +1146,7 @@ export default function OrdenPagoFormPage() {
                                   : p.checkNumber,
                               });
                             }}
-                            className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                           >
                             <option value="">Sin chequera (N° manual)</option>
                             {chequeras.map((q) => (
@@ -1156,7 +1156,7 @@ export default function OrdenPagoFormPage() {
                             ))}
                           </select>
                           {chequera?.nextNumber != null && (
-                            <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1">Próximo N°: {chequera.nextNumber}</p>
+                            <p className="text-[11px] text-primary-600 dark:text-primary-400 mt-1">Próximo N°: {chequera.nextNumber}</p>
                           )}
                         </div>
                         <div className="sm:col-span-4 min-w-0">
@@ -1194,7 +1194,7 @@ export default function OrdenPagoFormPage() {
                           <div>
                             {/* Label invisible: alinea el botón con los inputs de al lado */}
                             <span aria-hidden className={`${FIELD_LABEL} invisible`}>Quitar</span>
-                            <button type="button" onClick={() => removePropio(idx)} className="p-2 text-gray-400 hover:text-red-500" title="Quitar cheque">
+                            <button type="button" onClick={() => removePropio(idx)} className="p-2 text-slate-400 hover:text-red-500" title="Quitar cheque">
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -1208,8 +1208,8 @@ export default function OrdenPagoFormPage() {
 
             {chequesTotal > 0 && (
               <div className="mt-4 flex items-center justify-end gap-2 text-sm">
-                <span className="text-gray-500 dark:text-slate-400">Total en cheques:</span>
-                <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{formatCurrency(chequesTotal, currency as any)}</span>
+                <span className="text-slate-500 dark:text-slate-400">Total en cheques:</span>
+                <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(chequesTotal, currency as any)}</span>
               </div>
             )}
           </Card>
@@ -1232,15 +1232,15 @@ export default function OrdenPagoFormPage() {
             )}
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-gray-700 dark:text-slate-300">Excedente a cuenta</p>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 max-w-lg">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Excedente a cuenta</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 max-w-lg">
                   Importe que se le paga al proveedor <strong>por encima</strong> de las facturas seleccionadas.
                   Al pagar la orden queda como <strong>crédito interno</strong> a favor nuestro en su cuenta
                   corriente y se puede imputar a una factura futura.
                 </p>
               </div>
               <div className="text-right">
-                <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
                   Importe ({effectiveCurrency})
                 </label>
                 <input
@@ -1250,7 +1250,7 @@ export default function OrdenPagoFormPage() {
                   placeholder="0.00"
                   value={excedente}
                   onChange={(e) => setExcedente(e.target.value)}
-                  className="w-40 text-right border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-40 text-right border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
             </div>
@@ -1266,7 +1266,7 @@ export default function OrdenPagoFormPage() {
               onChange={(e) => setNotes(e.target.value)}
             />
             {(isPagoACuenta || items.length === 0) && (
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">El excedente se habilita al seleccionar facturas.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">El excedente se habilita al seleccionar facturas.</p>
             )}
           </Card>
         )}
@@ -1274,8 +1274,8 @@ export default function OrdenPagoFormPage() {
       </div>
 
       {/* ── Columna derecha: resumen, formas de pago y emitir (fija) ── */}
-      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-gray-100 dark:border-slate-700 space-y-1 text-sm text-gray-600 dark:text-slate-400">
+      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-700 space-y-1 text-sm text-slate-600 dark:text-slate-400">
           <div className="flex justify-between gap-3">
             <span>{isPagoACuenta ? 'Pago a cuenta' : `Facturas (${items.length})`}</span>
             <span className="tabular-nums">{formatCurrency(baseAmount, effectiveCurrency as any)}</span>
@@ -1287,39 +1287,39 @@ export default function OrdenPagoFormPage() {
             <div className="flex justify-between gap-3"><span>Descuentos</span><span className="tabular-nums text-emerald-700 dark:text-emerald-400">− {formatCurrency(totalDescuentos, effectiveCurrency as any)}</span></div>
           )}
           {excedenteAmount > 0 && (
-            <div className="flex justify-between gap-3"><span>Excedente a cuenta</span><span className="tabular-nums text-indigo-600 dark:text-indigo-400">+ {formatCurrency(excedenteAmount, effectiveCurrency as any)}</span></div>
+            <div className="flex justify-between gap-3"><span>Excedente a cuenta</span><span className="tabular-nums text-primary-600 dark:text-primary-400">+ {formatCurrency(excedenteAmount, effectiveCurrency as any)}</span></div>
           )}
           {totalRetenciones > 0 && (
             <div className="flex justify-between gap-3"><span>Retenciones</span><span className="tabular-nums text-violet-700 dark:text-violet-400">− {formatCurrency(totalRetenciones, effectiveCurrency as any)}</span></div>
           )}
           <div className="flex justify-between items-end gap-3 pt-1.5">
-            <span className="font-semibold text-gray-900 dark:text-white">{totalRetenciones > 0 ? 'Neto a pagar' : 'Total a pagar'}</span>
-            <span className="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{formatCurrency(netToPay, effectiveCurrency as any)}</span>
+            <span className="font-semibold text-slate-900 dark:text-white">{totalRetenciones > 0 ? 'Neto a pagar' : 'Total a pagar'}</span>
+            <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(netToPay, effectiveCurrency as any)}</span>
           </div>
           {effectiveCurrency === 'USD' && rate > 0 && (
-            <p className="text-xs text-right text-indigo-600 dark:text-indigo-400 tabular-nums">≈ {formatCurrency(arsEquivalent, 'ARS')} · cotiz. {rate.toLocaleString('es-AR')}</p>
+            <p className="text-xs text-right text-primary-600 dark:text-primary-400 tabular-nums">≈ {formatCurrency(arsEquivalent, 'ARS')} · cotiz. {rate.toLocaleString('es-AR')}</p>
           )}
           {!isPagoACuenta && hasUsdInvoice && rate > 0 && (
-            <p className="text-[11px] text-right text-gray-400 dark:text-slate-500">Facturas en USD a cotiz. {rate.toLocaleString('es-AR')}</p>
+            <p className="text-[11px] text-right text-slate-400 dark:text-slate-500">Facturas en USD a cotiz. {rate.toLocaleString('es-AR')}</p>
           )}
         </div>
 
         <div className="px-4 py-3 flex-1 min-h-0 overflow-y-auto space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-800 dark:text-white">Formas de pago</h3>
-            <button type="button" onClick={addLine} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Formas de pago</h3>
+            <button type="button" onClick={addLine} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 hover:bg-primary-100">
               + Agregar
             </button>
           </div>
 
           {payLines.map((l, idx) => (
-            <div key={idx} className="rounded-lg border border-gray-200 dark:border-slate-700 p-2.5 space-y-2">
+            <div key={idx} className="rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 space-y-2">
               <div className="flex items-center gap-2">
                 <select
                   aria-label="Medio de pago"
                   value={l.method}
                   onChange={(e) => updateLine(idx, { method: e.target.value as PayMethod })}
-                  className="flex-1 min-w-0 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="flex-1 min-w-0 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   {LINE_METHOD_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
@@ -1328,10 +1328,10 @@ export default function OrdenPagoFormPage() {
                   type="number" min="0" step="0.01" placeholder="0.00"
                   value={l.amount}
                   onChange={(e) => updateLine(idx, { amount: e.target.value })}
-                  className="w-32 shrink-0 text-right border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-32 shrink-0 text-right border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
                 {(payLines.length > 1 || chequesTotal > 0) && (
-                  <button type="button" onClick={() => removeLine(idx)} className="p-1.5 text-gray-400 hover:text-red-500" aria-label="Quitar forma de pago">
+                  <button type="button" onClick={() => removeLine(idx)} className="p-1.5 text-slate-400 hover:text-red-500" aria-label="Quitar forma de pago">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
@@ -1341,7 +1341,7 @@ export default function OrdenPagoFormPage() {
                   aria-label="Caja"
                   value={l.cashRegisterId}
                   onChange={(e) => updateLine(idx, { cashRegisterId: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="">Sin caja</option>
                   {cashRegisters.map((cr) => <option key={cr.id} value={cr.id}>{cr.name}</option>)}
@@ -1352,7 +1352,7 @@ export default function OrdenPagoFormPage() {
                     aria-label="Cuenta bancaria"
                     value={l.bankAccountId}
                     onChange={(e) => updateLine(idx, { bankAccountId: e.target.value })}
-                    className="w-full min-w-0 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full min-w-0 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     <option value="">{opBankAccounts.length === 0 ? `Sin cuentas en ${effectiveCurrency}` : 'Cuenta bancaria…'}</option>
                     {opBankAccounts.map((b) => (
@@ -1366,7 +1366,7 @@ export default function OrdenPagoFormPage() {
                     value={l.reference}
                     onChange={(e) => updateLine(idx, { reference: e.target.value })}
                     placeholder="N° operación"
-                    className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                   {l.bankAccountId && (() => {
                     const acc = opBankAccounts.find((b) => b.id === l.bankAccountId);
@@ -1378,7 +1378,7 @@ export default function OrdenPagoFormPage() {
                     const short = fromAccount - Number(acc.balance);
                     return (
                       <>
-                        <p className="col-span-2 text-[11px] text-gray-500 dark:text-slate-400">
+                        <p className="col-span-2 text-[11px] text-slate-500 dark:text-slate-400">
                           Saldo: <span className="tabular-nums">{formatCurrency(Number(acc.balance), acc.currency as any)}</span> · se debita al pagar la OP
                         </p>
                         {short > 0.005 && (
@@ -1403,12 +1403,12 @@ export default function OrdenPagoFormPage() {
                     value={l.reference}
                     onChange={(e) => updateLine(idx, { reference: e.target.value })}
                     placeholder="N° operación"
-                    className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               )}
               {!balanced && idx === payLines.length - 1 && (
-                <button type="button" onClick={() => completeLine(idx)} className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                <button type="button" onClick={() => completeLine(idx)} className="text-[11px] font-medium text-primary-600 dark:text-primary-400 hover:underline">
                   {difference > 0 ? `Sumar lo que falta (${formatCurrency(difference, effectiveCurrency as any)})` : `Restar lo que sobra (${formatCurrency(-difference, effectiveCurrency as any)})`}
                 </button>
               )}
@@ -1418,23 +1418,23 @@ export default function OrdenPagoFormPage() {
           <button
             type="button"
             onClick={() => togglePanel('cheques')}
-            className="w-full flex items-center justify-between gap-2 rounded-lg border border-dashed border-gray-300 dark:border-slate-600 px-2.5 py-2 text-sm hover:border-indigo-300"
+            className="w-full flex items-center justify-between gap-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 px-2.5 py-2 text-sm hover:border-primary-300"
           >
-            <span className="flex items-center gap-1.5 text-gray-700 dark:text-slate-300">
-              <Wallet className="w-4 h-4 text-indigo-500" />
+            <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+              <Wallet className="w-4 h-4 text-primary-500" />
               {chequesTotal > 0 ? `Cheques (${chequesCount})` : 'Pagar con cheques'}
             </span>
             {chequesTotal > 0
-              ? <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{formatCurrency(chequesTotal, effectiveCurrency as any)}</span>
-              : <span className="text-xs text-indigo-600 dark:text-indigo-400">Elegir</span>}
+              ? <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(chequesTotal, effectiveCurrency as any)}</span>
+              : <span className="text-xs text-primary-600 dark:text-primary-400">Elegir</span>}
           </button>
         </div>
 
-        <div className="px-4 py-3 border-t border-gray-100 dark:border-slate-700 space-y-2.5">
+        <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
           <div className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
             balanced ? 'bg-emerald-50 dark:bg-emerald-900/20' : difference > 0 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-red-50 dark:bg-red-900/20'
           }`}>
-            <span className="text-gray-600 dark:text-slate-300">Asignado <b className="tabular-nums text-gray-900 dark:text-white">{formatCurrency(assigned, effectiveCurrency as any)}</b></span>
+            <span className="text-slate-600 dark:text-slate-300">Asignado <b className="tabular-nums text-slate-900 dark:text-white">{formatCurrency(assigned, effectiveCurrency as any)}</b></span>
             {balanced ? (
               <span className="flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="w-4 h-4" /> Cuadra</span>
             ) : (

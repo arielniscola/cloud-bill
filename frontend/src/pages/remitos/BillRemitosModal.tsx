@@ -58,38 +58,38 @@ export default function BillRemitosModal({ isOpen, onClose, customerId, initialR
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Facturar remitos" size="lg">
       <div className="space-y-4">
-        <p className="text-sm text-gray-600 dark:text-slate-300">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
           Elegí los remitos del cliente que querés incluir en la factura. Se facturan con sus cantidades;
           el stock ya se descontó con cada remito.
         </p>
 
         {isLoading ? (
           <div className="space-y-2 animate-pulse">
-            {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+            {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
           </div>
         ) : remitos.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-slate-400 py-6 text-center">
+          <p className="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
             Este cliente no tiene remitos pendientes de facturar.
           </p>
         ) : (
-          <div className="border border-gray-200 dark:border-slate-700 rounded-lg divide-y divide-gray-100 dark:divide-slate-700 max-h-80 overflow-y-auto">
+          <div className="border border-slate-200 dark:border-slate-700 rounded-lg divide-y divide-slate-100 dark:divide-slate-700 max-h-80 overflow-y-auto">
             {remitos.map((r) => (
               <label
                 key={r.id}
-                className="flex items-start gap-3 px-3 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700/50"
+                className="flex items-start gap-3 px-3 py-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50"
               >
                 <input
                   type="checkbox"
                   checked={selected.has(r.id)}
                   onChange={() => toggle(r.id)}
-                  className="mt-0.5 rounded border-gray-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+                  className="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">{r.number}</span>
-                    <span className="text-xs text-gray-400 dark:text-slate-500">{formatDate(r.date)}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-white">{r.number}</span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500">{formatDate(r.date)}</span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-slate-400 truncate">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {r.items.map((i) => `${fmtQty(Number(i.quantity))} × ${i.product?.name ?? 'Producto'}`).join(' · ')}
                   </p>
                 </div>
@@ -99,7 +99,7 @@ export default function BillRemitosModal({ isOpen, onClose, customerId, initialR
         )}
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-gray-500 dark:text-slate-400">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             {chosen.length > 0 && `${chosen.length} remito${chosen.length === 1 ? '' : 's'} · ${fmtQty(units)} unidades`}
           </span>
           <div className="flex gap-2">

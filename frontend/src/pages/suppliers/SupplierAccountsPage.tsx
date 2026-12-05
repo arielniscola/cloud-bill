@@ -15,7 +15,7 @@ import type { Supplier, TaxCondition } from '../../types';
 
 // ── Avatar helpers ───────────────────────────────────────────────
 const AVATAR_COLORS = [
-  { bg: 'bg-indigo-100', text: 'text-indigo-700' },
+  { bg: 'bg-primary-100', text: 'text-primary-700' },
   { bg: 'bg-emerald-100', text: 'text-emerald-700' },
   { bg: 'bg-amber-100', text: 'text-amber-700' },
   { bg: 'bg-rose-100', text: 'text-rose-700' },
@@ -30,9 +30,9 @@ function avatarColor(name: string) {
 }
 
 const TAX_BADGE: Record<TaxCondition, { label: string; className: string }> = {
-  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'text-primary-700 bg-primary-50 border-primary-200' },
   MONOTRIBUTISTA:        { label: 'Monotributista',  className: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  EXENTO:                { label: 'Exento',           className: 'text-gray-600 bg-gray-100 border-gray-200' },
+  EXENTO:                { label: 'Exento',           className: 'text-slate-600 bg-slate-100 border-slate-200' },
   CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'text-amber-700 bg-amber-50 border-amber-200' },
 };
 
@@ -91,13 +91,13 @@ export default function SupplierAccountsPage() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate">{s.name}</p>
-                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${tax.className}`}>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight truncate">{s.name}</p>
+                <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full border ${tax.className}`}>
                   {tax.label}
                 </span>
               </div>
               {s.email && (
-                <p className="text-xs text-gray-400 dark:text-slate-500 truncate mt-0.5">{s.email}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">{s.email}</p>
               )}
             </div>
           </div>
@@ -108,8 +108,8 @@ export default function SupplierAccountsPage() {
       key: 'cuit',
       header: 'CUIT',
       render: (s) => s.cuit
-        ? <span className="font-mono text-xs text-gray-600 dark:text-slate-400 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 px-2 py-0.5 rounded">{formatCuit(s.cuit)}</span>
-        : <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>,
+        ? <span className="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded">{formatCuit(s.cuit)}</span>
+        : <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>,
     },
     {
       key: 'balance',
@@ -117,7 +117,7 @@ export default function SupplierAccountsPage() {
       render: (s) => {
         const byCurrency = balances[s.id] ?? {};
         const entries = Object.entries(byCurrency).filter(([, v]) => Math.abs(v) > 0.005);
-        if (entries.length === 0) return <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>;
+        if (entries.length === 0) return <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>;
 
         // Deuda consolidada en pesos: los saldos en moneda extranjera se
         // convierten con la cotización del día y quedan abajo como referencia.
@@ -131,7 +131,7 @@ export default function SupplierAccountsPage() {
               {weOwe ? '' : '+'}{formatCurrency(Math.abs(totalArs), 'ARS')}
             </span>
             {foreign.map(([currency, balance]) => (
-              <span key={currency} className="text-[10px] text-gray-400 dark:text-slate-500 tabular-nums">
+              <span key={currency} className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                 {formatCurrency(balance, currency)}
               </span>
             ))}
@@ -143,8 +143,8 @@ export default function SupplierAccountsPage() {
       key: 'isActive',
       header: 'Estado',
       render: (s) => (
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${s.isActive ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-slate-600'}`} />
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
+          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${s.isActive ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`} />
           {s.isActive ? 'Activo' : 'Inactivo'}
         </span>
       ),
@@ -153,7 +153,7 @@ export default function SupplierAccountsPage() {
       key: 'actions',
       header: '',
       render: () => (
-        <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-600 group-hover:text-indigo-400 transition-colors duration-150" />
+        <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-primary-400 transition-colors duration-150" />
       ),
     },
   ];
@@ -166,7 +166,7 @@ export default function SupplierAccountsPage() {
       />
 
       <Card padding="none">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
           <SearchInput
             value={search}
             onChange={(v) => { setSearch(v); setPage(1); }}

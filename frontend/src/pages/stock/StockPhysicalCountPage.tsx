@@ -112,10 +112,10 @@ export default function StockPhysicalCountPage() {
 
         {rows.length > 0 && (
           <Card padding="none">
-            <div className="p-4 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-gray-400 dark:text-slate-500" />
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+                <ClipboardList className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   {rows.length} productos · Ingresá las cantidades contadas
                 </h3>
               </div>
@@ -127,9 +127,9 @@ export default function StockPhysicalCountPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <div className="min-w-[520px] divide-y divide-gray-100 dark:divide-slate-700">
+              <div className="min-w-[520px] divide-y divide-slate-100 dark:divide-slate-700">
                 {/* Header */}
-                <div className="grid grid-cols-12 gap-4 px-4 py-2 text-xs font-medium text-gray-500 dark:text-slate-400 uppercase bg-gray-50 dark:bg-slate-700/50">
+                <div className="grid grid-cols-12 gap-4 px-4 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-700/50">
                   <div className="col-span-2">SKU</div>
                   <div className="col-span-4">Producto</div>
                   <div className="col-span-2 text-right">Sistema</div>
@@ -138,7 +138,7 @@ export default function StockPhysicalCountPage() {
                 </div>
 
                 {isLoading ? (
-                  <div className="p-8 text-center text-gray-400 dark:text-slate-500">Cargando productos...</div>
+                  <div className="p-8 text-center text-slate-400 dark:text-slate-500">Cargando productos...</div>
                 ) : (
                   rows.map((row, index) => {
                     const counted = parseFloat(row.countedQty);
@@ -150,13 +150,13 @@ export default function StockPhysicalCountPage() {
                         key={row.stock.id}
                         className={`grid grid-cols-12 gap-4 px-4 py-2.5 items-center ${hasDiff ? 'bg-amber-50 dark:bg-amber-900/20' : ''}`}
                       >
-                        <div className="col-span-2 font-mono text-xs text-gray-500 dark:text-slate-400">
+                        <div className="col-span-2 font-mono text-xs text-slate-500 dark:text-slate-400">
                           {row.stock.product?.sku}
                         </div>
-                        <div className="col-span-4 text-sm text-gray-800 dark:text-slate-200 truncate">
+                        <div className="col-span-4 text-sm text-slate-800 dark:text-slate-200 truncate">
                           {row.stock.product?.name}
                         </div>
-                        <div className="col-span-2 text-right text-sm text-gray-600 dark:text-slate-400">
+                        <div className="col-span-2 text-right text-sm text-slate-600 dark:text-slate-400">
                           {formatNumber(Number(row.stock.quantity), 0)}
                         </div>
                         <div className="col-span-2">
@@ -166,16 +166,16 @@ export default function StockPhysicalCountPage() {
                             step="1"
                             value={row.countedQty}
                             onChange={(e) => updateRow(index, e.target.value)}
-                            className={`w-full border rounded-md px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 ${
-                              hasDiff ? 'border-amber-400 bg-white dark:bg-slate-700' : 'border-gray-300 dark:border-slate-600'
+                            className={`w-full border rounded-lg px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 ${
+                              hasDiff ? 'border-amber-400 bg-white dark:bg-slate-700' : 'border-slate-300 dark:border-slate-600'
                             }`}
                           />
                         </div>
                         <div className="col-span-2 text-right text-sm font-medium">
                           {diff === null ? (
-                            <span className="text-gray-400 dark:text-slate-500">-</span>
+                            <span className="text-slate-400 dark:text-slate-500">-</span>
                           ) : diff === 0 ? (
-                            <span className="text-gray-400 dark:text-slate-500">sin cambios</span>
+                            <span className="text-slate-400 dark:text-slate-500">sin cambios</span>
                           ) : (
                             <span className={diff > 0 ? 'text-green-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
                               {diff > 0 ? '+' : ''}{formatNumber(diff, 0)}

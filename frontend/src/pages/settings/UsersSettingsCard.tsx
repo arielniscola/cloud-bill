@@ -24,11 +24,11 @@ const ROLE_OPTIONS = [
 const ROLE_BADGE: Record<string, string> = {
   SUPER_ADMIN:     'text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-300 dark:bg-purple-900/30 dark:border-purple-800',
   OWNER:           'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800',
-  ADMIN:           'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800',
+  ADMIN:           'text-primary-700 bg-primary-50 border-primary-200 dark:text-primary-300 dark:bg-primary-900/30 dark:border-primary-800',
   SELLER:          'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800',
   FINANCES:        'text-cyan-700 bg-cyan-50 border-cyan-200 dark:text-cyan-300 dark:bg-cyan-900/30 dark:border-cyan-800',
   PURCHASES:       'text-orange-700 bg-orange-50 border-orange-200 dark:text-orange-300 dark:bg-orange-900/30 dark:border-orange-800',
-  WAREHOUSE_CLERK: 'text-gray-600 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600',
+  WAREHOUSE_CLERK: 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600',
 };
 const ROLE_LABEL: Record<string, string> = {
   SUPER_ADMIN:     'Super Admin',
@@ -123,24 +123,24 @@ function UserFormModal({ isOpen, onClose, onSave, editing, companies }: UserForm
         />
         {!editing && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Contraseña *
             </label>
             <div className="relative">
               <input
                 type={showPass ? 'text' : 'password'}
-                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-10"
+                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 pr-10"
                 value={form.password}
                 onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                 minLength={8}
                 required
               />
               <button type="button" onClick={() => setShowPass((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                 {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <p className="text-xs text-gray-400 mt-1">Mínimo 8 caracteres</p>
+            <p className="text-xs text-slate-400 mt-1">Mínimo 8 caracteres</p>
           </div>
         )}
         <Select label="Rol *" options={ROLE_OPTIONS} value={form.role}
@@ -192,17 +192,17 @@ function ChangePasswordModal({ isOpen, onClose, user }: ChangePasswordModalProps
     <Modal isOpen={isOpen} onClose={onClose} title={`Cambiar contraseña — ${user?.name ?? ''}`} size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Nueva contraseña *</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nueva contraseña *</label>
           <div className="relative">
             <input type={showPass ? 'text' : 'password'}
-              className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-10"
+              className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 pr-10"
               value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required />
             <button type="button" onClick={() => setShowPass((v) => !v)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
               {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          <p className="text-xs text-gray-400 mt-1">Mínimo 8 caracteres</p>
+          <p className="text-xs text-slate-400 mt-1">Mínimo 8 caracteres</p>
         </div>
         <div className="flex gap-2 pt-2 justify-end">
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
@@ -290,11 +290,11 @@ export default function UsersSettingsCard() {
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-100 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-100 dark:border-slate-700">
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Usuarios</h3>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Usuarios</h3>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               {filteredUsers.length} de {users.length} usuario{users.length !== 1 ? 's' : ''}{!isSuperAdmin && ' de esta empresa'}
             </p>
           </div>
@@ -303,7 +303,7 @@ export default function UsersSettingsCard() {
               <select
                 value={companyFilter}
                 onChange={e => setCompanyFilter(e.target.value)}
-                className="text-xs border border-gray-200 dark:border-slate-600 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+                className="text-xs border border-slate-200 dark:border-slate-600 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
               >
                 {companyFilterOptions.map(opt => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -318,22 +318,22 @@ export default function UsersSettingsCard() {
         </div>
 
         {isLoading ? (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                <div className="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-700 flex-shrink-0" />
+                <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 flex-shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-32" />
-                  <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-48" />
+                  <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-32" />
+                  <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-48" />
                 </div>
-                <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded-full w-20" />
+                <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded-full w-20" />
               </div>
             ))}
           </div>
         ) : (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {filteredUsers.length === 0 ? (
-              <div className="py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+              <div className="py-10 text-center text-sm text-slate-400 dark:text-slate-500">
                 No hay usuarios en esta empresa
               </div>
             ) : null}
@@ -344,32 +344,32 @@ export default function UsersSettingsCard() {
                   <div className={clsx(
                     'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
                     user.isActive
-                      ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                      : 'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
+                      ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
+                      : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
                   )}>
                     {user.name.slice(0, 2).toUpperCase()}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={clsx('text-sm font-medium', user.isActive ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-slate-500 line-through')}>
+                      <span className={clsx('text-sm font-medium', user.isActive ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 line-through')}>
                         {user.name}
                       </span>
                       {isMe && (
-                        <span className="text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[11px] font-semibold bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 px-1.5 py-0.5 rounded-full">
                           Vos
                         </span>
                       )}
                       {!user.isActive && (
-                        <span className="text-[10px] font-semibold bg-red-50 dark:bg-red-900/20 text-red-500 border border-red-200 dark:border-red-800 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[11px] font-semibold bg-red-50 dark:bg-red-900/20 text-red-500 border border-red-200 dark:border-red-800 px-1.5 py-0.5 rounded-full">
                           Inactivo
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400 dark:text-slate-500 truncate">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
                       @{user.username}
                       {isSuperAdmin && user.companyId && (
-                        <span className="ml-2 text-gray-300 dark:text-slate-600">· {resolveCompanyName(user.companyId)}</span>
+                        <span className="ml-2 text-slate-300 dark:text-slate-600">· {resolveCompanyName(user.companyId)}</span>
                       )}
                     </p>
                   </div>
@@ -378,26 +378,26 @@ export default function UsersSettingsCard() {
                     {ROLE_LABEL[user.role] ?? user.role}
                   </span>
 
-                  <span className="hidden lg:block text-xs text-gray-400 dark:text-slate-500 tabular-nums">
+                  <span className="hidden lg:block text-xs text-slate-400 dark:text-slate-500 tabular-nums">
                     {formatDate(user.createdAt)}
                   </span>
 
                   {isSuperAdmin && (
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <button onClick={() => { setEditingUser(user); setShowForm(true); }}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors" title="Editar">
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" title="Editar">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={() => setPassUser(user)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors" title="Cambiar contraseña">
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors" title="Cambiar contraseña">
                         <KeyRound className="w-3.5 h-3.5" />
                       </button>
                       {!isMe && (
                         <button onClick={() => toggleActive(user)} disabled={isToggling === user.id}
                           className={clsx('p-1.5 rounded-lg transition-colors',
                             user.isActive
-                              ? 'text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20'
-                              : 'text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
+                              ? 'text-slate-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20'
+                              : 'text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
                           )}
                           title={user.isActive ? 'Desactivar' : 'Activar'}>
                           {user.isActive ? <UserX className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
@@ -405,7 +405,7 @@ export default function UsersSettingsCard() {
                       )}
                       {!isMe && (
                         <button onClick={() => setDeleteId(user.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors" title="Eliminar">
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors" title="Eliminar">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -419,8 +419,8 @@ export default function UsersSettingsCard() {
       </div>
 
       {/* Role legend */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
-        <h4 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-3">Roles disponibles</h4>
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+        <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Roles disponibles</h4>
         <div className="space-y-3">
           {[
             { role: 'OWNER',           Icon: ShieldCheck, desc: 'Todo lo del Administrador, y además aprueba o rechaza las acciones protegidas (anulaciones, devoluciones) que piden los demás usuarios.' },
@@ -434,7 +434,7 @@ export default function UsersSettingsCard() {
               <span className={clsx('inline-flex text-xs font-semibold px-2 py-0.5 rounded-full border mt-0.5 shrink-0', ROLE_BADGE[role])}>
                 {ROLE_LABEL[role]}
               </span>
-              <p className="text-xs text-gray-500 dark:text-slate-400 leading-relaxed">{desc}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>

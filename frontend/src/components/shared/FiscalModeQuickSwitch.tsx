@@ -16,7 +16,7 @@ const OPTIONS: Option[] = [
     label: 'Formal',
     description: 'Operaciones declaradas a AFIP',
     icon: Shield,
-    accent: 'text-indigo-500',
+    accent: 'text-primary-500',
   },
   {
     value: 'INFORMAL',
@@ -92,17 +92,17 @@ export function FiscalModeQuickSwitch() {
       />
       <div className="fixed inset-x-0 top-[18vh] z-50 mx-auto w-full max-w-md px-4">
         <div
-          className="rounded-2xl bg-white dark:bg-slate-800 shadow-2xl ring-1 ring-gray-200 dark:ring-slate-700 overflow-hidden outline-none"
+          className="rounded-2xl bg-white dark:bg-slate-800 shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden outline-none"
           tabIndex={-1}
           autoFocus
           onKeyDown={handleKeyDown}
           ref={(el) => el?.focus()}
         >
-          <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               Cambiar contexto fiscal
             </h2>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
               Elegí el modo activo para toda la aplicación
             </p>
           </div>
@@ -119,12 +119,12 @@ export function FiscalModeQuickSwitch() {
                   onMouseEnter={() => setActiveIdx(idx)}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
                     isActive
-                      ? 'bg-indigo-50 dark:bg-indigo-900/30'
-                      : 'hover:bg-gray-50 dark:hover:bg-slate-700/50'
+                      ? 'bg-primary-50 dark:bg-primary-900/30'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'
                   }`}
                 >
                   <span
-                    className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-slate-700 ${opt.accent}`}
+                    className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700 ${opt.accent}`}
                   >
                     <Icon className="w-4.5 h-4.5" />
                   </span>
@@ -132,13 +132,13 @@ export function FiscalModeQuickSwitch() {
                     <span
                       className={`block text-sm font-medium ${
                         isActive
-                          ? 'text-indigo-700 dark:text-indigo-300'
-                          : 'text-gray-900 dark:text-white'
+                          ? 'text-primary-700 dark:text-primary-300'
+                          : 'text-slate-900 dark:text-white'
                       }`}
                     >
                       {opt.label}
                     </span>
-                    <span className="block text-xs text-gray-400 dark:text-slate-500">
+                    <span className="block text-xs text-slate-400 dark:text-slate-500">
                       {opt.description}
                     </span>
                   </span>
@@ -153,7 +153,7 @@ export function FiscalModeQuickSwitch() {
             })}
           </div>
 
-          <div className="flex items-center gap-4 px-4 py-2.5 border-t border-gray-100 dark:border-slate-700 text-xs text-gray-400 dark:text-slate-500">
+          <div className="flex items-center gap-4 px-4 py-2.5 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
             <span className="flex items-center gap-1">
               <kbd className="kbd">↑↓</kbd> navegar
             </span>

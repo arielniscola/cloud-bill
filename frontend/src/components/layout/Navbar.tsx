@@ -109,7 +109,7 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-primary-500 flex items-center justify-center shadow-sm">
                 <span className="text-white text-[11px] font-bold leading-none">CB</span>
               </div>
               <span className="text-sm font-bold text-white tracking-tight">Cloud Bill</span>
@@ -169,9 +169,9 @@ export default function Navbar() {
                           <Menu.Items className="absolute left-0 mt-1 w-60 max-h-[calc(100vh-5rem)] overflow-y-auto origin-top-left rounded-xl bg-white dark:bg-slate-800 shadow-lg ring-1 ring-black/5 dark:ring-slate-700 focus:outline-none py-1.5 z-50">
                             {entry.sections.map((section, si) => (
                               <div key={si}>
-                                {si > 0 && <div className="my-1.5 border-t border-gray-100 dark:border-slate-700" />}
+                                {si > 0 && <div className="my-1.5 border-t border-slate-100 dark:border-slate-700" />}
                                 {section.heading && (
-                                  <p className="px-3 py-1 text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+                                  <p className="px-3 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                                     {section.heading}
                                   </p>
                                 )}
@@ -192,19 +192,19 @@ export default function Navbar() {
                                           clsx(
                                             'flex items-center gap-2.5 mx-1 px-3 py-2 text-sm rounded-lg transition-colors duration-100',
                                             offlineBlocked(item.href)
-                                              ? 'text-gray-300 dark:text-slate-600 cursor-not-allowed'
+                                              ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
                                               : itemIsActive(item.href)
-                                              ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 font-medium'
+                                              ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-medium'
                                               : active
-                                              ? 'bg-gray-50 dark:bg-slate-700/80 text-gray-900 dark:text-slate-200'
-                                              : 'text-gray-700 dark:text-slate-300'
+                                              ? 'bg-slate-50 dark:bg-slate-700/80 text-slate-900 dark:text-slate-200'
+                                              : 'text-slate-700 dark:text-slate-300'
                                           )
                                         }
                                       >
-                                        <item.icon className="w-4 h-4 flex-shrink-0 text-gray-400 dark:text-slate-500" />
+                                        <item.icon className="w-4 h-4 flex-shrink-0 text-slate-400 dark:text-slate-500" />
                                         <span className="truncate">{item.name}</span>
                                         {item.href === '/ventas-pendientes' && pendingSales > 0 && (
-                                          <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-semibold leading-[16px] text-white">
+                                          <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold leading-[16px] text-white">
                                             {pendingSales}
                                           </span>
                                         )}
@@ -257,9 +257,9 @@ export default function Navbar() {
                     leaveTo="transform opacity-0 scale-95"
                   >
                     <Menu.Items className="absolute right-0 mt-1 w-56 origin-top-right rounded-xl bg-white dark:bg-slate-800 shadow-lg ring-1 ring-black/5 dark:ring-slate-700 focus:outline-none py-1.5 z-50">
-                      <div className="px-3 py-2 border-b border-gray-100 dark:border-slate-700 mb-1">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-slate-400 truncate">@{user?.username}</p>
+                      <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-700 mb-1">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{user?.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">@{user?.username}</p>
                       </div>
 
                       {role !== 'SUPER_ADMIN' && (
@@ -269,10 +269,10 @@ export default function Navbar() {
                               to="/settings"
                               className={clsx(
                                 'flex items-center gap-2.5 mx-1 px-3 py-2 text-sm rounded-lg transition-colors duration-100',
-                                active ? 'bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-slate-200' : 'text-gray-700 dark:text-slate-300'
+                                active ? 'bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200' : 'text-slate-700 dark:text-slate-300'
                               )}
                             >
-                              <Settings className="w-4 h-4 text-gray-400 dark:text-slate-500" />
+                              <Settings className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                               Configuración
                             </NavLink>
                           )}
@@ -285,10 +285,10 @@ export default function Navbar() {
                               to="/activity"
                               className={clsx(
                                 'flex items-center gap-2.5 mx-1 px-3 py-2 text-sm rounded-lg transition-colors duration-100',
-                                active ? 'bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-slate-200' : 'text-gray-700 dark:text-slate-300'
+                                active ? 'bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200' : 'text-slate-700 dark:text-slate-300'
                               )}
                             >
-                              <History className="w-4 h-4 text-gray-400 dark:text-slate-500" />
+                              <History className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                               Historial
                             </NavLink>
                           )}
@@ -301,16 +301,16 @@ export default function Navbar() {
                             onClick={() => setPasswordOpen(true)}
                             className={clsx(
                               'flex items-center gap-2.5 mx-1 px-3 py-2 text-sm rounded-lg w-[calc(100%-0.5rem)] transition-colors duration-100',
-                              active ? 'bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-slate-200' : 'text-gray-700 dark:text-slate-300'
+                              active ? 'bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-200' : 'text-slate-700 dark:text-slate-300'
                             )}
                           >
-                            <KeyRound className="w-4 h-4 text-gray-400 dark:text-slate-500" />
+                            <KeyRound className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                             Cambiar contraseña
                           </button>
                         )}
                       </Menu.Item>
 
-                      <div className="my-1 border-t border-gray-100 dark:border-slate-700" />
+                      <div className="my-1 border-t border-slate-100 dark:border-slate-700" />
 
                       <Menu.Item>
                         {({ active }) => (

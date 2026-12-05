@@ -8,13 +8,14 @@ import { purchaseRemitosService, suppliersService, warehousesService } from '../
 import { formatDate } from '../../utils/formatters';
 import { DEFAULT_PAGE_SIZE } from '../../utils/constants';
 import type { PurchaseRemito, PurchaseRemitoStatus } from '../../types';
+import { statusPillFor } from '../../utils/statusStyles';
 
 const STATUS_CFG: Record<PurchaseRemitoStatus, { label: string; className: string; icon: typeof CheckCircle2 }> = {
-  RECEIVED:  { label: 'Recibido',  className: 'text-emerald-700 bg-emerald-50 border-emerald-200', icon: CheckCircle2 },
-  INVOICED:  { label: 'Facturado', className: 'text-indigo-700 bg-indigo-50 border-indigo-200',    icon: FileText },
-  CANCELLED: { label: 'Cancelado', className: 'text-red-600 bg-red-50 border-red-200',             icon: XCircle },
-  PENDING_CONFIRMATION: { label: 'Pendiente', className: 'text-amber-700 bg-amber-50 border-amber-200', icon: Clock },
-  REJECTED:  { label: 'Rechazado', className: 'text-gray-600 bg-gray-100 border-gray-200',         icon: Ban },
+  RECEIVED:  { label: 'Recibido',  className: `${statusPillFor('RECEIVED').cls} ring-1 ring-inset`, icon: CheckCircle2 },
+  INVOICED:  { label: 'Facturado', className: `${statusPillFor('INVOICED').cls} ring-1 ring-inset`,    icon: FileText },
+  CANCELLED: { label: 'Cancelado', className: `${statusPillFor('CANCELLED').cls} ring-1 ring-inset`,             icon: XCircle },
+  PENDING_CONFIRMATION: { label: 'Pendiente', className: `${statusPillFor('PENDING_CONFIRMATION').cls} ring-1 ring-inset`, icon: Clock },
+  REJECTED:  { label: 'Rechazado', className: `${statusPillFor('REJECTED').cls} ring-1 ring-inset`,         icon: Ban },
 };
 
 type Tab = 'all' | PurchaseRemitoStatus;
@@ -121,7 +122,7 @@ export default function PurchaseRemitosPage() {
           <button key={t.key}
             onClick={() => { setTab(t.key); setPage(1); }}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              tab === t.key ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700'
+              tab === t.key ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
             }`}>
             {t.label}
             {t.key === 'PENDING_CONFIRMATION' && pendingCount > 0 && (
@@ -135,13 +136,13 @@ export default function PurchaseRemitosPage() {
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por Nº o proveedor…"
-            className="w-56 text-sm pl-8 pr-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300"
+            className="w-56 text-sm pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
           />
         </div>
         <div className="w-60">
@@ -156,7 +157,7 @@ export default function PurchaseRemitosPage() {
         <select
           value={warehouseFilter}
           onChange={(e) => { setWarehouseFilter(e.target.value); setPage(1); }}
-          className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300"
+          className="text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
         >
           <option value="">Todos los almacenes</option>
           {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -166,22 +167,22 @@ export default function PurchaseRemitosPage() {
             type="date"
             value={dateFrom}
             onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
-            className="text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300"
+            className="text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
             title="Desde"
           />
-          <span className="text-gray-400 text-sm">–</span>
+          <span className="text-slate-400 text-sm">–</span>
           <input
             type="date"
             value={dateTo}
             onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
-            className="text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300"
+            className="text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
             title="Hasta"
           />
         </div>
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-3.5 h-3.5" /> Limpiar
           </button>
@@ -191,8 +192,8 @@ export default function PurchaseRemitosPage() {
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
-              <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
+              <tr className="text-left">
                 <th className="px-4 py-3">Fecha · Nº</th>
                 <th className="px-4 py-3">Proveedor</th>
                 <th className="px-4 py-3">Almacén</th>
@@ -200,41 +201,41 @@ export default function PurchaseRemitosPage() {
                 <th className="px-4 py-3 text-center">Estado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {isLoading ? (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+                <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
               ) : remitos.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-400">Sin remitos de compra</td></tr>
+                <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Sin remitos de compra</td></tr>
               ) : (
                 remitos.map((r) => {
                   const cfg = STATUS_CFG[r.status];
                   const StatusIcon = cfg.icon;
                   return (
                     <tr key={r.id} onClick={() => navigate(`/purchase-remitos/${r.id}`)}
-                      className="cursor-pointer hover:bg-indigo-50/30 dark:hover:bg-slate-700/50 transition-colors">
+                      className="cursor-pointer hover:bg-primary-50/30 dark:hover:bg-slate-700/50 transition-colors">
                       <td className="px-4 py-3.5">
-                        <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{formatDate(r.date)}</p>
-                        <p className="font-mono text-[11px] text-gray-400 dark:text-slate-500 mt-0.5">{r.number}</p>
+                        <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{formatDate(r.date)}</p>
+                        <p className="font-mono text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{r.number}</p>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-slate-300">
-                          <Truck className="w-3.5 h-3.5 text-gray-400" />
+                        <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                          <Truck className="w-3.5 h-3.5 text-slate-400" />
                           {r.supplier?.name ?? '—'}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
-                          <WarehouseIcon className="w-3.5 h-3.5 text-gray-400" />
+                        <span className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+                          <WarehouseIcon className="w-3.5 h-3.5 text-slate-400" />
                           {r.warehouse?.name ?? '—'}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-center">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border text-indigo-700 bg-indigo-50 border-indigo-200">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border text-primary-700 bg-primary-50 border-primary-200">
                           <Package className="w-3 h-3" /> {r.itemCount ?? 0}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-center">
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${cfg.className}`}>
+                        <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${cfg.className}`}>
                           <StatusIcon className="w-3 h-3" /> {cfg.label}
                         </span>
                       </td>

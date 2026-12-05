@@ -33,7 +33,7 @@ import type {
 
 // ── Avatar helper ────────────────────────────────────────────────
 const AVATAR_COLORS = [
-  { bg: 'bg-indigo-100', text: 'text-indigo-700' },
+  { bg: 'bg-primary-100', text: 'text-primary-700' },
   { bg: 'bg-emerald-100', text: 'text-emerald-700' },
   { bg: 'bg-amber-100', text: 'text-amber-700' },
   { bg: 'bg-rose-100', text: 'text-rose-700' },
@@ -100,10 +100,10 @@ function BalanceCard({
 }) {
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3 animate-pulse">
-        <div className="h-4 w-20 bg-gray-100 dark:bg-slate-700 rounded" />
-        <div className="h-9 w-48 bg-gray-100 dark:bg-slate-700 rounded" />
-        <div className="h-5 w-24 bg-gray-100 dark:bg-slate-700 rounded-full" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3 animate-pulse">
+        <div className="h-4 w-20 bg-slate-100 dark:bg-slate-700 rounded" />
+        <div className="h-9 w-48 bg-slate-100 dark:bg-slate-700 rounded" />
+        <div className="h-5 w-24 bg-slate-100 dark:bg-slate-700 rounded-full" />
       </div>
     );
   }
@@ -122,7 +122,7 @@ function BalanceCard({
   const statusCfg = {
     owes:    { label: 'El cliente debe',      icon: TrendingDown, valueClass: 'text-red-600 dark:text-red-400',         badgeClass: 'text-red-600 bg-red-50 border-red-200'             },
     favor:   { label: 'A favor del cliente',  icon: TrendingUp,   valueClass: 'text-emerald-600 dark:text-emerald-400', badgeClass: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-    settled: { label: 'Sin saldo pendiente',  icon: Minus,        valueClass: 'text-gray-400 dark:text-slate-500',      badgeClass: 'text-gray-500 bg-gray-100 border-gray-200'         },
+    settled: { label: 'Sin saldo pendiente',  icon: Minus,        valueClass: 'text-slate-400 dark:text-slate-500',      badgeClass: 'text-slate-500 bg-slate-100 border-slate-200'         },
   }[status];
 
   const StatusIcon = statusCfg.icon;
@@ -130,9 +130,9 @@ function BalanceCard({
   const late = aging ? aging.d61_90 + aging.d90plus : 0;
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           Saldo total en pesos
         </span>
         <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusCfg.badgeClass}`}>
@@ -141,18 +141,18 @@ function BalanceCard({
         </span>
       </div>
 
-      <p className={`text-3xl font-bold tabular-nums ${statusCfg.valueClass}`}>
+      <p className={`text-2xl font-bold tabular-nums ${statusCfg.valueClass}`}>
         {formatCurrency(Math.abs(balance), 'ARS')}
       </p>
 
       {/* Referencia: composición del saldo en su moneda de origen */}
       {foreignAccounts.length > 0 && (
-        <p className="mt-2 text-xs text-gray-400 dark:text-slate-500">
+        <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
           Incluye{' '}
           {foreignAccounts.map((a, i) => (
             <span key={a.id}>
               {i > 0 && ' · '}
-              <span className="tabular-nums font-medium text-gray-500 dark:text-slate-400">
+              <span className="tabular-nums font-medium text-slate-500 dark:text-slate-400">
                 {formatCurrency(Number(a.balance), a.currency)}
               </span>
             </span>
@@ -167,7 +167,7 @@ function BalanceCard({
       )}
 
       {aging && aging.docCount > 0 && (
-        <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
           {aging.docCount} {aging.docCount === 1 ? 'comprobante impago' : 'comprobantes impagos'}
           {aging.oldestDays > 0 && (
             <span className="text-amber-600 dark:text-amber-400 font-semibold"> · el más antiguo, {aging.oldestDays} días</span>
@@ -177,12 +177,12 @@ function BalanceCard({
 
       {/* Límite de crédito */}
       {creditLimit !== null && (
-        <div className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700">
-          <div className="flex justify-between items-center text-xs text-gray-400 dark:text-slate-500 mb-1.5">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <div className="flex justify-between items-center text-xs text-slate-400 dark:text-slate-500 mb-1.5">
             <span>Límite de crédito</span>
             <span className="font-mono font-semibold">{formatCurrency(creditLimit, currency)}</span>
           </div>
-          <div className="h-1.5 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 usedPct > 90 ? 'bg-red-500' : usedPct > 70 ? 'bg-amber-400' : 'bg-emerald-500'
@@ -192,10 +192,10 @@ function BalanceCard({
           </div>
           {balance > 0 && (
             <div className="flex justify-between items-center mt-1">
-              <p className={`text-[11px] ${usedPct > 100 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-400 dark:text-slate-500'}`}>
+              <p className={`text-[11px] ${usedPct > 100 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-slate-400 dark:text-slate-500'}`}>
                 {usedPct.toFixed(0)}% utilizado
               </p>
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                 disponible {formatCurrency(Math.max(0, creditLimit - balance), currency)}
               </p>
             </div>
@@ -205,8 +205,8 @@ function BalanceCard({
 
       {/* Antigüedad de la deuda */}
       {aging && aging.total > 0 && (
-        <div className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700">
-          <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
             Antigüedad
           </span>
           <div className="flex gap-0.5 mt-2">
@@ -218,21 +218,21 @@ function BalanceCard({
             ].map((s, i) => (
               <div
                 key={i}
-                className={`h-2 rounded-full ${s.v > 0 ? s.c : 'bg-gray-100 dark:bg-slate-700'}`}
+                className={`h-2 rounded-full ${s.v > 0 ? s.c : 'bg-slate-100 dark:bg-slate-700'}`}
                 style={{ flexGrow: s.v > 0 ? s.v : 1 }}
               />
             ))}
           </div>
           <div className="grid grid-cols-4 gap-2 mt-2">
             {[
-              { label: 'Al día',   v: aging.notDue, cls: 'text-gray-700 dark:text-slate-300' },
-              { label: '1-30 d',   v: aging.d0_30,  cls: 'text-gray-700 dark:text-slate-300' },
+              { label: 'Al día',   v: aging.notDue, cls: 'text-slate-700 dark:text-slate-300' },
+              { label: '1-30 d',   v: aging.d0_30,  cls: 'text-slate-700 dark:text-slate-300' },
               { label: '31-60 d',  v: aging.d31_60, cls: 'text-amber-600 dark:text-amber-400' },
               { label: '+60 d',    v: late,         cls: 'text-red-600 dark:text-red-400' },
             ].map((b) => (
               <div key={b.label}>
                 <p className={`text-xs font-semibold tabular-nums ${b.cls}`}>{formatCurrency(b.v, currency)}</p>
-                <p className="text-[10px] text-gray-400 dark:text-slate-500">{b.label}</p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">{b.label}</p>
               </div>
             ))}
           </div>
@@ -245,7 +245,7 @@ function BalanceCard({
 // ── Panel de comportamiento de pago ──────────────────────────────
 function BehaviourCard({ summary, currency, isLoading }: { summary: CurrentAccountSummary | null; currency: Currency; isLoading: boolean }) {
   if (isLoading) {
-    return <div className="h-36 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl animate-pulse" />;
+    return <div className="h-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl animate-pulse" />;
   }
 
   const collected = summary?.collected90.find((c) => c.currency === currency)?.total ?? 0;
@@ -254,15 +254,15 @@ function BehaviourCard({ summary, currency, isLoading }: { summary: CurrentAccou
   const note      = summary?.lastInternalNote ?? null;
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
-      <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+      <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
         Comportamiento de pago
       </span>
       <div className="flex flex-col gap-3 mt-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-xs text-gray-500 dark:text-slate-400">Demora promedio</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Demora promedio</span>
           <span className={`text-sm font-bold tabular-nums ${
-            delay === null ? 'text-gray-300 dark:text-slate-600'
+            delay === null ? 'text-slate-300 dark:text-slate-600'
             : delay > 30 ? 'text-red-600 dark:text-red-400'
             : delay > 5  ? 'text-amber-600 dark:text-amber-400'
             : 'text-emerald-600 dark:text-emerald-400'
@@ -271,24 +271,24 @@ function BehaviourCard({ summary, currency, isLoading }: { summary: CurrentAccou
           </span>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-xs text-gray-500 dark:text-slate-400">Cobrado últimos 90 días</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Cobrado últimos 90 días</span>
           <span className="text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatCurrency(collected, currency)}
           </span>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-xs text-gray-500 dark:text-slate-400">Facturado últimos 90 días</span>
-          <span className="text-sm font-bold tabular-nums text-gray-900 dark:text-white">
+          <span className="text-xs text-slate-500 dark:text-slate-400">Facturado últimos 90 días</span>
+          <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-white">
             {formatCurrency(invoiced, currency)}
           </span>
         </div>
       </div>
       {note && (
-        <div className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700">
-          <p className="text-[11px] text-gray-400 dark:text-slate-500">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
             Última nota interna · {new Date(note.createdAt).toLocaleDateString('es-AR')}
           </p>
-          <p className="mt-1 text-xs text-gray-700 dark:text-slate-300 leading-relaxed">
+          <p className="mt-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
             {note.notes || note.reason}
           </p>
         </div>
@@ -308,13 +308,13 @@ type CreditLimitFormData= z.output<typeof creditLimitSchema>;
 function PageSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
-      <div className="h-16 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
+      <div className="h-16 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="h-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
-        <div className="h-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
-        <div className="h-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
+        <div className="h-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+        <div className="h-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+        <div className="h-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
       </div>
-      <div className="h-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
+      <div className="h-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
     </div>
   );
 }
@@ -568,7 +568,7 @@ export default function AccountDetailPage() {
   if (!customer) return null;
 
   const color = avatarColor(customer.name);
-  const inputCls = 'text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500';
+  const inputCls = 'text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500';
 
   return (
     <div className="space-y-5">
@@ -595,30 +595,30 @@ export default function AccountDetailPage() {
       />
 
       {/* ── Customer info bar ── */}
-      <div className="flex flex-wrap items-center gap-4 px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl">
+      <div className="flex flex-wrap items-center gap-4 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
         <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-base font-bold ${color.bg} ${color.text}`}>
           {customer.name.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">{customer.name}</p>
-          <p className="text-xs text-gray-400 dark:text-slate-500">{TAX_LABEL[customer.taxCondition]}</p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">{customer.name}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{TAX_LABEL[customer.taxCondition]}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
           {customer.taxId && (
             <span className="flex items-center gap-1.5">
-              <Hash className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-              <span className="font-mono text-xs text-gray-600 dark:text-slate-400">{formatCuit(customer.taxId)}</span>
+              <Hash className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-400">{formatCuit(customer.taxId)}</span>
             </span>
           )}
           {customer.email && (
             <span className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+              <Mail className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
               <span className="text-xs">{customer.email}</span>
             </span>
           )}
           {customer.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+              <Phone className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
               <span className="text-xs">{customer.phone}</span>
             </span>
           )}
@@ -639,12 +639,12 @@ export default function AccountDetailPage() {
       </div>
 
       {/* ── Movements ── */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         {/* Header with currency tabs */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
             Movimientos
-            {total > 0 && <span className="ml-1.5 text-xs font-normal text-gray-400 dark:text-slate-500">· {total}</span>}
+            {total > 0 && <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-slate-500">· {total}</span>}
           </h3>
 
           {/* El extracto es único y se lee en pesos: no hay solapa por moneda. */}
@@ -652,9 +652,9 @@ export default function AccountDetailPage() {
         </div>
 
         {/* Filtros */}
-        <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-slate-100 dark:border-slate-700">
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -663,16 +663,16 @@ export default function AccountDetailPage() {
             />
           </div>
 
-          <div className="flex rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
+          <div className="flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
             {([['', 'Todos'], ['DEBIT', 'Débitos'], ['CREDIT', 'Créditos']] as [MovementType | '', string][]).map(([key, label], i) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => { setTypeFilter(key); setPage(1); }}
-                className={`text-xs px-3 py-1.5 transition-colors duration-150 ${i > 0 ? 'border-l border-gray-200 dark:border-slate-700' : ''} ${
+                className={`text-xs px-3 py-1.5 transition-colors duration-150 ${i > 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''} ${
                   typeFilter === key
                     ? 'bg-primary-600 text-white font-semibold'
-                    : 'text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700'
+                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 {label}
@@ -682,7 +682,7 @@ export default function AccountDetailPage() {
 
           <div className="flex items-center gap-1.5">
             <input type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); setPage(1); }} className={inputCls} />
-            <span className="text-gray-400 text-sm">–</span>
+            <span className="text-slate-400 text-sm">–</span>
             <input type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); setPage(1); }} className={inputCls} />
           </div>
 
@@ -694,8 +694,8 @@ export default function AccountDetailPage() {
                 onClick={() => { setOrigin(origin === o.key ? '' : o.key); setPage(1); }}
                 className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors duration-150 ${
                   origin === o.key
-                    ? 'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-700 font-semibold'
-                    : 'text-gray-500 dark:text-slate-400 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600'
+                    ? 'text-primary-700 bg-primary-50 border-primary-200 dark:text-primary-300 dark:bg-primary-900/30 dark:border-primary-700 font-semibold'
+                    : 'text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
                 {o.label}
@@ -707,7 +707,7 @@ export default function AccountDetailPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
             >
               <X className="w-3.5 h-3.5" /> Limpiar
             </button>
@@ -719,14 +719,14 @@ export default function AccountDetailPage() {
           {isLoading && <LoadingOverlay />}
           <div className="overflow-x-auto">
             <table className="min-w-full">
-              <thead className="bg-gray-50/80 dark:bg-slate-700/50">
-                <tr className="text-left text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <thead className="bg-slate-50/80 dark:bg-slate-700/50">
+                <tr className="text-left">
                   <th className="px-4 py-3 w-10">
                     <input
                       type="checkbox"
                       checked={movements.length > 0 && selected.size === movements.length}
                       onChange={toggleAll}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                      className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                     />
                   </th>
                   <th className="px-4 py-3">Fecha</th>
@@ -741,18 +741,18 @@ export default function AccountDetailPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {movements.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+                    <td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-400 dark:text-slate-500">
                       {hasFilters ? 'Sin movimientos para los filtros aplicados' : `Sin movimientos en ${selectedCurrency}`}
                     </td>
                   </tr>
                 ) : (
                   groups.map((group) => (
                     <Fragment key={group.key}>
-                      <tr className="bg-gray-50/80 dark:bg-slate-700/40">
-                        <td colSpan={8} className="px-4 py-1.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                      <tr className="bg-slate-50/80 dark:bg-slate-700/40">
+                        <td colSpan={8} className="px-4 py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                           {group.label}
                         </td>
                       </tr>
@@ -764,18 +764,18 @@ export default function AccountDetailPage() {
                           ? Math.floor((Date.now() - dueDate.getTime()) / 86400000)
                           : null;
                         return (
-                          <tr key={mov.id} className="hover:bg-gray-50/80 dark:hover:bg-slate-700/50 transition-colors">
+                          <tr key={mov.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-700/50 transition-colors">
                             <td className="px-4 py-3">
                               <input
                                 type="checkbox"
                                 checked={selected.has(mov.id)}
                                 onChange={() => toggle(mov.id)}
-                                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                                className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                               />
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
-                              <p className="text-sm text-gray-800 dark:text-slate-200">{d.toLocaleDateString('es-AR')}</p>
-                              <p className="text-xs text-gray-400 dark:text-slate-500">
+                              <p className="text-sm text-slate-800 dark:text-slate-200">{d.toLocaleDateString('es-AR')}</p>
+                              <p className="text-xs text-slate-400 dark:text-slate-500">
                                 {d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                               </p>
                             </td>
@@ -784,7 +784,7 @@ export default function AccountDetailPage() {
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/invoices/${mov.invoiceId}`)}
-                                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-full border text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-700 hover:underline"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-full border text-primary-700 bg-primary-50 border-primary-200 dark:text-primary-300 dark:bg-primary-900/30 dark:border-primary-700 hover:underline"
                                 >
                                   <FileText className="w-3 h-3" />
                                   {mov.invoice.number ?? 'Factura'}
@@ -793,7 +793,7 @@ export default function AccountDetailPage() {
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/budgets/${mov.budgetId}`)}
-                                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-full border text-gray-600 bg-gray-50 border-gray-200 dark:text-slate-300 dark:bg-slate-700 dark:border-slate-600 hover:underline"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-full border text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-300 dark:bg-slate-700 dark:border-slate-600 hover:underline"
                                 >
                                   <FileText className="w-3 h-3" />
                                   {mov.budget.number ?? 'Presupuesto'}
@@ -808,17 +808,17 @@ export default function AccountDetailPage() {
                                   Nota interna
                                 </button>
                               ) : (
-                                <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>
+                                <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <p className="text-sm text-gray-700 dark:text-slate-300 truncate max-w-[260px]">
+                              <p className="text-sm text-slate-700 dark:text-slate-300 truncate max-w-[260px]">
                                 {mov.description || '—'}
                               </p>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               {dueDate === null ? (
-                                <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>
+                                <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>
                               ) : overdueDays !== null && overdueDays > 0 ? (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800">
                                   venció hace {overdueDays} d
@@ -831,7 +831,7 @@ export default function AccountDetailPage() {
                             </td>
                             <td className="px-4 py-3 text-right whitespace-nowrap">
                               {isCredit
-                                ? <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>
+                                ? <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>
                                 : <ArsAmount amount={Number(mov.amount)} currency={mov.currency ?? 'ARS'} rate={er.rate}
                                     className="text-sm font-bold tabular-nums text-red-600 dark:text-red-400" />}
                             </td>
@@ -839,14 +839,14 @@ export default function AccountDetailPage() {
                               {isCredit
                                 ? <ArsAmount amount={Number(mov.amount)} currency={mov.currency ?? 'ARS'} rate={er.rate}
                                     className="text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400" />
-                                : <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>}
+                                : <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>}
                             </td>
                             <td className="px-4 py-3 text-right whitespace-nowrap">
                               {(() => {
                                 const run = runningArs?.get(mov.id);
                                 if (run === undefined) {
                                   return (
-                                    <span className="text-gray-300 dark:text-slate-600 text-sm"
+                                    <span className="text-slate-300 dark:text-slate-600 text-sm"
                                       title="El saldo corrido en pesos solo puede calcularse sobre los movimientos más recientes sin filtrar">
                                       —
                                     </span>
@@ -856,7 +856,7 @@ export default function AccountDetailPage() {
                                   <span className={`text-sm tabular-nums font-mono ${
                                     run > 0 ? 'text-red-500 dark:text-red-400'
                                     : run < 0 ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-gray-400 dark:text-slate-500'
+                                    : 'text-slate-400 dark:text-slate-500'
                                   }`}>
                                     {formatCurrency(run, 'ARS')}
                                   </span>
@@ -874,20 +874,20 @@ export default function AccountDetailPage() {
           </div>
 
           {selection.count > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-t border-indigo-200 dark:border-indigo-800">
-              <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-300">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3 bg-primary-50 dark:bg-primary-900/20 border-t border-primary-200 dark:border-primary-800">
+              <span className="text-xs font-semibold text-primary-900 dark:text-primary-300">
                 {selection.count} {selection.count === 1 ? 'movimiento seleccionado' : 'movimientos seleccionados'}
               </span>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-indigo-700 dark:text-indigo-300">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-primary-700 dark:text-primary-300">
                 <span>Debe <span className="font-bold tabular-nums">{formatCurrency(selection.debit, 'ARS')}</span></span>
                 <span>Haber <span className="font-bold tabular-nums">{formatCurrency(selection.credit, 'ARS')}</span></span>
-                <span className="text-indigo-900 dark:text-indigo-200">
+                <span className="text-primary-900 dark:text-primary-200">
                   Neto <span className="font-bold tabular-nums">{formatCurrency(selection.net, 'ARS')}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelected(new Set())}
-                  className="text-indigo-500 dark:text-indigo-400 hover:underline"
+                  className="text-primary-500 dark:text-primary-400 hover:underline"
                 >
                   Limpiar selección
                 </button>
@@ -946,7 +946,7 @@ export default function AccountDetailPage() {
       {/* ── Credit limit modal ── */}
       <Modal isOpen={isCreditModalOpen} onClose={() => setIsCreditModalOpen(false)} title="Límite de crédito">
         <form onSubmit={creditForm.handleSubmit(handleCreditLimit)} className="space-y-4">
-          <div className="p-3 bg-gray-50 dark:bg-slate-700/50 rounded-xl text-xs text-gray-500 dark:text-slate-400 leading-relaxed">
+          <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Definí el monto máximo que este cliente puede tener como deuda. Dejá el campo vacío o en 0 para no establecer límite.
           </div>
           <Input

@@ -6,7 +6,7 @@ import {
   Trash2, Pencil, BookText, ChevronRight, LogOut,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, Select } from '../../components/ui';
+import { Button, Select, Modal } from '../../components/ui';
 import {
   PageHeader, Pagination, BancoSelect, ChequeNumberInput, CustomerSearchSelect, SupplierSearchSelect, SearchInput,
   useBancos, findBancoByName, joinChequeNumber, parseChequeNumber, formatChequeNumber,
@@ -107,41 +107,41 @@ function DepositModal({
   const cashOptions = cashRegisters.map(c => ({ value: c.id, label: c.name }));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-sm p-6">
-        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-1">Depositar cheque</h2>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mb-4">
-          {recibo.number} · {formatCurrency(Number(recibo.amount), recibo.currency as 'ARS' | 'USD')}
-        </p>
-        <div className="flex gap-2 mb-4">
-          {(['BANK', 'CASH'] as const).map((d) => (
-            <button key={d} onClick={() => setDest(d)}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
-                dest === d
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300'
-                  : 'border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              {d === 'BANK' ? <><Landmark className="w-4 h-4" />Cuenta bancaria</> : <><RefreshCw className="w-4 h-4" />Caja</>}
-            </button>
-          ))}
-        </div>
-        {dest === 'BANK' && (
-          bankOptions.length > 0
-            ? <Select label="Cuenta bancaria" value={bankId} onChange={setBankId} options={[{ value: '', label: 'Seleccionar...' }, ...bankOptions]} />
-            : <p className="text-xs text-amber-600 dark:text-amber-400">No hay cuentas bancarias. <a href="/banks" className="underline">Crear una</a></p>
-        )}
-        {dest === 'CASH' && (
-          cashOptions.length > 0
-            ? <Select label="Caja" value={cashId} onChange={setCashId} options={[{ value: '', label: 'Seleccionar...' }, ...cashOptions]} />
-            : <p className="text-xs text-amber-600 dark:text-amber-400">No hay cajas disponibles.</p>
-        )}
-        <div className="flex justify-end gap-3 mt-5">
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button isLoading={saving} onClick={handleConfirm}>Depositar</Button>
-        </div>
+    <Modal
+        isOpen
+        onClose={onClose}
+        size="sm"
+        title="Depositar cheque"
+        description={<>{recibo.number} · {formatCurrency(Number(recibo.amount), recibo.currency as 'ARS' | 'USD')}</>}
+    >
+      <div className="flex gap-2 mb-4">
+        {(['BANK', 'CASH'] as const).map((d) => (
+          <button key={d} onClick={() => setDest(d)}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+              dest === d
+                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
+                : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            {d === 'BANK' ? <><Landmark className="w-4 h-4" />Cuenta bancaria</> : <><RefreshCw className="w-4 h-4" />Caja</>}
+          </button>
+        ))}
       </div>
-    </div>
+      {dest === 'BANK' && (
+        bankOptions.length > 0
+          ? <Select label="Cuenta bancaria" value={bankId} onChange={setBankId} options={[{ value: '', label: 'Seleccionar...' }, ...bankOptions]} />
+          : <p className="text-xs text-amber-600 dark:text-amber-400">No hay cuentas bancarias. <a href="/banks" className="underline">Crear una</a></p>
+      )}
+      {dest === 'CASH' && (
+        cashOptions.length > 0
+          ? <Select label="Caja" value={cashId} onChange={setCashId} options={[{ value: '', label: 'Seleccionar...' }, ...cashOptions]} />
+          : <p className="text-xs text-amber-600 dark:text-amber-400">No hay cajas disponibles.</p>
+      )}
+      <div className="flex justify-end gap-3 mt-5">
+        <Button variant="outline" onClick={onClose}>Cancelar</Button>
+        <Button isLoading={saving} onClick={handleConfirm}>Depositar</Button>
+      </div>
+    </Modal>
   );
 }
 
@@ -203,75 +203,75 @@ function BounceModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md p-6">
-        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-1">Rechazar cheque</h2>
-        <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+    <Modal
+        isOpen
+        onClose={onClose}
+        title="Rechazar cheque"
+        description={<>
           {formatChequeNumber(target.reference) || target.reference} · {formatCurrency(target.amount, target.currency as 'ARS' | 'USD')}
-          {' · '}{isSupplier ? 'Proveedor' : 'Cliente'}: <span className="font-medium text-gray-700 dark:text-slate-200">{target.partyName}</span>
-        </p>
-
-        <p className="text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">¿Cómo se debita el importe?</p>
-        <div className="space-y-2 mb-4">
-          {options.map((o) => (
-            <label
-              key={o.value}
-              className={`flex gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                mode === o.value
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30'
-                  : 'border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              <input
-                type="radio"
-                name="bounceMode"
-                className="mt-0.5 accent-indigo-600"
-                checked={mode === o.value}
-                onChange={() => setMode(o.value)}
-              />
-              <span>
-                <span className="block text-sm font-medium text-gray-900 dark:text-white">{o.title}</span>
-                <span className="block text-xs text-gray-500 dark:text-slate-400 mt-0.5">{o.desc}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-
-        {mode === 'DEBIT_NOTE' && isSupplier && (
-          <div className="grid grid-cols-3 gap-3 mb-2">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Letra</label>
-              <select
-                value={letter}
-                onChange={(e) => setLetter(e.target.value as 'A' | 'B' | 'C')}
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="A">ND A</option>
-                <option value="B">ND B</option>
-                <option value="C">ND C</option>
-              </select>
-            </div>
-            <div className="col-span-2">
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">N° de la ND del proveedor *</label>
-              <input
-                autoFocus
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                placeholder="0001-00001234"
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="flex justify-end gap-3 mt-5">
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>
-          <Button isLoading={saving} onClick={handleConfirm} className="bg-red-600 hover:bg-red-700">
-            Rechazar cheque
-          </Button>
-        </div>
+          {' · '}{isSupplier ? 'Proveedor' : 'Cliente'}: <span className="font-medium text-slate-700 dark:text-slate-200">{target.partyName}</span>
+        </>}
+    >
+      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">¿Cómo se debita el importe?</p>
+      <div className="space-y-2 mb-4">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={`flex gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+              mode === o.value
+                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
+                : 'border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            <input
+              type="radio"
+              name="bounceMode"
+              className="mt-0.5 accent-primary-600"
+              checked={mode === o.value}
+              onChange={() => setMode(o.value)}
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-900 dark:text-white">{o.title}</span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{o.desc}</span>
+            </span>
+          </label>
+        ))}
       </div>
-    </div>
+
+      {mode === 'DEBIT_NOTE' && isSupplier && (
+        <div className="grid grid-cols-3 gap-3 mb-2">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Letra</label>
+            <select
+              value={letter}
+              onChange={(e) => setLetter(e.target.value as 'A' | 'B' | 'C')}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="A">ND A</option>
+              <option value="B">ND B</option>
+              <option value="C">ND C</option>
+            </select>
+          </div>
+          <div className="col-span-2">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">N° de la ND del proveedor *</label>
+            <input
+              autoFocus
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="0001-00001234"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex justify-end gap-3 mt-5">
+        <Button variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>
+        <Button isLoading={saving} onClick={handleConfirm} className="bg-red-600 hover:bg-red-700">
+          Rechazar cheque
+        </Button>
+      </div>
+    </Modal>
   );
 }
 
@@ -358,162 +358,157 @@ function ChequeFormModal({
   const isIngreso = type === 'INGRESO';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-lg p-6 overflow-y-auto max-h-[90vh]">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-5">
-          {isIngreso
-            ? <ArrowDownCircle className="w-6 h-6 text-emerald-500" />
-            : <ArrowUpCircle   className="w-6 h-6 text-red-500" />
-          }
-          <h2 className="text-base font-bold text-gray-900 dark:text-white">
-            {isIngreso ? 'Ingreso de cheque' : 'Egreso de cheque'}
-          </h2>
+    <Modal
+        isOpen
+        onClose={onClose}
+        size="lg"
+        title={isIngreso ? 'Ingreso de cheque' : 'Egreso de cheque'}
+        icon={isIngreso
+          ? <ArrowDownCircle className="w-6 h-6 text-emerald-500" />
+          : <ArrowUpCircle className="w-6 h-6 text-red-500" />}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Monto + Moneda */}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Monto <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="number" step="0.01" min="0" required
+              value={form.amount || ''}
+              onChange={(e) => set('amount', parseFloat(e.target.value) || 0)}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Moneda</label>
+            <select
+              value={form.currency ?? 'ARS'}
+              onChange={(e) => set('currency', e.target.value)}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Monto + Moneda */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">
-                Monto <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number" step="0.01" min="0" required
-                value={form.amount || ''}
-                onChange={(e) => set('amount', parseFloat(e.target.value) || 0)}
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Moneda</label>
-              <select
-                value={form.currency ?? 'ARS'}
-                onChange={(e) => set('currency', e.target.value)}
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="ARS">ARS</option>
-                <option value="USD">USD</option>
-              </select>
-            </div>
+        {/* Chequera (solo egresos): autocompleta banco y N° de cheque */}
+        {!isIngreso && activeChequeras.length > 0 && (
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Chequera (talonario propio)</label>
+            <select
+              value={form.chequeraId ?? ''}
+              onChange={(e) => onChequera(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Sin chequera (manual)</option>
+              {activeChequeras.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name ? `${c.name} · ` : ''}{c.bank} — Cta. {c.accountNumber}{c.nextNumber != null ? ` (próx. N° ${c.nextNumber})` : ''}
+                </option>
+              ))}
+            </select>
           </div>
+        )}
 
-          {/* Chequera (solo egresos): autocompleta banco y N° de cheque */}
-          {!isIngreso && activeChequeras.length > 0 && (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Chequera (talonario propio)</label>
-              <select
-                value={form.chequeraId ?? ''}
-                onChange={(e) => onChequera(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="">Sin chequera (manual)</option>
-                {activeChequeras.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name ? `${c.name} · ` : ''}{c.bank} — Cta. {c.accountNumber}{c.nextNumber != null ? ` (próx. N° ${c.nextNumber})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Banco + N° cheque */}
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Banco</label>
-              <BancoSelect
-                value={form.bank}
-                onChange={(v) => set('bank', v)}
-                placeholder="Seleccionar banco…"
-              />
-            </div>
-            <ChequeNumberInput
-              value={form.checkNumber}
-              onChange={(v) => set('checkNumber', v)}
-              bancoCode={bancoCat?.code}
-              sucursal={bancoCat?.sucursal}
+        {/* Banco + N° cheque */}
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Banco</label>
+            <BancoSelect
+              value={form.bank}
+              onChange={(v) => set('bank', v)}
+              placeholder="Seleccionar banco…"
             />
           </div>
+          <ChequeNumberInput
+            value={form.checkNumber}
+            onChange={(v) => set('checkNumber', v)}
+            bancoCode={bancoCat?.code}
+            sucursal={bancoCat?.sucursal}
+          />
+        </div>
 
-          {/* Vencimiento */}
+        {/* Vencimiento */}
+        <div>
+          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Fecha de vencimiento</label>
+          <input
+            type="date"
+            value={form.dueDate ?? ''}
+            onChange={(e) => set('dueDate', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          />
+        </div>
+
+        {/* Librador / Beneficiario */}
+        {isIngreso ? (
           <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Fecha de vencimiento</label>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Librador (quien firma el cheque)</label>
             <input
-              type="date"
-              value={form.dueDate ?? ''}
-              onChange={(e) => set('dueDate', e.target.value)}
-              className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              type="text"
+              value={form.issuer ?? ''}
+              onChange={(e) => set('issuer', e.target.value)}
+              placeholder="Nombre del emisor"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
-
-          {/* Librador / Beneficiario */}
-          {isIngreso ? (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Librador (quien firma el cheque)</label>
-              <input
-                type="text"
-                value={form.issuer ?? ''}
-                onChange={(e) => set('issuer', e.target.value)}
-                placeholder="Nombre del emisor"
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          ) : (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Beneficiario (a quien se paga)</label>
-              <input
-                type="text"
-                value={form.beneficiary ?? ''}
-                onChange={(e) => set('beneficiary', e.target.value)}
-                placeholder="Nombre del beneficiario"
-                className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          )}
-
-          {/* Vinculación opcional */}
-          {isIngreso ? (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Cliente (opcional)</label>
-              <CustomerSearchSelect
-                customers={customers}
-                value={form.customerId ?? ''}
-                onChange={(id) => set('customerId', id || null)}
-                clearLabel="Sin cliente"
-                serverSearch
-              />
-            </div>
-          ) : (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Proveedor (opcional)</label>
-              <SupplierSearchSelect
-                suppliers={suppliers}
-                value={form.supplierId ?? ''}
-                onChange={(id) => set('supplierId', id || null)}
-                clearLabel="Sin proveedor"
-                serverSearch
-              />
-            </div>
-          )}
-
-          {/* Notas */}
+        ) : (
           <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Observaciones</label>
-            <textarea
-              rows={2}
-              value={form.notes ?? ''}
-              onChange={(e) => set('notes', e.target.value)}
-              className="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Beneficiario (a quien se paga)</label>
+            <input
+              type="text"
+              value={form.beneficiary ?? ''}
+              onChange={(e) => set('beneficiary', e.target.value)}
+              placeholder="Nombre del beneficiario"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
+        )}
 
-          <div className="flex justify-end gap-3 pt-1">
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" isLoading={saving}>Guardar</Button>
+        {/* Vinculación opcional */}
+        {isIngreso ? (
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Cliente (opcional)</label>
+            <CustomerSearchSelect
+              customers={customers}
+              value={form.customerId ?? ''}
+              onChange={(id) => set('customerId', id || null)}
+              clearLabel="Sin cliente"
+              serverSearch
+            />
           </div>
-        </form>
-      </div>
-    </div>
+        ) : (
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Proveedor (opcional)</label>
+            <SupplierSearchSelect
+              suppliers={suppliers}
+              value={form.supplierId ?? ''}
+              onChange={(id) => set('supplierId', id || null)}
+              clearLabel="Sin proveedor"
+              serverSearch
+            />
+          </div>
+        )}
+
+        {/* Notas */}
+        <div>
+          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Observaciones</label>
+          <textarea
+            rows={2}
+            value={form.notes ?? ''}
+            onChange={(e) => set('notes', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          />
+        </div>
+
+        <div className="flex justify-end gap-3 pt-1">
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button type="submit" isLoading={saving}>Guardar</Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -534,7 +529,7 @@ function ManualChequesTab({
   if (isLoading) {
     return (
       <div className="p-8 space-y-3 animate-pulse">
-        {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+        {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
       </div>
     );
   }
@@ -542,7 +537,7 @@ function ManualChequesTab({
   if (cheques.length === 0) {
     return (
       <div className="p-12 text-center">
-        <p className="text-gray-400 dark:text-slate-500 text-sm">No hay cheques manuales</p>
+        <p className="text-slate-400 dark:text-slate-500 text-sm">No hay cheques manuales</p>
       </div>
     );
   }
@@ -550,30 +545,30 @@ function ManualChequesTab({
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full">
-        <thead className="bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+        <thead className="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
           <tr>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">N° / Fecha</th>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Tipo</th>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Banco / N° cheque</th>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Librador / Beneficiario</th>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Vinculado</th>
-            <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Monto</th>
-            <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Vencimiento</th>
-            <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+            <th className="px-5 py-3 text-left">N° / Fecha</th>
+            <th className="px-5 py-3 text-left">Tipo</th>
+            <th className="px-5 py-3 text-left">Banco / N° cheque</th>
+            <th className="px-5 py-3 text-left">Librador / Beneficiario</th>
+            <th className="px-5 py-3 text-left">Vinculado</th>
+            <th className="px-5 py-3 text-right">Monto</th>
+            <th className="px-5 py-3 text-center">Vencimiento</th>
+            <th className="px-5 py-3 text-left">Estado</th>
             <th className="px-5 py-3" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
           {cheques.map((ch) => {
             const overdue = ch.status === 'PENDING' && ch.dueDate && new Date(ch.dueDate) < new Date();
             const nextActions = CHEQUE_NEXT_STATUSES[ch.status] ?? [];
             const isUpdating = updatingId === ch.id;
 
             return (
-              <tr key={ch.id} className={`hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors ${overdue ? 'bg-red-50/40 dark:bg-red-900/10' : ''}`}>
+              <tr key={ch.id} className={`hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors ${overdue ? 'bg-red-50/40 dark:bg-red-900/10' : ''}`}>
                 <td className="px-5 py-3.5">
-                  <p className="text-sm font-mono font-medium text-gray-700 dark:text-slate-200">{ch.number}</p>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{formatDate(ch.createdAt)}</p>
+                  <p className="text-sm font-mono font-medium text-slate-700 dark:text-slate-200">{ch.number}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{formatDate(ch.createdAt)}</p>
                 </td>
 
                 <td className="px-5 py-3.5">
@@ -591,41 +586,41 @@ function ManualChequesTab({
                 </td>
 
                 <td className="px-5 py-3.5">
-                  <p className="text-sm text-gray-700 dark:text-slate-300">{ch.bank ?? '—'}</p>
-                  {ch.checkNumber && <p className="text-xs font-mono text-gray-400 dark:text-slate-500">{formatChequeNumber(ch.checkNumber)}</p>}
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{ch.bank ?? '—'}</p>
+                  {ch.checkNumber && <p className="text-xs font-mono text-slate-400 dark:text-slate-500">{formatChequeNumber(ch.checkNumber)}</p>}
                 </td>
 
                 <td className="px-5 py-3.5">
-                  <p className="text-sm text-gray-700 dark:text-slate-300">
+                  <p className="text-sm text-slate-700 dark:text-slate-300">
                     {ch.type === 'INGRESO' ? (ch.issuer ?? '—') : (ch.beneficiary ?? '—')}
                   </p>
                 </td>
 
                 <td className="px-5 py-3.5">
-                  {ch.customer && <p className="text-xs text-indigo-600 dark:text-indigo-400">{ch.customer.name}</p>}
+                  {ch.customer && <p className="text-xs text-primary-600 dark:text-primary-400">{ch.customer.name}</p>}
                   {ch.supplier && (
-                    <p className="text-xs text-indigo-600 dark:text-indigo-400">
+                    <p className="text-xs text-primary-600 dark:text-primary-400">
                       {ch.status === 'ENDOSADO' && ch.customer ? '→ Endosado a ' : ''}{ch.supplier.name}
-                      {ch.ordenPago && <Link to={`/orden-pagos/${ch.ordenPago.id}`} className="ml-1 text-gray-400 hover:underline">({ch.ordenPago.number})</Link>}
+                      {ch.ordenPago && <Link to={`/orden-pagos/${ch.ordenPago.id}`} className="ml-1 text-slate-400 hover:underline">({ch.ordenPago.number})</Link>}
                     </p>
                   )}
-                  {!ch.customer && !ch.supplier && <span className="text-xs text-gray-400 dark:text-slate-500">—</span>}
+                  {!ch.customer && !ch.supplier && <span className="text-xs text-slate-400 dark:text-slate-500">—</span>}
                 </td>
 
                 <td className="px-5 py-3.5 text-right">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                     {formatCurrency(ch.amount, ch.currency as 'ARS' | 'USD')}
                   </p>
                 </td>
 
                 <td className="px-5 py-3.5 text-center">
                   {ch.dueDate ? (
-                    <span className={`text-sm font-medium tabular-nums ${overdue ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-700 dark:text-slate-300'}`}>
+                    <span className={`text-sm font-medium tabular-nums ${overdue ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-slate-700 dark:text-slate-300'}`}>
                       {overdue && <AlertTriangle className="w-3 h-3 inline mr-1 -mt-0.5" />}
                       {formatDate(ch.dueDate)}
                     </span>
                   ) : (
-                    <span className="text-gray-300 dark:text-slate-600">—</span>
+                    <span className="text-slate-300 dark:text-slate-600">—</span>
                   )}
                 </td>
 
@@ -662,7 +657,7 @@ function ManualChequesTab({
                             <div className="fixed inset-0 z-40" onClick={() => { setOpenMenuId(null); setMenuPos(null); }} />
                             <div
                               style={{ top: menuPos.top, right: menuPos.right }}
-                              className="fixed bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg z-50 min-w-52 py-1"
+                              className="fixed bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg z-50 min-w-52 py-1"
                             >
                               {nextActions.map((action) => (
                                 <button
@@ -673,7 +668,7 @@ function ManualChequesTab({
                                       ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
                                       : action.value === 'CLEARED'
                                       ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
-                                      : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                   }`}
                                 >
                                   {action.label}
@@ -687,7 +682,7 @@ function ManualChequesTab({
                     <button
                       title="Eliminar"
                       onClick={() => onDelete(ch.id)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -741,64 +736,59 @@ function ChequeraFormModal({
     }
   };
 
-  const inputCls = 'w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
-  const labelCls = 'block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1';
+  const inputCls = 'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500';
+  const labelCls = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md p-6">
-        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-5">
-          {existing ? 'Editar chequera' : 'Nueva chequera'}
-        </h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal isOpen onClose={onClose} title={existing ? 'Editar chequera' : 'Nueva chequera'}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className={labelCls}>Alias / descripción (opcional)</label>
+          <input className={inputCls} value={form.name ?? ''} placeholder="Ej: Chequera Galicia operativa"
+            onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={labelCls}>Alias / descripción (opcional)</label>
-            <input className={inputCls} value={form.name ?? ''} placeholder="Ej: Chequera Galicia operativa"
-              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
+            <label className={labelCls}>Banco *</label>
+            <BancoSelect value={form.bank} onChange={(v) => setForm((p) => ({ ...p, bank: v }))} placeholder="Seleccionar banco…" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelCls}>Banco *</label>
-              <BancoSelect value={form.bank} onChange={(v) => setForm((p) => ({ ...p, bank: v }))} placeholder="Seleccionar banco…" />
-            </div>
-            <div>
-              <label className={labelCls}>N° de cuenta *</label>
-              <input className={inputCls} value={form.accountNumber} placeholder="Ej: 1234-5/6"
-                onChange={(e) => setForm((p) => ({ ...p, accountNumber: e.target.value }))} />
-            </div>
+          <div>
+            <label className={labelCls}>N° de cuenta *</label>
+            <input className={inputCls} value={form.accountNumber} placeholder="Ej: 1234-5/6"
+              onChange={(e) => setForm((p) => ({ ...p, accountNumber: e.target.value }))} />
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className={labelCls}>Desde N°</label>
-              <input type="number" className={inputCls} value={form.numberFrom ?? ''}
-                onChange={(e) => setForm((p) => ({ ...p, numberFrom: num(e.target.value) }))} />
-            </div>
-            <div>
-              <label className={labelCls}>Hasta N°</label>
-              <input type="number" className={inputCls} value={form.numberTo ?? ''}
-                onChange={(e) => setForm((p) => ({ ...p, numberTo: num(e.target.value) }))} />
-            </div>
-            <div>
-              <label className={labelCls}>Próximo N°</label>
-              <input type="number" className={inputCls} value={form.nextNumber ?? ''} placeholder="auto"
-                onChange={(e) => setForm((p) => ({ ...p, nextNumber: num(e.target.value) }))} />
-            </div>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className={labelCls}>Desde N°</label>
+            <input type="number" className={inputCls} value={form.numberFrom ?? ''}
+              onChange={(e) => setForm((p) => ({ ...p, numberFrom: num(e.target.value) }))} />
           </div>
-          <p className="text-[11px] text-gray-400 dark:text-slate-500">
-            El "Próximo N°" se usa al emitir un cheque de egreso desde esta chequera y se incrementa solo. Si lo dejás vacío arranca en "Desde N°".
-          </p>
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300">
-            <input type="checkbox" checked={form.isActive ?? true}
-              onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))} />
-            Activa
-          </label>
-          <div className="flex justify-end gap-3 pt-1">
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" isLoading={saving}>Guardar</Button>
+          <div>
+            <label className={labelCls}>Hasta N°</label>
+            <input type="number" className={inputCls} value={form.numberTo ?? ''}
+              onChange={(e) => setForm((p) => ({ ...p, numberTo: num(e.target.value) }))} />
           </div>
-        </form>
-      </div>
-    </div>
+          <div>
+            <label className={labelCls}>Próximo N°</label>
+            <input type="number" className={inputCls} value={form.nextNumber ?? ''} placeholder="auto"
+              onChange={(e) => setForm((p) => ({ ...p, nextNumber: num(e.target.value) }))} />
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          El "Próximo N°" se usa al emitir un cheque de egreso desde esta chequera y se incrementa solo. Si lo dejás vacío arranca en "Desde N°".
+        </p>
+        <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <input type="checkbox" checked={form.isActive ?? true}
+            onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))} />
+          Activa
+        </label>
+        <div className="flex justify-end gap-3 pt-1">
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button type="submit" isLoading={saving}>Guardar</Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -822,13 +812,13 @@ function ChequeraChequesDetail({ chequeraId, colSpan }: { chequeraId: string; co
 
   const body = () => {
     if (error) return <p className="text-sm text-red-500">No se pudieron cargar los cheques de esta chequera.</p>;
-    if (cheques === null) return <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />;
-    if (cheques.length === 0) return <p className="text-sm text-gray-400 dark:text-slate-500">Todavía no se emitió ningún cheque de este talonario.</p>;
+    if (cheques === null) return <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg animate-pulse" />;
+    if (cheques.length === 0) return <p className="text-sm text-slate-400 dark:text-slate-500">Todavía no se emitió ningún cheque de este talonario.</p>;
 
     return (
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="text-[11px] font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
+          <tr>
             <th className="px-3 py-2 text-left">N° cheque</th>
             <th className="px-3 py-2 text-left">Fecha</th>
             <th className="px-3 py-2 text-left">Entregado a</th>
@@ -838,25 +828,25 @@ function ChequeraChequesDetail({ chequeraId, colSpan }: { chequeraId: string; co
             <th className="px-3 py-2 text-center">Estado</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
           {cheques.map((ch) => (
             <tr key={ch.id}>
-              <td className="px-3 py-2 font-mono text-gray-700 dark:text-slate-300 whitespace-nowrap">
+              <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {ch.checkNumber ? formatChequeNumber(ch.checkNumber) : ch.number}
               </td>
-              <td className="px-3 py-2 text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDate(ch.createdAt)}</td>
-              <td className="px-3 py-2 text-gray-800 dark:text-slate-200">
-                {ch.supplier?.name ?? ch.beneficiary ?? <span className="text-gray-400 dark:text-slate-500">Sin destinatario</span>}
+              <td className="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDate(ch.createdAt)}</td>
+              <td className="px-3 py-2 text-slate-800 dark:text-slate-200">
+                {ch.supplier?.name ?? ch.beneficiary ?? <span className="text-slate-400 dark:text-slate-500">Sin destinatario</span>}
               </td>
               <td className="px-3 py-2 whitespace-nowrap">
                 {ch.ordenPago
-                  ? <Link to={`/orden-pagos/${ch.ordenPago.id}`} className="text-indigo-600 dark:text-indigo-400 hover:underline">{ch.ordenPago.number}</Link>
-                  : <span className="text-gray-400 dark:text-slate-500">—</span>}
+                  ? <Link to={`/orden-pagos/${ch.ordenPago.id}`} className="text-primary-600 dark:text-primary-400 hover:underline">{ch.ordenPago.number}</Link>
+                  : <span className="text-slate-400 dark:text-slate-500">—</span>}
               </td>
-              <td className="px-3 py-2 text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">
+              <td className="px-3 py-2 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">
                 {ch.dueDate ? formatDate(ch.dueDate) : '—'}
               </td>
-              <td className="px-3 py-2 text-right font-semibold tabular-nums text-gray-900 dark:text-white whitespace-nowrap">
+              <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">
                 {formatCurrency(ch.amount, ch.currency as 'ARS' | 'USD')}
               </td>
               <td className="px-3 py-2 text-center">
@@ -872,7 +862,7 @@ function ChequeraChequesDetail({ chequeraId, colSpan }: { chequeraId: string; co
   };
 
   return (
-    <tr className="bg-gray-50/60 dark:bg-slate-700/30">
+    <tr className="bg-slate-50/60 dark:bg-slate-700/30">
       <td colSpan={colSpan} className="px-5 py-4">
         <div className="overflow-x-auto">{body()}</div>
       </td>
@@ -896,66 +886,66 @@ function ChequerasTab({
   return (
     <>
       <div className="flex justify-between items-center mb-4">
-        <p className="text-sm text-gray-500 dark:text-slate-400">{chequeras.length} chequera{chequeras.length !== 1 ? 's' : ''}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{chequeras.length} chequera{chequeras.length !== 1 ? 's' : ''}</p>
         <Button onClick={onNew}><Plus className="w-4 h-4 mr-2" />Nueva chequera</Button>
       </div>
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         {isLoading ? (
-          <div className="p-8 space-y-3 animate-pulse">{[1, 2, 3].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}</div>
+          <div className="p-8 space-y-3 animate-pulse">{[1, 2, 3].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}</div>
         ) : chequeras.length === 0 ? (
-          <div className="p-12 text-center"><p className="text-gray-400 dark:text-slate-500 text-sm">No hay chequeras. Creá un talonario para numerar los cheques de egreso.</p></div>
+          <div className="p-12 text-center"><p className="text-slate-400 dark:text-slate-500 text-sm">No hay chequeras. Creá un talonario para numerar los cheques de egreso.</p></div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full">
-              <thead className="bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+              <thead className="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                 <tr>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Chequera</th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Cheques emitidos</th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Banco / Cuenta</th>
-                  <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Rango</th>
-                  <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Próximo N°</th>
-                  <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                  <th className="px-5 py-3 text-left">Chequera</th>
+                  <th className="px-5 py-3 text-left">Cheques emitidos</th>
+                  <th className="px-5 py-3 text-left">Banco / Cuenta</th>
+                  <th className="px-5 py-3 text-center">Rango</th>
+                  <th className="px-5 py-3 text-center">Próximo N°</th>
+                  <th className="px-5 py-3 text-center">Estado</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {chequeras.map((c) => (
                   <Fragment key={c.id}>
-                  <tr className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                    <td className="px-5 py-3.5 text-sm text-gray-800 dark:text-slate-200">{c.name || '—'}</td>
+                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                    <td className="px-5 py-3.5 text-sm text-slate-800 dark:text-slate-200">{c.name || '—'}</td>
                     <td className="px-5 py-3.5">
                       <button
                         type="button"
                         onClick={() => setOpenId((prev) => (prev === c.id ? null : c.id))}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
                       >
                         {openId === c.id ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                         {openId === c.id ? 'Ocultar cheques' : 'Ver cheques'}
                       </button>
                     </td>
                     <td className="px-5 py-3.5">
-                      <p className="text-sm text-gray-700 dark:text-slate-300">{c.bank}</p>
-                      <p className="text-xs text-gray-400 dark:text-slate-500">Cta. {c.accountNumber}</p>
+                      <p className="text-sm text-slate-700 dark:text-slate-300">{c.bank}</p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">Cta. {c.accountNumber}</p>
                     </td>
-                    <td className="px-5 py-3.5 text-center text-sm tabular-nums text-gray-600 dark:text-slate-400">
+                    <td className="px-5 py-3.5 text-center text-sm tabular-nums text-slate-600 dark:text-slate-400">
                       {c.numberFrom != null || c.numberTo != null ? `${c.numberFrom ?? '?'} – ${c.numberTo ?? '?'}` : '—'}
                     </td>
-                    <td className="px-5 py-3.5 text-center text-sm font-semibold tabular-nums text-gray-800 dark:text-slate-200">
+                    <td className="px-5 py-3.5 text-center text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-200">
                       {c.nextNumber ?? '—'}
                     </td>
                     <td className="px-5 py-3.5 text-center">
-                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-slate-400'}`}>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'}`}>
                         {c.isActive ? 'Activa' : 'Inactiva'}
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-1 justify-end">
                         <button title="Editar" onClick={() => onEdit(c)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 transition-colors">
+                          className="p-1.5 rounded-lg text-slate-400 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-900/20 transition-colors">
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button title="Eliminar" onClick={() => onDelete(c)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-colors">
+                          className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-colors">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -1263,18 +1253,18 @@ export default function BancoCheques() {
           { label: 'Acreditados',value: cleared,   icon: CheckCircle,  color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
           { label: 'Rechazados', value: bounced,   icon: XCircle,      color: 'text-red-700 dark:text-red-500',       bg: 'bg-red-50 dark:bg-red-900/20' },
         ].map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className={`${bg} border border-gray-200 dark:border-slate-700 rounded-xl p-4 flex items-center gap-3`}>
+          <div key={label} className={`${bg} border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center gap-3`}>
             <Icon className={`w-5 h-5 ${color} flex-shrink-0`} />
             <div>
               <p className={`text-xl font-bold ${color}`}>{value}</p>
-              <p className="text-xs text-gray-500 dark:text-slate-400">{label}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-4 border-b border-gray-200 dark:border-slate-700">
+      <div className="flex gap-1 mb-4 border-b border-slate-200 dark:border-slate-700">
         {([
           { key: 'cobranzas', label: 'Cobranzas (recibos)', icon: Clock },
           { key: 'ingreso',   label: 'Ingresos manuales',   icon: ArrowDownCircle },
@@ -1287,8 +1277,8 @@ export default function BancoCheques() {
             onClick={() => setActiveTab(key)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === key
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                ? 'border-primary-600 text-primary-600 dark:text-primary-400 dark:border-primary-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             <Icon className="w-4 h-4" />{label}
@@ -1299,7 +1289,7 @@ export default function BancoCheques() {
       {/* ── Tab: Cobranzas ── */}
       {activeTab === 'cobranzas' && (
         <>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 mb-4 flex flex-wrap gap-3 items-center">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 mb-4 flex flex-wrap gap-3 items-center">
             <div className="flex flex-wrap gap-1.5">
               {STATUS_FILTER_OPTIONS.map((opt) => (
                 <button
@@ -1307,8 +1297,8 @@ export default function BancoCheques() {
                   onClick={() => { setStatusFilter(opt.value); setPage(1); }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     statusFilter === opt.value
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-600'
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
                   }`}
                 >
                   {opt.label}
@@ -1332,81 +1322,81 @@ export default function BancoCheques() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
             {isLoadingR ? (
               <div className="p-8 space-y-3 animate-pulse">
-                {[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+                {[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
               </div>
             ) : sortedChecks.length === 0 ? (
               <div className="p-12 text-center">
-                <p className="text-gray-400 dark:text-slate-500 text-sm">No hay cheques para mostrar</p>
+                <p className="text-slate-400 dark:text-slate-500 text-sm">No hay cheques para mostrar</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+                  <thead className="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                     <tr>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
-                        <button onClick={() => toggleSort('createdAt')} className="flex items-center gap-1 hover:text-gray-700 dark:hover:text-slate-200">
+                      <th className="px-5 py-3 text-left">
+                        <button onClick={() => toggleSort('createdAt')} className="flex items-center gap-1 hover:text-slate-700 dark:hover:text-slate-200">
                           N° Recibo
                           {sortField === 'createdAt' ? (sortDir === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
                         </button>
                       </th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Cliente</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Banco</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">N° Cheque</th>
-                      <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Monto</th>
-                      <th className="px-5 py-3 text-center text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
-                        <button onClick={() => toggleSort('checkDueDate')} className="flex items-center gap-1 mx-auto hover:text-gray-700 dark:hover:text-slate-200">
+                      <th className="px-5 py-3 text-left">Cliente</th>
+                      <th className="px-5 py-3 text-left">Banco</th>
+                      <th className="px-5 py-3 text-left">N° Cheque</th>
+                      <th className="px-5 py-3 text-right">Monto</th>
+                      <th className="px-5 py-3 text-center">
+                        <button onClick={() => toggleSort('checkDueDate')} className="flex items-center gap-1 mx-auto hover:text-slate-700 dark:hover:text-slate-200">
                           Vencimiento
                           {sortField === 'checkDueDate' ? (sortDir === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
                         </button>
                       </th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Origen</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+                      <th className="px-5 py-3 text-left">Origen</th>
+                      <th className="px-5 py-3 text-left">Estado</th>
                       <th className="px-5 py-3" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                     {sortedChecks.map((check) => {
                       const overdueFlag = isOverdue(check);
                       const nextActions = check.checkStatus ? NEXT_STATUSES[check.checkStatus] ?? [] : [];
                       const isUpdating = updatingId === check.id;
 
                       return (
-                        <tr key={check.id} className={`hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors ${overdueFlag ? 'bg-red-50/40 dark:bg-red-900/10' : ''}`}>
+                        <tr key={check.id} className={`hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors ${overdueFlag ? 'bg-red-50/40 dark:bg-red-900/10' : ''}`}>
                           <td className="px-5 py-3.5">
-                            <button onClick={() => navigate(`/recibos/${check.id}`)} className="text-sm font-mono font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                            <button onClick={() => navigate(`/recibos/${check.id}`)} className="text-sm font-mono font-medium text-primary-600 dark:text-primary-400 hover:underline">
                               {check.number}
                             </button>
-                            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{formatDate(check.date)}</p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{formatDate(check.date)}</p>
                           </td>
-                          <td className="px-5 py-3.5"><p className="text-sm font-medium text-gray-900 dark:text-white">{check.customer?.name ?? '—'}</p></td>
-                          <td className="px-5 py-3.5"><p className="text-sm text-gray-700 dark:text-slate-300">{check.bank ?? '—'}</p></td>
-                          <td className="px-5 py-3.5"><p className="text-sm font-mono text-gray-700 dark:text-slate-300">{check.reference ?? '—'}</p></td>
+                          <td className="px-5 py-3.5"><p className="text-sm font-medium text-slate-900 dark:text-white">{check.customer?.name ?? '—'}</p></td>
+                          <td className="px-5 py-3.5"><p className="text-sm text-slate-700 dark:text-slate-300">{check.bank ?? '—'}</p></td>
+                          <td className="px-5 py-3.5"><p className="text-sm font-mono text-slate-700 dark:text-slate-300">{check.reference ?? '—'}</p></td>
                           <td className="px-5 py-3.5 text-right">
-                            <p className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">{formatCurrency(check.amount, check.currency)}</p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">{formatCurrency(check.amount, check.currency)}</p>
                           </td>
                           <td className="px-5 py-3.5 text-center">
                             {check.checkDueDate ? (
-                              <span className={`text-sm font-medium tabular-nums ${overdueFlag ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-700 dark:text-slate-300'}`}>
+                              <span className={`text-sm font-medium tabular-nums ${overdueFlag ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-slate-700 dark:text-slate-300'}`}>
                                 {overdueFlag && <AlertTriangle className="w-3 h-3 inline mr-1 -mt-0.5" />}
                                 {formatDate(check.checkDueDate)}
                               </span>
-                            ) : <span className="text-gray-300 dark:text-slate-600">—</span>}
+                            ) : <span className="text-slate-300 dark:text-slate-600">—</span>}
                           </td>
                           <td className="px-5 py-3.5">
-                            {check.invoice && <button onClick={() => navigate(`/invoices/${check.invoice!.id}`)} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-mono">{check.invoice.number}</button>}
-                            {check.budget && <button onClick={() => navigate(`/budgets/${check.budget!.id}`)} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-mono">{check.budget.number}</button>}
-                            {check.ordenPedido && <button onClick={() => navigate(`/orden-pedidos/${check.ordenPedido!.id}`)} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-mono">{check.ordenPedido.number}</button>}
-                            {!check.invoice && !check.budget && !check.ordenPedido && <span className="text-xs text-gray-400 dark:text-slate-500">Directo</span>}
+                            {check.invoice && <button onClick={() => navigate(`/invoices/${check.invoice!.id}`)} className="text-xs text-primary-600 dark:text-primary-400 hover:underline font-mono">{check.invoice.number}</button>}
+                            {check.budget && <button onClick={() => navigate(`/budgets/${check.budget!.id}`)} className="text-xs text-primary-600 dark:text-primary-400 hover:underline font-mono">{check.budget.number}</button>}
+                            {check.ordenPedido && <button onClick={() => navigate(`/orden-pedidos/${check.ordenPedido!.id}`)} className="text-xs text-primary-600 dark:text-primary-400 hover:underline font-mono">{check.ordenPedido.number}</button>}
+                            {!check.invoice && !check.budget && !check.ordenPedido && <span className="text-xs text-slate-400 dark:text-slate-500">Directo</span>}
                           </td>
                           <td className="px-5 py-3.5">
                             {check.checkStatus ? (
                               <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${CHECK_STATUS_COLORS[check.checkStatus]}`}>
                                 {CHECK_STATUSES[check.checkStatus as keyof typeof CHECK_STATUSES] ?? check.checkStatus}
                               </span>
-                            ) : <span className="text-xs text-gray-400">—</span>}
+                            ) : <span className="text-xs text-slate-400">—</span>}
                           </td>
                           <td className="px-5 py-3.5">
                             {nextActions.length > 0 && (
@@ -1425,13 +1415,13 @@ export default function BancoCheques() {
                                 {openMenuId === check.id && menuPos && (
                                   <>
                                     <div className="fixed inset-0 z-40" onClick={() => { setOpenMenuId(null); setMenuPos(null); }} />
-                                    <div style={{ top: menuPos.top, right: menuPos.right }} className="fixed bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg z-50 min-w-52 py-1">
+                                    <div style={{ top: menuPos.top, right: menuPos.right }} className="fixed bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg z-50 min-w-52 py-1">
                                       {nextActions.map((action) => (
                                         <button key={action.value} onClick={() => handleUpdateStatus(check.id, action.value)}
                                           className={`flex w-full items-center text-left px-4 py-2.5 text-sm transition-colors ${
                                             action.value === 'BOUNCED' ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20' :
                                             action.value === 'CLEARED' ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20' :
-                                            'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                                            'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                           }`}
                                         >
                                           {action.label}
@@ -1464,7 +1454,7 @@ export default function BancoCheques() {
       {activeTab === 'ingreso' && (
         <>
           <div className="flex justify-between items-center mb-4">
-            <p className="text-sm text-gray-500 dark:text-slate-400">{manualTotal} cheque{manualTotal !== 1 ? 's' : ''} registrado{manualTotal !== 1 ? 's' : ''}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{manualTotal} cheque{manualTotal !== 1 ? 's' : ''} registrado{manualTotal !== 1 ? 's' : ''}</p>
             <div className="flex items-center gap-3">
               <SearchInput
                 value={manualSearch}
@@ -1477,7 +1467,7 @@ export default function BancoCheques() {
               </Button>
             </div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
             <ManualChequesTab
               cheques={manualCheques}
               isLoading={isLoadingM}
@@ -1493,7 +1483,7 @@ export default function BancoCheques() {
       {activeTab === 'egreso' && (
         <>
           <div className="flex justify-between items-center mb-4">
-            <p className="text-sm text-gray-500 dark:text-slate-400">{manualTotal} cheque{manualTotal !== 1 ? 's' : ''} registrado{manualTotal !== 1 ? 's' : ''}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{manualTotal} cheque{manualTotal !== 1 ? 's' : ''} registrado{manualTotal !== 1 ? 's' : ''}</p>
             <div className="flex items-center gap-3">
               <SearchInput
                 value={manualSearch}
@@ -1506,7 +1496,7 @@ export default function BancoCheques() {
               </Button>
             </div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
             <ManualChequesTab
               cheques={manualCheques}
               isLoading={isLoadingM}
@@ -1596,32 +1586,29 @@ export default function BancoCheques() {
       )}
 
       {deleteChequera && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-sm p-6">
-            <h2 className="text-base font-bold text-gray-900 dark:text-white mb-2">Eliminar chequera</h2>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mb-5">
-              ¿Eliminar la chequera {deleteChequera.name ? `"${deleteChequera.name}"` : `de ${deleteChequera.bank}`}? No afecta los cheques ya emitidos.
-            </p>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setDeleteChequera(null)}>Cancelar</Button>
-              <Button
-                className="bg-red-600 hover:bg-red-700"
-                onClick={async () => {
-                  try {
-                    await chequerasService.delete(deleteChequera.id);
-                    toast.success('Chequera eliminada');
-                    setDeleteChequera(null);
-                    loadChequeras();
-                  } catch {
-                    toast.error('Error al eliminar');
-                  }
-                }}
-              >
-                Eliminar
-              </Button>
-            </div>
+        <Modal isOpen onClose={() => setDeleteChequera(null)} size="sm" title="Eliminar chequera">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
+            ¿Eliminar la chequera {deleteChequera.name ? `"${deleteChequera.name}"` : `de ${deleteChequera.bank}`}? No afecta los cheques ya emitidos.
+          </p>
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setDeleteChequera(null)}>Cancelar</Button>
+            <Button
+              className="bg-red-600 hover:bg-red-700"
+              onClick={async () => {
+                try {
+                  await chequerasService.delete(deleteChequera.id);
+                  toast.success('Chequera eliminada');
+                  setDeleteChequera(null);
+                  loadChequeras();
+                } catch {
+                  toast.error('Error al eliminar');
+                }
+              }}
+            >
+              Eliminar
+            </Button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

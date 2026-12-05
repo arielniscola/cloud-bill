@@ -71,11 +71,11 @@ export default function BudgetSettingsCard() {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-        <div className="h-5 w-48 bg-gray-100 dark:bg-slate-700 rounded mb-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
+        <div className="h-5 w-48 bg-slate-100 dark:bg-slate-700 rounded mb-4" />
         <div className="space-y-3">
-          <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-          <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
         </div>
       </div>
     );
@@ -87,23 +87,23 @@ export default function BudgetSettingsCard() {
   ];
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Configuración general</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Configuración general</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Pre-selección de caja al registrar cobros de facturas y condición fiscal de la empresa.
         </p>
       </div>
 
       <div className="space-y-5">
         {/* Invoice default */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
-          <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
+          <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <FileText className="w-4 h-4 text-primary-600 dark:text-primary-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-1">Facturas</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1">Facturas</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Caja pre-seleccionada al marcar una factura como pagada.
             </p>
             <Select
@@ -115,46 +115,46 @@ export default function BudgetSettingsCard() {
         </div>
 
         {/* Register payment on create */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Banknote className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-1">Registrar pago al crear</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1">Registrar pago al crear</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Si la casilla "Registrar pago al crear" arranca tildada. Se puede destildar en cada comprobante.
             </p>
             <div className="space-y-2">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+                  className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
                   checked={registerPaymentInvoice}
                   onChange={(e) => setRegisterPaymentInvoice(e.target.checked)}
                 />
-                <span className="text-sm text-gray-700 dark:text-slate-300">En facturas de venta</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">En facturas de venta</span>
               </label>
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+                  className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
                   checked={registerPaymentOrdenPedido}
                   onChange={(e) => setRegisterPaymentOrdenPedido(e.target.checked)}
                 />
-                <span className="text-sm text-gray-700 dark:text-slate-300">En órdenes de pedido</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">En órdenes de pedido</span>
               </label>
             </div>
           </div>
         </div>
 
         {/* Company tax condition */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-1">Condición fiscal de la empresa</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1">Condición fiscal de la empresa</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Determina el tipo de comprobante auto-seleccionado al elegir un cliente.
             </p>
             <Select
@@ -166,13 +166,13 @@ export default function BudgetSettingsCard() {
         </div>
 
         {/* Default invoice type */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Receipt className="w-4 h-4 text-violet-600 dark:text-violet-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-1">Tipo de factura por defecto</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-1">Tipo de factura por defecto</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Tipo preseleccionado en facturas, presupuestos y al convertir órdenes de pedido.
               En "Automático" se elige según la condición fiscal de la empresa y del cliente. Se puede cambiar en cada comprobante.
             </p>

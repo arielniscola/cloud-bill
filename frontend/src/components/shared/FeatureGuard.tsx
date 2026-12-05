@@ -20,18 +20,18 @@ export default function FeatureGuard({ feature, children, silent = false }: Feat
 
   return (
     <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
-      <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-        <Lock className="w-7 h-7 text-gray-400 dark:text-slate-500" />
+      <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+        <Lock className="w-7 h-7 text-slate-400 dark:text-slate-500" />
       </div>
-      <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200 mb-1">
+      <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200 mb-1">
         Funcionalidad no disponible
       </h3>
-      <p className="text-sm text-gray-500 dark:text-slate-400 mb-1 max-w-xs">
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-1 max-w-xs">
         <span className="font-medium">{FEATURE_LABELS[feature]}</span> no está incluido en tu plan actual
         {plan ? ` (${PLAN_LABELS[plan as keyof typeof PLAN_LABELS] ?? plan})` : ''}.
       </p>
       {requiredPlan && (
-        <p className="text-sm text-indigo-600 dark:text-indigo-400 font-medium mt-1">
+        <p className="text-sm text-primary-600 dark:text-primary-400 font-medium mt-1">
           Disponible desde el plan {PLAN_LABELS[requiredPlan]}
         </p>
       )}

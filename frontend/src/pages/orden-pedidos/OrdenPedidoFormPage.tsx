@@ -162,20 +162,20 @@ const EMPTY_ITEM: FormItem = { productId: null, description: '', quantity: 1, un
 function SkeletonForm() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start animate-pulse">
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-        <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+        <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-24" />
         <div className="space-y-2">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+            <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />
           ))}
         </div>
       </div>
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-        <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-32" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-24 bg-gray-100 dark:bg-slate-700 rounded-lg mt-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+        <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-32" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-24 bg-slate-100 dark:bg-slate-700 rounded-lg mt-4" />
       </div>
     </div>
   );
@@ -897,7 +897,7 @@ export default function OrdenPedidoFormPage() {
     const stock = stockFor(item.productId, item.variantId ?? null);
     if (stock.state !== 'ok') {
       return (
-        <span className="block mt-1 text-[10px] text-gray-300 dark:text-slate-600">
+        <span className="block mt-1 text-[11px] text-slate-300 dark:text-slate-600">
           {stock.state === 'loading' ? 'Consultando stock…' : 'Stock no disponible'}
         </span>
       );
@@ -909,11 +909,11 @@ export default function OrdenPedidoFormPage() {
         type="button"
         onClick={() => setStockModalIndex(index)}
         title={`Disponible en ${warehouses.find((w) => w.id === effectiveWarehouseId)?.name ?? 'todos los depósitos'} (cantidad menos reservado). Clic para ver existencias.`}
-        className={`inline-flex items-center gap-1 mt-1 cursor-pointer hover:ring-2 hover:ring-indigo-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
+        className={`inline-flex items-center gap-1 mt-1 cursor-pointer hover:ring-2 hover:ring-primary-300 text-[11px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
           short
             ? 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800'
             : available <= 0
-              ? 'text-gray-500 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600'
+              ? 'text-slate-500 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600'
               : 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800'
         }`}
       >
@@ -1321,16 +1321,16 @@ export default function OrdenPedidoFormPage() {
     <label className="flex items-center gap-3 cursor-pointer">
       <input
         type="checkbox"
-        className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+        className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
         checked={registerPayment}
         onChange={(e) => setRegisterPayment(e.target.checked)}
       />
-      <span className="text-sm font-medium text-gray-700 dark:text-slate-300">Registrar pago al crear</span>
+      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Registrar pago al crear</span>
     </label>
   ) : null;
 
   const layoutSwitch = (
-    <div className="flex items-center gap-1 rounded-lg border border-gray-200 dark:border-slate-600 p-0.5 bg-white dark:bg-slate-800">
+    <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-600 p-0.5 bg-white dark:bg-slate-800">
       {([
         ['classic', 'Clásico'],
         ['fast', 'Carga rápida'],
@@ -1344,10 +1344,10 @@ export default function OrdenPedidoFormPage() {
             disabled={blocked}
             title={blocked ? 'La orden tiene ítems sin producto: solo se editan en el layout clásico' : undefined}
             onClick={() => chooseLayout(value)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
               effectiveLayout === value
-                ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300'
-                : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                ? 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             {label}
@@ -1383,7 +1383,7 @@ export default function OrdenPedidoFormPage() {
       />
       {currency === 'USD' && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
             Cotización (USD → ARS)
           </label>
           <div className="flex items-center gap-2">
@@ -1394,19 +1394,19 @@ export default function OrdenPedidoFormPage() {
               value={exchangeRate || ''}
               placeholder="0.00"
               onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 0)}
-              className="w-full px-3 py-2 text-sm text-right rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+              className="w-full px-3 py-2 text-sm text-right rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
             />
             <button
               type="button"
               onClick={fetchDayRate}
               disabled={rateLoading}
-              className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 disabled:opacity-50"
+              className="shrink-0 text-xs px-2.5 py-2 rounded-lg border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 disabled:opacity-50"
             >
               {rateLoading ? '…' : 'Hoy'}
             </button>
           </div>
           {grandTotal > 0 && exchangeRate > 0 ? (
-            <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
               ≈ {formatCurrency(grandTotal * exchangeRate, 'ARS')} (Banco Nación venta, editable)
             </p>
           ) : (
@@ -1455,9 +1455,9 @@ export default function OrdenPedidoFormPage() {
       />
 
       {pendingDraft && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
-          <RotateCcw className="w-4 h-4 text-indigo-500 shrink-0" />
-          <p className="text-sm text-indigo-900 dark:text-indigo-200 min-w-0 flex-1">
+        <div className="mb-4 flex flex-wrap items-center gap-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl px-4 py-3">
+          <RotateCcw className="w-4 h-4 text-primary-500 shrink-0" />
+          <p className="text-sm text-primary-900 dark:text-primary-200 min-w-0 flex-1">
             Quedó una orden de pedido sin terminar
             {pendingDraft.customerName ? ` de ${pendingDraft.customerName}` : ''}
             {pendingDraft.itemCount > 0
@@ -1469,7 +1469,7 @@ export default function OrdenPedidoFormPage() {
             <button
               type="button"
               onClick={discardDraft}
-              className="flex items-center gap-1 text-xs text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-200 px-2 py-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+              className="flex items-center gap-1 text-xs text-primary-500 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-200 px-2 py-1.5 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
               Descartar
@@ -1607,14 +1607,14 @@ export default function OrdenPedidoFormPage() {
           {/* ── Left column: items + notes ── */}
           <div className="space-y-4 min-w-0">
             {/* Items card */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Ítems</h2>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Ítems</h2>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCatalog(true)}
-                    className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                    className="flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20"
                   >
                     <Search className="w-3.5 h-3.5" />
                     Buscar producto
@@ -1625,14 +1625,14 @@ export default function OrdenPedidoFormPage() {
 
               <div className="px-5 py-3">
                 {/* Column headers */}
-                <div className="hidden md:grid grid-cols-[2fr_3fr_72px_104px_60px_128px_32px] gap-3 pb-2 mb-1 border-b border-gray-100 dark:border-slate-700">
+                <div className="hidden md:grid grid-cols-[2fr_3fr_72px_104px_60px_128px_32px] gap-3 pb-2 mb-1 border-b border-slate-100 dark:border-slate-700">
                   {['Producto', 'Descripción', 'Cant.', 'Precio unit.', 'IVA %', 'Total', ''].map((h) => (
-                    <span key={h} className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
+                    <span key={h} className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
                   ))}
                 </div>
 
                 {/* Item rows */}
-                <div className="divide-y divide-gray-100 dark:divide-slate-700">
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
                   {fields.map((field, index) => {
                     const staleness = getPriceStaleness(items[index]?.productId);
                     return (
@@ -1643,7 +1643,7 @@ export default function OrdenPedidoFormPage() {
                     >
                       {/* Product */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Producto</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Producto</label>
                         <ProductSearchSelect
                           products={products}
                           value={items[index]?.productId || ''}
@@ -1656,7 +1656,7 @@ export default function OrdenPedidoFormPage() {
                         {renderStockBadge(index)}
                         {items[index]?.productId && (variantsByProduct[items[index].productId!]?.length ?? 0) > 0 && (
                           <select
-                            className="mt-1 w-full border border-violet-200 dark:border-violet-700 rounded-lg px-2 py-1 text-xs bg-violet-50 dark:bg-violet-900/20 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                            className="mt-1 w-full border border-violet-200 dark:border-violet-700 rounded-lg px-2 py-1 text-xs bg-violet-50 dark:bg-violet-900/20 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
                             value={items[index]?.variantId ?? ''}
                             onChange={(e) => handleVariantChange(index, e.target.value)}
                           >
@@ -1673,7 +1673,7 @@ export default function OrdenPedidoFormPage() {
 
                       {/* Description */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Descripción *</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Descripción *</label>
                         <Input
                           placeholder="Descripción del ítem"
                           {...register(`items.${index}.description`)}
@@ -1684,7 +1684,7 @@ export default function OrdenPedidoFormPage() {
 
                       {/* Quantity */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Cantidad</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Cantidad</label>
                         <Input
                           type="number"
                           step="1"
@@ -1703,7 +1703,7 @@ export default function OrdenPedidoFormPage() {
 
                       {/* Unit price */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Precio unit.</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Precio unit.</label>
                         <div className={clsx(
                           'relative rounded-lg',
                           staleness === 2 && 'ring-2 ring-red-400 dark:ring-red-500',
@@ -1734,7 +1734,7 @@ export default function OrdenPedidoFormPage() {
 
                       {/* Tax rate */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">IVA %</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">IVA %</label>
                         <Input
                           type="number"
                           step="0.01"
@@ -1746,13 +1746,13 @@ export default function OrdenPedidoFormPage() {
 
                       {/* Total — neto del descuento + IVA; editable, ajusta el unitario */}
                       <div className="text-right">
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Total</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Total</label>
                         <LineTotalInput
                           value={calcItemAmounts(index).total}
                           onChange={(v) => handleLineTotalChange(index, v)}
                         />
                         {calcItemAmounts(index).discount > 0 && (
-                          <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-0.5">
+                          <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-0.5">
                             -{formatCurrency(calcItemAmounts(index).discount, currency)} ({itemDiscountPct(index).toFixed(2).replace(/\.?0+$/, '')}%)
                           </span>
                         )}
@@ -1764,7 +1764,7 @@ export default function OrdenPedidoFormPage() {
                           <button
                             type="button"
                             onClick={() => remove(index)}
-                            className="p-1.5 rounded-lg text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-150"
+                            className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-150"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1776,15 +1776,15 @@ export default function OrdenPedidoFormPage() {
                 </div>
 
                 {/* Add item button */}
-                <div className="pt-3 border-t border-gray-100 dark:border-slate-700 mt-2">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-700 mt-2">
                   <button
                     type="button"
                     onClick={appendItem}
-                    className="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition-colors duration-150 py-1"
+                    className="flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 font-medium transition-colors duration-150 py-1"
                   >
                     <Plus className="w-4 h-4" />
                     Agregar ítem
-                    <kbd className="ml-1 text-[10px] font-mono font-normal text-indigo-400 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 px-1 py-0.5 rounded border border-indigo-100 dark:border-indigo-800 leading-none">Alt+A</kbd>
+                    <kbd className="ml-1 text-[11px] font-mono font-normal text-primary-400 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 px-1 py-0.5 rounded border border-primary-100 dark:border-primary-800 leading-none">Alt+A</kbd>
                   </button>
                   {errors.items?.message && (
                     <p className="text-xs text-red-500 mt-1">{errors.items.message}</p>
@@ -1794,10 +1794,10 @@ export default function OrdenPedidoFormPage() {
             </div>
 
             {/* Discount */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">Descuento</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Descuento</p>
                   {hasPerItemDiscount ? (
                     <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
                       Esta orden tiene descuentos distintos por línea. Si cargás un valor acá, se aplica a todos los ítems.
@@ -1812,20 +1812,20 @@ export default function OrdenPedidoFormPage() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {/* Type toggle */}
-                  <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-slate-600 text-xs font-semibold">
+                  <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => setGlobalDiscount('%', discountValue)}
-                      className={`px-3 py-2 transition-colors ${discountType === '%' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700'}`}
+                      className={`px-3 py-2 transition-colors ${discountType === '%' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'}`}
                     >%</button>
                     <button
                       type="button"
                       onClick={() => setGlobalDiscount('$', discountValue)}
-                      className={`px-3 py-2 border-l border-gray-200 dark:border-slate-600 transition-colors ${discountType === '$' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700'}`}
+                      className={`px-3 py-2 border-l border-slate-200 dark:border-slate-600 transition-colors ${discountType === '$' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'}`}
                     >$</button>
                   </div>
                   {/* Value input */}
-                  <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition-shadow w-36">
+                  <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition-shadow w-36">
                     <input
                       type="number"
                       min={0}
@@ -1834,9 +1834,9 @@ export default function OrdenPedidoFormPage() {
                       value={discountValue || ''}
                       onChange={(e) => setGlobalDiscount(discountType, Number(e.target.value) || 0)}
                       placeholder="0"
-                      className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none min-w-0"
+                      className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none min-w-0"
                     />
-                    <span className="flex items-center px-3 text-xs font-medium text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-700 border-l border-gray-200 dark:border-slate-600 select-none">
+                    <span className="flex items-center px-3 text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700 border-l border-slate-200 dark:border-slate-600 select-none">
                       {discountType}
                     </span>
                   </div>
@@ -1845,7 +1845,7 @@ export default function OrdenPedidoFormPage() {
             </div>
 
             {/* Notes */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
               <Textarea
                 label="Notas internas"
                 placeholder="Condiciones de entrega, aclaraciones..."
@@ -1858,14 +1858,14 @@ export default function OrdenPedidoFormPage() {
           {/* ── Right column: sticky metadata + totals + actions ── */}
           <div className="lg:sticky lg:top-6 space-y-4">
             {/* Metadata card */}
-            <div id="invoice-meta" className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+            <div id="invoice-meta" className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Cliente</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Cliente</label>
                   <button
                     type="button"
                     onClick={() => setShowCreateCustomer(true)}
-                    className="flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+                    className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors"
                   >
                     <UserPlus className="w-3.5 h-3.5" />
                     Nuevo cliente
@@ -1902,13 +1902,13 @@ export default function OrdenPedidoFormPage() {
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+                  className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
                   checked={stockBehavior === 'DISCOUNT'}
                   onChange={(e) => setValue('stockBehavior', e.target.checked ? 'DISCOUNT' : 'RESERVE')}
                 />
-                <span className="text-sm text-gray-700 dark:text-slate-300">Descontar stock al crear</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Descontar stock al crear</span>
                 <span className="ml-auto">
-                  <span title={stockBehavior === 'DISCOUNT' ? 'El stock se descuenta inmediatamente al crear la orden.' : 'El stock se reserva al crear. Se descuenta al confirmar la entrega por remito.'}><Info className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" /></span>
+                  <span title={stockBehavior === 'DISCOUNT' ? 'El stock se descuenta inmediatamente al crear la orden.' : 'El stock se reserva al crear. Se descuenta al confirmar la entrega por remito.'}><Info className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" /></span>
                 </span>
               </label>
 
@@ -1926,15 +1926,15 @@ export default function OrdenPedidoFormPage() {
             </div>
 
             {/* Totals */}
-            <div className="bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Calculator className="w-4 h-4 text-gray-400 dark:text-slate-500" />
-                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Resumen</span>
+                <Calculator className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Resumen</span>
               </div>
               <div className="space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Subtotal</span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-slate-200 tabular-nums">
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Subtotal</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-slate-200 tabular-nums">
                     {formatCurrency(totals.subtotal, currency)}
                   </span>
                 </div>
@@ -1947,14 +1947,14 @@ export default function OrdenPedidoFormPage() {
                   </div>
                 )}
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">IVA</span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-slate-200 tabular-nums">
+                  <span className="text-sm text-slate-500 dark:text-slate-400">IVA</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-slate-200 tabular-nums">
                     {formatCurrency(totals.taxAmount, currency)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center pt-2.5 border-t border-gray-200 dark:border-slate-700 mt-1">
-                  <span className="text-sm font-semibold text-gray-900 dark:text-white">Total</span>
-                  <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                <div className="flex justify-between items-center pt-2.5 border-t border-slate-200 dark:border-slate-700 mt-1">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">Total</span>
+                  <span className="text-base font-bold text-primary-600 dark:text-primary-400 tabular-nums">
                     {formatCurrency(grandTotal, currency)}
                   </span>
                 </div>
@@ -1963,7 +1963,7 @@ export default function OrdenPedidoFormPage() {
 
             {/* Register payment at creation — hidden for CC/deferred */}
             {paymentToggle && (
-              <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+              <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
                 {paymentToggle}
               </div>
             )}
@@ -2009,20 +2009,20 @@ export default function OrdenPedidoFormPage() {
           <div className="p-3 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
             <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Sin stock suficiente</h3>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mb-4">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">Sin stock suficiente</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
             No hay stock disponible para completar la venta de los siguientes productos:
           </p>
           <div className="w-full mb-5 text-left">
-            <div className="grid grid-cols-3 gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider pb-1 border-b border-gray-100 dark:border-slate-700 mb-2">
+            <div className="grid grid-cols-3 gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-700 mb-2">
               <span className="col-span-1">Producto</span>
               <span className="text-right">Pedido</span>
               <span className="text-right">Disponible</span>
             </div>
             {stockWarnings.map((w, i) => (
-              <div key={i} className="grid grid-cols-3 gap-2 text-sm py-1.5 border-b border-gray-50 dark:border-slate-800 last:border-0">
-                <span className="col-span-1 font-medium text-gray-800 dark:text-slate-200 truncate" title={w.productName}>{w.productName}</span>
-                <span className="text-right tabular-nums text-gray-600 dark:text-slate-300">{w.requested}</span>
+              <div key={i} className="grid grid-cols-3 gap-2 text-sm py-1.5 border-b border-slate-50 dark:border-slate-800 last:border-0">
+                <span className="col-span-1 font-medium text-slate-800 dark:text-slate-200 truncate" title={w.productName}>{w.productName}</span>
+                <span className="text-right tabular-nums text-slate-600 dark:text-slate-300">{w.requested}</span>
                 <span className="text-right tabular-nums text-red-600 dark:text-red-400 font-semibold">{w.available <= 0 ? '0' : w.available.toFixed(2).replace(/\.00$/, '')}</span>
               </div>
             ))}

@@ -45,49 +45,49 @@ export default function PriceSettingsCard() {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-        <div className="h-5 w-48 bg-gray-100 dark:bg-slate-700 rounded mb-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
+        <div className="h-5 w-48 bg-slate-100 dark:bg-slate-700 rounded mb-4" />
         <div className="space-y-3">
-          <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-          <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Aviso de precio desactualizado</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Aviso de precio desactualizado</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Resalta el precio en órdenes de pedido según los días sin actualización.
         </p>
       </div>
 
       <div className="space-y-5">
         {/* Level 1 — amber */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <p className="text-sm font-medium text-gray-800 dark:text-slate-200">Aviso naranja</p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Aviso naranja</p>
               <span className="w-3 h-3 rounded-full bg-amber-400 flex-shrink-0" />
             </div>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Precio sin actualizar hace más de este tiempo.
             </p>
-            <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition-shadow">
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition-shadow">
               <input
                 type="number"
                 min={1}
                 max={365}
                 value={days1}
                 onChange={(e) => setDays1(e.target.value)}
-                className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none min-w-0"
+                className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none min-w-0"
               />
-              <span className="flex items-center px-3 text-xs font-medium text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-700 border-l border-gray-200 dark:border-slate-600 select-none">
+              <span className="flex items-center px-3 text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700 border-l border-slate-200 dark:border-slate-600 select-none">
                 días
               </span>
             </div>
@@ -95,28 +95,28 @@ export default function PriceSettingsCard() {
         </div>
 
         {/* Level 2 — red */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Tag className="w-4 h-4 text-red-600 dark:text-red-400" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <p className="text-sm font-medium text-gray-800 dark:text-slate-200">Aviso rojo</p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Aviso rojo</p>
               <span className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" />
             </div>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Precio muy desactualizado, requiere atención urgente.
             </p>
-            <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition-shadow">
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition-shadow">
               <input
                 type="number"
                 min={1}
                 max={365}
                 value={days2}
                 onChange={(e) => setDays2(e.target.value)}
-                className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none min-w-0"
+                className="flex-1 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none min-w-0"
               />
-              <span className="flex items-center px-3 text-xs font-medium text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-700 border-l border-gray-200 dark:border-slate-600 select-none">
+              <span className="flex items-center px-3 text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700 border-l border-slate-200 dark:border-slate-600 select-none">
                 días
               </span>
             </div>

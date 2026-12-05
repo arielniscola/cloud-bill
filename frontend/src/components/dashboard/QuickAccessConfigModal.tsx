@@ -43,11 +43,11 @@ export default function QuickAccessConfigModal({
       <div className="space-y-5">
         {/* Seleccionados */}
         <div>
-          <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
             Visibles ({order.length})
           </p>
           {order.length === 0 ? (
-            <p className="text-sm text-gray-400 dark:text-slate-500 py-2">
+            <p className="text-sm text-slate-400 dark:text-slate-500 py-2">
               No hay accesos seleccionados. Agregá algunos de la lista de abajo.
             </p>
           ) : (
@@ -59,17 +59,17 @@ export default function QuickAccessConfigModal({
                 return (
                   <li
                     key={id}
-                    className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                   >
                     <div className={`p-1.5 rounded-lg ${item.bg} flex-shrink-0`}>
                       <Icon className={`w-4 h-4 ${item.color}`} />
                     </div>
-                    <span className="flex-1 text-sm font-medium text-gray-700 dark:text-slate-200">{item.label}</span>
+                    <span className="flex-1 text-sm font-medium text-slate-700 dark:text-slate-200">{item.label}</span>
                     <button
                       type="button"
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
-                      className="p-1 rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Subir"
                     >
                       <ChevronUp className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function QuickAccessConfigModal({
                       type="button"
                       onClick={() => move(index, 1)}
                       disabled={index === order.length - 1}
-                      className="p-1 rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Bajar"
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -86,7 +86,7 @@ export default function QuickAccessConfigModal({
                     <button
                       type="button"
                       onClick={() => remove(id)}
-                      className="p-1 rounded text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
+                      className="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30"
                       title="Quitar"
                     >
                       <X className="w-4 h-4" />
@@ -101,7 +101,7 @@ export default function QuickAccessConfigModal({
         {/* Disponibles */}
         {unselected.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
               Disponibles
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -112,13 +112,13 @@ export default function QuickAccessConfigModal({
                     <button
                       type="button"
                       onClick={() => add(item.id)}
-                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg border border-dashed border-gray-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-600 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg border border-dashed border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-600 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors text-left"
                     >
                       <div className={`p-1.5 rounded-lg ${item.bg} flex-shrink-0`}>
                         <Icon className={`w-4 h-4 ${item.color}`} />
                       </div>
-                      <span className="flex-1 text-sm font-medium text-gray-600 dark:text-slate-300">{item.label}</span>
-                      <Plus className="w-4 h-4 text-gray-400" />
+                      <span className="flex-1 text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
+                      <Plus className="w-4 h-4 text-slate-400" />
                     </button>
                   </li>
                 );
@@ -128,7 +128,7 @@ export default function QuickAccessConfigModal({
         )}
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-700">
+        <div className="flex justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-700">
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
           <Button type="button" isLoading={isSaving} onClick={() => onSave(order)}>Guardar</Button>
         </div>

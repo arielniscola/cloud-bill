@@ -10,19 +10,20 @@ import { useFiscalModeStore } from '../../stores/fiscalMode.store';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import type { OrdenCompra, OrdenCompraStatus} from '../../types';
 import type { Supplier } from '../../types';
+import { statusPillFor } from '../../utils/statusStyles';
 
 const STATUS_CFG: Record<OrdenCompraStatus, { label: string; className: string }> = {
-  DRAFT:     { label: 'Borrador',   className: 'text-gray-600 bg-gray-50 border-gray-200 dark:text-slate-300 dark:bg-slate-700 dark:border-slate-600' },
-  SENT:      { label: 'Enviada',    className: 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/30 dark:border-blue-800' },
-  CONFIRMED: { label: 'Confirmada', className: 'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-400 dark:bg-indigo-900/30 dark:border-indigo-800' },
-  RECEIVED:  { label: 'Recibida',   className: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-900/30 dark:border-emerald-800' },
-  CANCELLED: { label: 'Cancelada',  className: 'text-red-600 bg-red-50 border-red-200 dark:text-red-400 dark:bg-red-900/30 dark:border-red-800' },
+  DRAFT:     { label: 'Borrador',   className: `${statusPillFor('DRAFT').cls} ring-1 ring-inset` },
+  SENT:      { label: 'Enviada',    className: `${statusPillFor('SENT').cls} ring-1 ring-inset` },
+  CONFIRMED: { label: 'Confirmada', className: `${statusPillFor('CONFIRMED').cls} ring-1 ring-inset` },
+  RECEIVED:  { label: 'Recibida',   className: `${statusPillFor('RECEIVED').cls} ring-1 ring-inset` },
+  CANCELLED: { label: 'Cancelada',  className: `${statusPillFor('CANCELLED').cls} ring-1 ring-inset` },
 };
 
 const PAYMENT_STATUS_CFG: Record<string, { label: string; className: string }> = {
-  PENDING:        { label: 'Sin pagar',    className: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800' },
-  PARTIALLY_PAID: { label: 'Pago parcial', className: 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/30 dark:border-blue-800' },
-  PAID:           { label: 'Pagado',       className: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-900/30 dark:border-emerald-800' },
+  PENDING:        { label: 'Sin pagar',    className: `${statusPillFor('PENDING').cls} ring-1 ring-inset` },
+  PARTIALLY_PAID: { label: 'Pago parcial', className: `${statusPillFor('PARTIALLY_PAID').cls} ring-1 ring-inset` },
+  PAID:           { label: 'Pagado',       className: `${statusPillFor('PAID').cls} ring-1 ring-inset` },
 };
 
 type StatusTab = 'all' | OrdenCompraStatus;
@@ -44,7 +45,7 @@ function DateInput({ value, onChange }: { value: string; onChange: (v: string) =
       type="date"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-[34px] px-2.5 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all"
+      className="h-[34px] px-2.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all"
     />
   );
 }
@@ -135,43 +136,43 @@ export default function OrdenComprasPage() {
       {/* ── Stats strip ── */}
       {!isLoading && ocs.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">{total}</div>
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">Órdenes{hasFilters ? ' (filtradas)' : ''}</div>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+            <div className="text-2xl font-bold text-slate-900 dark:text-white leading-none">{total}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Órdenes{hasFilters ? ' (filtradas)' : ''}</div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
-            <div className="text-xl font-bold text-gray-900 dark:text-white leading-none truncate">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+            <div className="text-xl font-bold text-slate-900 dark:text-white leading-none truncate">
               {formatCurrency(pageStats.totalAmount, 'ARS')}
             </div>
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">Total en esta página</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total en esta página</div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
-            <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-none">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400 leading-none">
               {pageStats.pendingReceive}
             </div>
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">Pendientes de recibir</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Pendientes de recibir</div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
             <div className="text-xl font-bold text-amber-600 dark:text-amber-400 leading-none truncate">
               {formatCurrency(pageStats.pendingPayAmount, 'ARS')}
             </div>
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">Pendiente de pago</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Pendiente de pago</div>
           </div>
         </div>
       )}
 
       {/* Filter bar with tabs */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3 space-y-3">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 space-y-3">
         {/* Status tabs */}
-        <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl w-fit">
+        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl w-fit">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => { setStatusTab(t.id); setPage(1); }}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                 statusTab === t.id
-                  ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white'
               }`}
             >
               {t.label}
@@ -182,12 +183,12 @@ export default function OrdenComprasPage() {
         {/* Other filters */}
         <div className="flex flex-wrap gap-3 items-center">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
             <input
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Número o proveedor…"
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 w-48"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/30 w-48"
             />
           </div>
 
@@ -207,7 +208,7 @@ export default function OrdenComprasPage() {
           {hasFilters && (
             <button
               onClick={clearFilters}
-              className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500 transition-colors ml-auto"
+              className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-500 transition-colors ml-auto"
             >
               <X className="w-3.5 h-3.5" />
               Limpiar
@@ -217,8 +218,8 @@ export default function OrdenComprasPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className={`grid ${GRID_COLS} gap-x-4 px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider`}>
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className={`grid ${GRID_COLS} gap-x-4 px-4 py-2.5 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider`}>
           <span>Número</span>
           <span>Proveedor</span>
           <span>Fecha</span>
@@ -229,28 +230,28 @@ export default function OrdenComprasPage() {
         </div>
 
         {isLoading ? (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className={`grid ${GRID_COLS} gap-x-4 px-4 py-3 animate-pulse items-center`}>
-                <div className="h-4 w-32 bg-gray-100 dark:bg-slate-700 rounded" />
-                <div className="h-4 w-40 bg-gray-100 dark:bg-slate-700 rounded" />
-                <div className="h-4 w-24 bg-gray-100 dark:bg-slate-700 rounded" />
-                <div className="h-4 w-24 bg-gray-100 dark:bg-slate-700 rounded ml-auto" />
-                <div className="h-5 w-24 bg-gray-100 dark:bg-slate-700 rounded-full" />
-                <div className="h-5 w-20 bg-gray-100 dark:bg-slate-700 rounded-full" />
-                <div className="h-4 w-10 bg-gray-100 dark:bg-slate-700 rounded ml-auto" />
+                <div className="h-4 w-32 bg-slate-100 dark:bg-slate-700 rounded" />
+                <div className="h-4 w-40 bg-slate-100 dark:bg-slate-700 rounded" />
+                <div className="h-4 w-24 bg-slate-100 dark:bg-slate-700 rounded" />
+                <div className="h-4 w-24 bg-slate-100 dark:bg-slate-700 rounded ml-auto" />
+                <div className="h-5 w-24 bg-slate-100 dark:bg-slate-700 rounded-full" />
+                <div className="h-5 w-20 bg-slate-100 dark:bg-slate-700 rounded-full" />
+                <div className="h-4 w-10 bg-slate-100 dark:bg-slate-700 rounded ml-auto" />
               </div>
             ))}
           </div>
         ) : ocs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-              <FileStack className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+              <FileStack className="w-7 h-7 text-slate-300 dark:text-slate-500" />
             </div>
-            <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
               {hasFilters ? 'Sin resultados' : 'Sin órdenes de compra'}
             </p>
-            <p className="text-sm text-gray-400 dark:text-slate-500 max-w-sm leading-relaxed mb-5">
+            <p className="text-sm text-slate-400 dark:text-slate-500 max-w-sm leading-relaxed mb-5">
               {hasFilters
                 ? 'No hay órdenes que coincidan con los filtros activos.'
                 : 'Creá tu primera orden de compra para empezar a gestionar pedidos a proveedores.'}
@@ -268,7 +269,7 @@ export default function OrdenComprasPage() {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {ocs.map((oc) => {
               const cfg = STATUS_CFG[oc.status];
               const pcfg = oc.purchase ? PAYMENT_STATUS_CFG[oc.purchase.paymentStatus] : null;
@@ -276,15 +277,15 @@ export default function OrdenComprasPage() {
                 <div
                   key={oc.id}
                   onClick={() => navigate(`/orden-compras/${oc.id}`)}
-                  className={`grid ${GRID_COLS} gap-x-4 px-4 py-3 items-center hover:bg-gray-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors`}
+                  className={`grid ${GRID_COLS} gap-x-4 px-4 py-3 items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors`}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm font-mono font-semibold text-gray-900 dark:text-white truncate">{oc.number}</span>
+                    <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white truncate">{oc.number}</span>
                     <FiscalModeBadge mode={(oc as any).fiscalMode} />
                   </div>
-                  <span className="text-sm text-gray-700 dark:text-slate-300 truncate">{oc.supplier?.name ?? '—'}</span>
-                  <span className="text-sm text-gray-500 dark:text-slate-400 tabular-nums">{formatDate(oc.date)}</span>
-                  <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white text-right">
+                  <span className="text-sm text-slate-700 dark:text-slate-300 truncate">{oc.supplier?.name ?? '—'}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">{formatDate(oc.date)}</span>
+                  <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white text-right">
                     {formatCurrency(Number(oc.total), oc.currency as 'ARS' | 'USD')}
                   </span>
                   <span>
@@ -298,10 +299,10 @@ export default function OrdenComprasPage() {
                         {pcfg.label}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-300 dark:text-slate-600">—</span>
+                      <span className="text-xs text-slate-300 dark:text-slate-600">—</span>
                     )}
                   </span>
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium text-right">Ver →</span>
+                  <span className="text-xs text-primary-600 dark:text-primary-400 font-medium text-right">Ver →</span>
                 </div>
               );
             })}
@@ -310,12 +311,12 @@ export default function OrdenComprasPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-4 py-3 border-t border-gray-100 dark:border-slate-700 flex items-center justify-between">
-            <span className="text-xs text-gray-400 dark:text-slate-500">{total} resultado{total !== 1 ? 's' : ''}</span>
+          <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <span className="text-xs text-slate-400 dark:text-slate-500">{total} resultado{total !== 1 ? 's' : ''}</span>
             <div className="flex items-center gap-1">
-              <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="px-2.5 py-1 rounded-lg text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">‹</button>
-              <span className="text-xs text-gray-600 dark:text-slate-400 px-2">{page} / {totalPages}</span>
-              <button onClick={() => setPage(p => p + 1)} disabled={page >= totalPages} className="px-2.5 py-1 rounded-lg text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">›</button>
+              <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">‹</button>
+              <span className="text-xs text-slate-600 dark:text-slate-400 px-2">{page} / {totalPages}</span>
+              <button onClick={() => setPage(p => p + 1)} disabled={page >= totalPages} className="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">›</button>
             </div>
           </div>
         )}

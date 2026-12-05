@@ -88,19 +88,19 @@ export default function PurchasesReportPage() {
       <Card className="mb-4">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Desde</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Desde</label>
             <input type="date" value={params.dateFrom ?? ''} onChange={(e) => set('dateFrom', e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Hasta</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Hasta</label>
             <input type="date" value={params.dateTo ?? ''} onChange={(e) => set('dateTo', e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <div className="flex flex-col gap-1 min-w-[180px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Estado</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Estado</label>
             <Select value={params.status ?? ''} onChange={(v) => set('status', v)} options={STATUS_OPTIONS} />
           </div>
           <Button onClick={handleGenerate} isLoading={loading}>
@@ -113,36 +113,36 @@ export default function PurchasesReportPage() {
       {hasGenerated && (
         <Card padding="none">
           {data.length === 0 ? (
-            <p className="text-center text-sm text-gray-400 dark:text-slate-500 py-12">Sin resultados</p>
+            <p className="text-center text-sm text-slate-400 dark:text-slate-500 py-12">Sin resultados</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                   <tr>
                     {['Proveedor', 'CUIT', 'N° facturas', 'Subtotal', 'IVA', 'Total'].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-4 py-3 text-left whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
                   {data.map((r) => (
-                    <tr key={r.supplierId} className="hover:bg-gray-50 dark:hover:bg-slate-700/20">
-                      <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">{r.supplierName}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-slate-400">{r.supplierCuit}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 text-center">{r.purchaseCount}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 text-right">{formatCurrency(r.subtotal)}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 text-right">{formatCurrency(r.taxAmount)}</td>
-                      <td className="px-4 py-3 font-semibold text-gray-900 dark:text-white text-right">{formatCurrency(r.total)}</td>
+                    <tr key={r.supplierId} className="hover:bg-slate-50 dark:hover:bg-slate-700/20">
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{r.supplierName}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">{r.supplierCuit}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-center">{r.purchaseCount}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{formatCurrency(r.subtotal)}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{formatCurrency(r.taxAmount)}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white text-right">{formatCurrency(r.total)}</td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-gray-50 dark:bg-slate-700/30 border-t-2 border-gray-200 dark:border-slate-600">
+                <tfoot className="bg-slate-50 dark:bg-slate-700/30 border-t-2 border-slate-200 dark:border-slate-600">
                   <tr>
-                    <td colSpan={2} className="px-4 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide">Total</td>
-                    <td className="px-4 py-3 text-center font-semibold text-gray-900 dark:text-white">{totals.purchaseCount}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white">{formatCurrency(totals.subtotal)}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white">{formatCurrency(totals.taxAmount)}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-indigo-600 dark:text-indigo-400">{formatCurrency(totals.total)}</td>
+                    <td colSpan={2} className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total</td>
+                    <td className="px-4 py-3 text-center font-semibold text-slate-900 dark:text-white">{totals.purchaseCount}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white">{formatCurrency(totals.subtotal)}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-white">{formatCurrency(totals.taxAmount)}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-primary-600 dark:text-primary-400">{formatCurrency(totals.total)}</td>
                   </tr>
                 </tfoot>
               </table>

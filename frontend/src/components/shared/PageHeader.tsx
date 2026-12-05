@@ -4,38 +4,45 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui';
 
 export interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   backTo?: string;
+  /** Alternativa a backTo cuando volver depende del origen (p. ej. navigate(-1)). */
+  onBack?: () => void;
   actions?: ReactNode;
+  /** Margen inferior; pasar '' cuando el contenedor ya separa con space-y. */
+  className?: string;
 }
 
 export default function PageHeader({
   title,
   subtitle,
   backTo,
+  onBack,
   actions,
+  className = 'mb-6',
 }: PageHeaderProps) {
   const navigate = useNavigate();
 
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between">
+    <div className={className}>
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          {backTo && (
+          {(backTo || onBack) && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate(backTo)}
-              className="p-1.5 text-gray-400 hover:text-gray-700"
+              onClick={() => (onBack ? onBack() : navigate(backTo!))}
+              aria-label="Volver"
+              className="p-1.5 text-slate-400 hover:text-slate-700"
             >
               <ArrowLeft className="w-4 h-4" />
             </Button>
           )}
-          <div>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{title}</h1>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{title}</h1>
             {subtitle && (
-              <p className="mt-0.5 text-sm text-gray-500 dark:text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
             )}
           </div>
         </div>

@@ -27,7 +27,7 @@ const MOVEMENT_TYPE_LABEL: Record<string, string> = {
 function getMovementColor(type: string, amount: number) {
   if (amount > 0) return 'text-emerald-600 dark:text-emerald-400';
   if (amount < 0) return 'text-red-500 dark:text-red-400';
-  return 'text-gray-500 dark:text-slate-400';
+  return 'text-slate-500 dark:text-slate-400';
 }
 
 export default function MercadoPagoPage() {
@@ -88,8 +88,8 @@ export default function MercadoPagoPage() {
           <div className="w-16 h-16 rounded-2xl bg-sky-50 dark:bg-sky-900/30 flex items-center justify-center mx-auto">
             <Smartphone className="w-8 h-8 text-sky-400" />
           </div>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white">MercadoPago no está configurado</h2>
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">MercadoPago no está configurado</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Ingresá tu Access Token en Configuración para ver los movimientos y generar cobros.
           </p>
           <Button onClick={() => navigate('/settings')}>
@@ -116,21 +116,21 @@ export default function MercadoPagoPage() {
       {/* Balance cards */}
       {balance && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Disponible</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Disponible</p>
             <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
               {formatCurrency(balance.availableBalance, 'ARS')}
             </p>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">En proceso</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">En proceso</p>
             <p className="text-xl font-bold text-amber-500">
               {formatCurrency(balance.unavailableBalance, 'ARS')}
             </p>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Total</p>
-            <p className="text-xl font-bold text-gray-900 dark:text-white">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Total</p>
+            <p className="text-xl font-bold text-slate-900 dark:text-white">
               {formatCurrency(balance.totalBalance, 'ARS')}
             </p>
           </div>
@@ -138,14 +138,14 @@ export default function MercadoPagoPage() {
       )}
 
       {/* Filters + link by ID */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 mb-4">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 mb-4">
         <div className="flex flex-wrap gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Desde</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Desde</label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-36" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Hasta</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Hasta</label>
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-36" />
           </div>
           <Button size="sm" onClick={handleSearch} isLoading={isLoading}>
@@ -155,7 +155,7 @@ export default function MercadoPagoPage() {
 
           <div className="ml-auto flex gap-2 items-end">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                 Vincular pago por ID de MP
               </label>
               <div className="flex gap-2">
@@ -176,31 +176,31 @@ export default function MercadoPagoPage() {
       </div>
 
       {/* Movements table */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         {isLoading ? (
-          <div className="divide-y divide-gray-100 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="flex items-center gap-4 p-4 animate-pulse">
-                <div className="w-8 h-8 bg-gray-100 dark:bg-slate-700 rounded-lg flex-shrink-0" />
+                <div className="w-8 h-8 bg-slate-100 dark:bg-slate-700 rounded-lg flex-shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3.5 bg-gray-100 dark:bg-slate-700 rounded w-48" />
-                  <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+                  <div className="h-3.5 bg-slate-100 dark:bg-slate-700 rounded w-48" />
+                  <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-24" />
                 </div>
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20" />
               </div>
             ))}
           </div>
         ) : movements.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-gray-50 dark:bg-slate-700 flex items-center justify-center">
-              <Smartphone className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+            <div className="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-700 flex items-center justify-center">
+              <Smartphone className="w-7 h-7 text-slate-300 dark:text-slate-500" />
             </div>
-            <p className="text-sm text-gray-500 dark:text-slate-400">No se encontraron movimientos en el período seleccionado.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No se encontraron movimientos en el período seleccionado.</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
             {movements.map((m) => (
-              <div key={m.id} className="flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+              <div key={m.id} className="flex items-center gap-4 p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                 {/* Icon */}
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                   m.amount > 0 ? 'bg-emerald-50 dark:bg-emerald-900/30' : 'bg-red-50 dark:bg-red-900/30'
@@ -213,10 +213,10 @@ export default function MercadoPagoPage() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
                     {m.description ?? MOVEMENT_TYPE_LABEL[m.type] ?? MOVEMENT_TYPE_LABEL.default}
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-slate-500">
+                  <p className="text-xs text-slate-400 dark:text-slate-500">
                     {formatDate(m.date)} · ID {m.id}
                     {m.sourceId ? ` · Pago #${m.sourceId}` : ''}
                   </p>
@@ -228,7 +228,7 @@ export default function MercadoPagoPage() {
                     {m.amount > 0 ? '+' : ''}{formatCurrency(Math.abs(m.amount), 'ARS')}
                   </p>
                   {m.balance != null && (
-                    <p className="text-xs text-gray-400 dark:text-slate-500">Saldo: {formatCurrency(m.balance, 'ARS')}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Saldo: {formatCurrency(m.balance, 'ARS')}</p>
                   )}
                 </div>
 
@@ -248,7 +248,7 @@ export default function MercadoPagoPage() {
                       Vincular
                     </button>
                   ) : (
-                    <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500">
+                    <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
                       <Clock className="w-3 h-3" />
                       Sin pago
                     </span>
@@ -261,8 +261,8 @@ export default function MercadoPagoPage() {
 
         {/* Pagination */}
         {!isLoading && total > LIMIT && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 dark:border-slate-700">
-            <p className="text-xs text-gray-500 dark:text-slate-400">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-700">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {offset + 1}–{Math.min(offset + LIMIT, total)} de {total}
             </p>
             <div className="flex gap-2">

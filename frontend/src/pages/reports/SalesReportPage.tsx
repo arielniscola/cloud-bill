@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FileDown, RefreshCw, Users, Package, UserCheck, FileText, ClipboardList, ChevronLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
-import { Button, Select } from '../../components/ui';
+import { Badge, Button, Select } from '../../components/ui';
 import { PageHeader, CustomerSearchSelect } from '../../components/shared';
 import { invoicesService, reportsService, usersService, customersService, ordenPedidosService } from '../../services';
 import type { ByProductRow } from '../../services/reports.service';
@@ -49,21 +49,10 @@ const OP_STATUSES: Record<string, string> = {
 };
 const OP_STATUS_OPTIONS = Object.entries(OP_STATUSES).map(([value, label]) => ({ value, label }));
 
-type OPStatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
-const OP_STATUS_VARIANT: Record<string, OPStatusVariant> = {
-  DRAFT: 'default', CONFIRMED: 'info', PARTIALLY_PAID: 'warning',
-  PAID: 'success', CANCELLED: 'error', CONVERTED: 'default',
-};
-
 // ── Helpers ────────────────────────────────────────────────────────────────
 const today           = new Date().toISOString().substring(0, 10);
 const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   .toISOString().substring(0, 10);
-
-type StatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'authorized';
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  DRAFT: 'default', ISSUED: 'info', AUTHORIZED: 'authorized', PAID: 'success', CANCELLED: 'error', PARTIALLY_PAID: 'warning',
-};
 
 // `toArs`: sin filtro de moneda los totales van a pesos con la cotización de
 // cada comprobante (sumar dólares y pesos tal cual daba un número que no existe).
@@ -77,11 +66,12 @@ function signedInvoice(inv: Invoice, toArs = false) {
 }
 
 import { exportToExcel } from '../../utils/excelExport';
+import { statusVariant } from '../../utils/statusStyles';
 
 // ── Source selector ─────────────────────────────────────────────────────────
 function SourceSelector({ value, onChange }: { value: DataSource; onChange: (v: DataSource) => void }) {
   return (
-    <div className="flex items-center gap-1 p-1 bg-gray-100 dark:bg-slate-700 rounded-xl w-fit">
+    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-700 rounded-xl w-fit">
       {([
         { key: 'invoices' as DataSource, icon: FileText,     label: 'Facturas'          },
         { key: 'op'       as DataSource, icon: ClipboardList, label: 'Órdenes de Pedido' },
@@ -92,8 +82,8 @@ function SourceSelector({ value, onChange }: { value: DataSource; onChange: (v: 
           className={clsx(
             'flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap',
             value === key
-              ? 'bg-white dark:bg-slate-800 text-gray-900 dark:text-white shadow-sm'
-              : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           )}
         >
           <Icon className="w-4 h-4" />
@@ -114,8 +104,8 @@ function TabBtn({ icon: Icon, label, active, onClick }: {
       className={clsx(
         'flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-150 whitespace-nowrap',
         active
-          ? 'bg-indigo-600 text-white shadow-sm'
-          : 'text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-700 dark:hover:text-slate-200'
+          ? 'bg-primary-600 text-white shadow-sm'
+          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200'
       )}
     >
       <Icon className="w-4 h-4" />
@@ -144,16 +134,16 @@ function SummaryStrip({ count, countLabel, subtotal, taxAmount, total, hasMixed,
         <div key={c.label} className={clsx(
           'border rounded-xl p-4',
           c.accent
-            ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-100 dark:border-indigo-800'
-            : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700'
+            ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-100 dark:border-primary-800'
+            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
         )}>
           <p className={clsx(
             'text-xs font-semibold uppercase tracking-wider mb-1',
-            c.accent ? 'text-indigo-400' : 'text-gray-400 dark:text-slate-500'
+            c.accent ? 'text-primary-400' : 'text-slate-400 dark:text-slate-500'
           )}>{c.label}</p>
           <p className={clsx(
             'text-2xl font-bold tabular-nums',
-            c.accent ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-900 dark:text-white'
+            c.accent ? 'text-primary-700 dark:text-primary-300' : 'text-slate-900 dark:text-white'
           )}>
             {c.isCurrency ? formatCurrency(c.value as number, currency) : (c.value as number).toLocaleString('es-AR')}
           </p>
@@ -169,19 +159,19 @@ function SummaryStrip({ count, countLabel, subtotal, taxAmount, total, hasMixed,
 // ── Table shell ────────────────────────────────────────────────────────────
 function ReportTable({ headers, children }: { headers: string[]; children: React.ReactNode }) {
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
       <div className="overflow-x-auto">
         <table className="min-w-full">
-          <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+          <thead className="bg-slate-50/80 dark:bg-slate-700/50">
             <tr>
               {headers.map((h) => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                <th key={h} className="px-4 py-3 text-left whitespace-nowrap">
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
             {children}
           </tbody>
         </table>
@@ -195,7 +185,7 @@ function SkeletonRows({ cols, rows = 8 }: { cols: number; rows?: number }) {
     <>
       {[...Array(rows)].map((_, i) => (
         <tr key={i}>{[...Array(cols)].map((_, j) => (
-          <td key={j} className="px-4 py-3"><div className="h-4 bg-gray-100 dark:bg-slate-700 rounded animate-pulse" /></td>
+          <td key={j} className="px-4 py-3"><div className="h-4 bg-slate-100 dark:bg-slate-700 rounded animate-pulse" /></td>
         ))}</tr>
       ))}
     </>
@@ -203,17 +193,8 @@ function SkeletonRows({ cols, rows = 8 }: { cols: number; rows?: number }) {
 }
 
 function EmptyRow({ cols, message }: { cols: number; message: string }) {
-  return <tr><td colSpan={cols} className="px-4 py-12 text-center text-sm text-gray-400">{message}</td></tr>;
+  return <tr><td colSpan={cols} className="px-4 py-12 text-center text-sm text-slate-400">{message}</td></tr>;
 }
-
-const BADGE_CLASS: Record<StatusVariant | OPStatusVariant, string> = {
-  default:    'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-400',
-  success:    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-  warning:    'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  error:      'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  info:       'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  authorized: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
-};
 
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function SalesReportPage() {
@@ -533,17 +514,17 @@ export default function SalesReportPage() {
       </div>
 
       {/* ── Filters ─────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 mb-5 space-y-4">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 mb-5 space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1.5">Desde</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Desde</label>
             <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1.5">Hasta</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Hasta</label>
             <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
 
           {!isOP && (
@@ -570,7 +551,7 @@ export default function SalesReportPage() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-3 items-end pt-1 border-t border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap gap-3 items-end pt-1 border-t border-slate-100 dark:border-slate-700">
           <div className="min-w-[220px]">
             <CustomerSearchSelect
               label="Cliente"
@@ -584,11 +565,11 @@ export default function SalesReportPage() {
 
           {users.length > 0 && (
             <div className="min-w-[200px]">
-              <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1.5">Vendedor</label>
+              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Vendedor</label>
               <select
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">Todos</option>
                 {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
@@ -599,7 +580,7 @@ export default function SalesReportPage() {
       </div>
 
       {/* ── View tabs ────────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5 mb-5 bg-gray-100 dark:bg-slate-800 p-1.5 rounded-xl w-fit">
+      <div className="flex items-center gap-1.5 mb-5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl w-fit">
         <TabBtn icon={isOP ? ClipboardList : FileText} label={isOP ? 'Órdenes'  : 'Comprobantes'} active={tab === 'list'}        onClick={() => setTab('list')}        />
         <TabBtn icon={Users}                           label="Por Cliente"                         active={tab === 'by-customer'} onClick={() => setTab('by-customer')} />
         <TabBtn icon={UserCheck}                       label="Por Vendedor"                        active={tab === 'by-seller'}   onClick={() => setTab('by-seller')}   />
@@ -633,20 +614,20 @@ export default function SalesReportPage() {
           {isLoading ? <SkeletonRows cols={10} /> :
            invoices.length === 0 ? <EmptyRow cols={10} message="Sin comprobantes" /> : (
             invoices.map((inv) => (
-              <tr key={inv.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3 text-sm font-mono font-semibold text-gray-700 dark:text-slate-300 whitespace-nowrap">{inv.number}</td>
-                <td className="px-4 py-3 text-sm text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDate(inv.date)}</td>
-                <td className="px-4 py-3 text-sm text-gray-700 dark:text-slate-300 whitespace-nowrap">{INVOICE_TYPES[inv.type] ?? inv.type}</td>
-                <td className="px-4 py-3 text-sm text-gray-700 dark:text-slate-300 max-w-[160px] truncate">{inv.customer?.name ?? '—'}</td>
-                <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{inv.saleCondition === 'CUENTA_CORRIENTE' ? 'Cta. Cte.' : 'Contado'}</td>
+              <tr key={inv.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                <td className="px-4 py-3 text-sm font-mono font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">{inv.number}</td>
+                <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDate(inv.date)}</td>
+                <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">{INVOICE_TYPES[inv.type] ?? inv.type}</td>
+                <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 max-w-[160px] truncate">{inv.customer?.name ?? '—'}</td>
+                <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{inv.saleCondition === 'CUENTA_CORRIENTE' ? 'Cta. Cte.' : 'Contado'}</td>
                 <td className="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(inv.subtotal), inv.currency)}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500 whitespace-nowrap">{formatCurrency(Number(inv.taxAmount), inv.currency)}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500 whitespace-nowrap">{formatCurrency(Number(inv.taxAmount), inv.currency)}</td>
                 <td className="px-4 py-3 text-sm font-semibold text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(inv.total), inv.currency)}</td>
-                <td className="px-4 py-3 text-xs font-mono text-gray-400 whitespace-nowrap">{inv.currency}</td>
+                <td className="px-4 py-3 text-xs font-mono text-slate-400 whitespace-nowrap">{inv.currency}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  <span className={clsx('text-xs font-medium px-2 py-0.5 rounded-full', BADGE_CLASS[STATUS_VARIANT[inv.status] ?? 'default'])}>
+                  <Badge size="sm" dot variant={statusVariant(inv.status)}>
                     {INVOICE_STATUSES[inv.status] ?? inv.status}
-                  </span>
+                  </Badge>
                 </td>
               </tr>
             ))
@@ -660,20 +641,20 @@ export default function SalesReportPage() {
           {isLoadingOP ? <SkeletonRows cols={10} /> :
            ordenPedidos.length === 0 ? <EmptyRow cols={10} message="Sin órdenes de pedido para los filtros seleccionados" /> : (
             ordenPedidos.map((op) => (
-              <tr key={op.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3 text-sm font-mono font-semibold text-gray-700 dark:text-slate-300 whitespace-nowrap">{op.number}</td>
-                <td className="px-4 py-3 text-sm text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDate(op.date)}</td>
-                <td className="px-4 py-3 text-sm text-gray-700 dark:text-slate-300 max-w-[160px] truncate">{op.customer?.name ?? <span className="text-gray-400 italic">Sin cliente</span>}</td>
-                <td className="px-4 py-3 text-sm font-mono text-gray-400 whitespace-nowrap">{formatCuit(op.customer?.taxId) || '—'}</td>
-                <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{op.saleCondition === 'CUENTA_CORRIENTE' ? 'Cta. Cte.' : 'Contado'}</td>
+              <tr key={op.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                <td className="px-4 py-3 text-sm font-mono font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">{op.number}</td>
+                <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDate(op.date)}</td>
+                <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 max-w-[160px] truncate">{op.customer?.name ?? <span className="text-slate-400 italic">Sin cliente</span>}</td>
+                <td className="px-4 py-3 text-sm font-mono text-slate-400 whitespace-nowrap">{formatCuit(op.customer?.taxId) || '—'}</td>
+                <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{op.saleCondition === 'CUENTA_CORRIENTE' ? 'Cta. Cte.' : 'Contado'}</td>
                 <td className="px-4 py-3 text-sm text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(op.subtotal), op.currency)}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500 whitespace-nowrap">{formatCurrency(Number(op.taxAmount), op.currency)}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500 whitespace-nowrap">{formatCurrency(Number(op.taxAmount), op.currency)}</td>
                 <td className="px-4 py-3 text-sm font-semibold text-right tabular-nums whitespace-nowrap">{formatCurrency(Number(op.total), op.currency)}</td>
-                <td className="px-4 py-3 text-xs font-mono text-gray-400 whitespace-nowrap">{op.currency}</td>
+                <td className="px-4 py-3 text-xs font-mono text-slate-400 whitespace-nowrap">{op.currency}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  <span className={clsx('text-xs font-medium px-2 py-0.5 rounded-full', BADGE_CLASS[OP_STATUS_VARIANT[op.status] ?? 'default'])}>
+                  <Badge size="sm" dot variant={statusVariant(op.status)}>
                     {OP_STATUSES[op.status] ?? op.status}
-                  </span>
+                  </Badge>
                 </td>
               </tr>
             ))
@@ -687,13 +668,13 @@ export default function SalesReportPage() {
           {loading ? <SkeletonRows cols={6} rows={6} /> :
            byCustomer.length === 0 ? <EmptyRow cols={6} message="Sin datos" /> : (
             byCustomer.map((r) => (
-              <tr key={r.customerId} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{r.customerName}</td>
-                <td className="px-4 py-3 text-sm font-mono text-gray-400 dark:text-slate-500">{r.customerTaxId ?? '—'}</td>
-                <td className="px-4 py-3 text-sm text-center tabular-nums font-semibold text-gray-700 dark:text-slate-300">{r.count}</td>
+              <tr key={r.customerId} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-white">{r.customerName}</td>
+                <td className="px-4 py-3 text-sm font-mono text-slate-400 dark:text-slate-500">{r.customerTaxId ?? '—'}</td>
+                <td className="px-4 py-3 text-sm text-center tabular-nums font-semibold text-slate-700 dark:text-slate-300">{r.count}</td>
                 <td className="px-4 py-3 text-sm text-right tabular-nums">{formatCurrency(r.subtotal, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-gray-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-slate-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
               </tr>
             ))
           )}
@@ -706,12 +687,12 @@ export default function SalesReportPage() {
           {loading ? <SkeletonRows cols={5} rows={4} /> :
            bySeller.length === 0 ? <EmptyRow cols={5} message="Sin datos" /> : (
             bySeller.map((r) => (
-              <tr key={r.userId} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{r.sellerName}</td>
-                <td className="px-4 py-3 text-sm text-center tabular-nums font-semibold text-gray-700 dark:text-slate-300">{r.count}</td>
+              <tr key={r.userId} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-white">{r.sellerName}</td>
+                <td className="px-4 py-3 text-sm text-center tabular-nums font-semibold text-slate-700 dark:text-slate-300">{r.count}</td>
                 <td className="px-4 py-3 text-sm text-right tabular-nums">{formatCurrency(r.subtotal, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-gray-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-slate-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
               </tr>
             ))
           )}
@@ -724,15 +705,15 @@ export default function SalesReportPage() {
           {isLoadingProd ? <SkeletonRows cols={8} /> :
            byProduct.length === 0 ? <EmptyRow cols={8} message="Sin datos para el período seleccionado" /> : (
             byProduct.map((r) => (
-              <tr key={r.productId} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3 text-xs font-mono text-gray-400 dark:text-slate-500 whitespace-nowrap">{r.productSku}</td>
-                <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white max-w-[200px] truncate">{r.productName}</td>
-                <td className="px-4 py-3 text-sm text-center tabular-nums text-gray-600 dark:text-slate-400">{r.invoiceCount}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-600 dark:text-slate-400">{r.quantity.toLocaleString('es-AR', { maximumFractionDigits: 2 })}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500">{formatCurrency(r.unitPriceAvg, reportCurrency)}</td>
+              <tr key={r.productId} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors">
+                <td className="px-4 py-3 text-xs font-mono text-slate-400 dark:text-slate-500 whitespace-nowrap">{r.productSku}</td>
+                <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-white max-w-[200px] truncate">{r.productName}</td>
+                <td className="px-4 py-3 text-sm text-center tabular-nums text-slate-600 dark:text-slate-400">{r.invoiceCount}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-600 dark:text-slate-400">{r.quantity.toLocaleString('es-AR', { maximumFractionDigits: 2 })}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500">{formatCurrency(r.unitPriceAvg, reportCurrency)}</td>
                 <td className="px-4 py-3 text-sm text-right tabular-nums">{formatCurrency(r.subtotal, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm text-right tabular-nums text-gray-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
-                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-gray-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-500">{formatCurrency(r.taxAmount, reportCurrency)}</td>
+                <td className="px-4 py-3 text-sm font-bold text-right tabular-nums text-slate-900 dark:text-white">{formatCurrency(r.total, reportCurrency)}</td>
               </tr>
             ))
           )}
@@ -740,7 +721,7 @@ export default function SalesReportPage() {
       )}
 
       {!loading && (
-        <p className="text-xs text-gray-400 dark:text-slate-500 text-right mt-3">
+        <p className="text-xs text-slate-400 dark:text-slate-500 text-right mt-3">
           {tab === 'by-product' ? `${byProduct.length} producto${byProduct.length !== 1 ? 's' : ''}` :
            tab === 'list'       ? `${listCount} documento${listCount !== 1 ? 's' : ''}` :
            tab === 'by-customer'? `${byCustomer.length} cliente${byCustomer.length !== 1 ? 's' : ''}` :

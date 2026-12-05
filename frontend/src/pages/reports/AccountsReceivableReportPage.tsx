@@ -164,40 +164,40 @@ export default function AccountsReceivableReportPage() {
       <Card className="mb-4">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Fecha desde (opcional)</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Fecha desde (opcional)</label>
             <input
               type="date"
               value={from}
               max={asOf || undefined}
               onChange={(e) => setFrom(e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
-            <span className="text-[11px] text-gray-400 dark:text-slate-500">Vacío = todo el historial</span>
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">Vacío = todo el historial</span>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Fecha de corte</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Fecha de corte</label>
             <input
               type="date"
               value={asOf}
               onChange={(e) => setAsOf(e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
-            <span className="text-[11px] text-gray-400 dark:text-slate-500">Saldo a esta fecha</span>
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">Saldo a esta fecha</span>
           </div>
           <div className="flex flex-col gap-1 min-w-[160px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Ocultar saldos menores a (ARS)</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Ocultar saldos menores a (ARS)</label>
             <input
               type="number" min="0" placeholder="0,01"
               value={minBalance}
               onChange={(e) => setMinBalance(e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
-            <span className="text-[11px] text-gray-400 dark:text-slate-500">Filtra deudas chicas · vacío = todas</span>
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">Filtra deudas chicas · vacío = todas</span>
           </div>
           <Button onClick={() => generate()} isLoading={loading}>
             <Search className="w-4 h-4 mr-2" /> Generar
           </Button>
-          <p className="text-xs text-gray-400 dark:text-slate-500 max-w-md">
+          <p className="text-xs text-slate-400 dark:text-slate-500 max-w-md">
             Muestra la deuda tal como estaba en la fecha de corte: un comprobante cobrado
             después del corte sigue contando, y la antigüedad se mide contra el corte, no
             contra hoy. La <span className="font-medium">fecha desde</span> deja solo los
@@ -208,15 +208,15 @@ export default function AccountsReceivableReportPage() {
       </Card>
 
       {/* Solapas: clientes / proveedores */}
-      <div className="flex gap-1 bg-gray-100 dark:bg-slate-700/50 p-1 rounded-lg w-fit mb-4">
+      <div className="flex gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 rounded-lg w-fit mb-4">
         {(Object.keys(SIDE_LABEL) as Side[]).map((s) => (
           <button
             key={s}
             onClick={() => switchSide(s)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               side === s
-                ? 'bg-white dark:bg-slate-600 text-gray-900 dark:text-white shadow-sm'
-                : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white'
+                ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
             }`}
           >
             {SIDE_LABEL[s].tab}
@@ -230,19 +230,19 @@ export default function AccountsReceivableReportPage() {
             <div className="flex gap-3 mb-4 flex-wrap items-stretch">
               <div className="px-4 py-2 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-xl">
                 <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{L.total}</p>
-                <p className="text-lg font-bold text-rose-700 dark:text-rose-300 tabular-nums">
+                <p className="text-base font-bold text-rose-700 dark:text-rose-300 tabular-nums">
                   {formatCurrency(result.totalBalance, 'ARS')}
                 </p>
               </div>
-              <div className="px-4 py-2 bg-gray-50 dark:bg-slate-700/40 border border-gray-100 dark:border-slate-700 rounded-xl">
-                <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">{L.entities}</p>
-                <p className="text-lg font-bold text-gray-900 dark:text-white tabular-nums">{data.length}</p>
+              <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700 rounded-xl">
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{L.entities}</p>
+                <p className="text-base font-bold text-slate-900 dark:text-white tabular-nums">{data.length}</p>
               </div>
               {/* Composición por antigüedad de toda la cartera */}
-              <div className="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl flex gap-4">
+              <div className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl flex gap-4">
                 {BUCKETS.map((b) => (
                   <div key={b.key}>
-                    <p className="text-[11px] text-gray-400 dark:text-slate-500">{b.label}</p>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500">{b.label}</p>
                     <p className={`text-sm font-semibold tabular-nums ${b.cls}`}>
                       {formatCurrency(result.totals[b.key], 'ARS')}
                     </p>
@@ -254,7 +254,7 @@ export default function AccountsReceivableReportPage() {
 
           {/* Con qué cotización se convirtió lo que está en moneda extranjera */}
           {rate ? (
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-2">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">
               Importes en pesos · cotización USD ${rate.rate.toLocaleString('es-AR')}
               {rate.stale && ' (última conocida)'}
             </p>
@@ -267,12 +267,12 @@ export default function AccountsReceivableReportPage() {
 
           <Card padding="none">
             {data.length === 0 ? (
-              <p className="text-center text-sm text-gray-400 dark:text-slate-500 py-12">{L.empty}</p>
+              <p className="text-center text-sm text-slate-400 dark:text-slate-500 py-12">{L.empty}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
-                    <tr className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide">
+                  <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
+                    <tr>
                       <th className="px-4 py-3 text-left">{L.entity}</th>
                       <th className="px-4 py-3 text-left">CUIT / CUIL</th>
                       <th className="px-4 py-3 text-right">Comp.</th>
@@ -283,7 +283,7 @@ export default function AccountsReceivableReportPage() {
                       <th className="px-4 py-3 text-right">Saldo ARS</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+                  <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
                     {data.map((d: DebtorRow) => {
                       const isOpen = expanded.has(d.entityId);
                       const foreign = Object.entries(d.byCurrency).filter(([c, v]) => isForeign(c) && Math.abs(v) > 0.005);
@@ -291,35 +291,35 @@ export default function AccountsReceivableReportPage() {
                         <Fragment key={d.entityId}>
                           <tr
                             onClick={() => toggle(d.entityId)}
-                            className="hover:bg-gray-50 dark:hover:bg-slate-700/20 cursor-pointer"
+                            className="hover:bg-slate-50 dark:hover:bg-slate-700/20 cursor-pointer"
                           >
-                            <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
+                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
                               <span className="flex items-center gap-1.5">
-                                <ChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                                <ChevronRight className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                                 {d.entityName}
                               </span>
                               {foreign.length > 0 && (
-                                <span className="ml-5 text-[10px] text-gray-400 dark:text-slate-500 tabular-nums">
+                                <span className="ml-5 text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                                   incluye {foreign.map(([c, v]) => formatCurrency(v, c)).join(' · ')}
                                 </span>
                               )}
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-slate-400">{d.taxId || '—'}</td>
-                            <td className="px-4 py-3 text-right text-xs text-gray-500 dark:text-slate-400 tabular-nums">{d.docCount}</td>
+                            <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">{d.taxId || '—'}</td>
+                            <td className="px-4 py-3 text-right text-xs text-slate-500 dark:text-slate-400 tabular-nums">{d.docCount}</td>
                             <td className="px-4 py-3 text-right tabular-nums">
                               {d.oldestDays > 0
                                 ? <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">{d.oldestDays} d</span>
-                                : <span className="text-gray-300 dark:text-slate-600">—</span>}
+                                : <span className="text-slate-300 dark:text-slate-600">—</span>}
                             </td>
                             {BUCKETS.map((b) => (
-                              <td key={b.key} className={`px-3 py-3 text-right tabular-nums text-xs ${d[b.key] > 0 ? b.cls : 'text-gray-300 dark:text-slate-600'}`}>
+                              <td key={b.key} className={`px-3 py-3 text-right tabular-nums text-xs ${d[b.key] > 0 ? b.cls : 'text-slate-300 dark:text-slate-600'}`}>
                                 {d[b.key] > 0 ? formatCurrency(d[b.key], 'ARS') : '—'}
                               </td>
                             ))}
                             <td className="px-4 py-3 text-right font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                               {formatCurrency(d.balanceArs, 'ARS')}
                               {d.creditsArs > 0 && (
-                                <span className="block text-[10px] font-normal text-emerald-600 dark:text-emerald-400">
+                                <span className="block text-[11px] font-normal text-emerald-600 dark:text-emerald-400">
                                   neto de {formatCurrency(d.creditsArs, 'ARS')} en NC
                                 </span>
                               )}
@@ -328,23 +328,23 @@ export default function AccountsReceivableReportPage() {
 
                           {/* Detalle: los comprobantes que componen el saldo */}
                           {isOpen && (
-                            <tr className="bg-gray-50/60 dark:bg-slate-800/40">
+                            <tr className="bg-slate-50/60 dark:bg-slate-800/40">
                               <td colSpan={9} className="px-4 py-2">
                                 <table className="w-full text-xs">
                                   <thead>
-                                    <tr className="text-[11px] text-gray-400 dark:text-slate-500 uppercase">
-                                      <th className="py-1 text-left font-medium">Comprobante</th>
-                                      <th className="py-1 text-left font-medium">Fecha</th>
-                                      <th className="py-1 text-left font-medium">Vencimiento</th>
-                                      <th className="py-1 text-right font-medium">Atraso</th>
-                                      <th className="py-1 text-right font-medium">Total</th>
-                                      <th className="py-1 text-right font-medium">Cobrado al corte</th>
-                                      <th className="py-1 text-right font-medium">Saldo</th>
+                                    <tr>
+                                      <th className="py-1 text-left">Comprobante</th>
+                                      <th className="py-1 text-left">Fecha</th>
+                                      <th className="py-1 text-left">Vencimiento</th>
+                                      <th className="py-1 text-right">Atraso</th>
+                                      <th className="py-1 text-right">Total</th>
+                                      <th className="py-1 text-right">Cobrado al corte</th>
+                                      <th className="py-1 text-right">Saldo</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {d.documents.map((doc) => (
-                                      <tr key={doc.documentId} className="text-gray-600 dark:text-slate-300">
+                                      <tr key={doc.documentId} className="text-slate-600 dark:text-slate-300">
                                         <td className="py-1 font-mono">{doc.number}</td>
                                         <td className="py-1">{new Date(doc.date).toLocaleDateString('es-AR')}</td>
                                         <td className="py-1">{doc.dueDate ? new Date(doc.dueDate).toLocaleDateString('es-AR') : '—'}</td>
@@ -358,7 +358,7 @@ export default function AccountsReceivableReportPage() {
                                         <td className="py-1 text-right tabular-nums font-semibold">
                                           {formatCurrency(doc.balanceArs || doc.balance, doc.balanceArs ? 'ARS' : doc.currency)}
                                           {isForeign(doc.currency) && doc.balanceArs > 0 && (
-                                            <span className="ml-1 text-[10px] font-normal text-gray-400">
+                                            <span className="ml-1 text-[11px] font-normal text-slate-400">
                                               {formatCurrency(doc.balance, doc.currency)}
                                             </span>
                                           )}
@@ -374,9 +374,9 @@ export default function AccountsReceivableReportPage() {
                       );
                     })}
                   </tbody>
-                  <tfoot className="bg-gray-50 dark:bg-slate-700/30 border-t-2 border-gray-200 dark:border-slate-600">
+                  <tfoot className="bg-slate-50 dark:bg-slate-700/30 border-t-2 border-slate-200 dark:border-slate-600">
                     <tr>
-                      <td colSpan={4} className="px-4 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide">
+                      <td colSpan={4} className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                         Total al {new Date(asOf).toLocaleDateString('es-AR')}
                       </td>
                       {BUCKETS.map((b) => (

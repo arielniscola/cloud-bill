@@ -263,7 +263,7 @@ export default function Sidebar() {
       return (
         <li key={item.href}>
           {showSection && (
-            <p className="px-2 pt-3 pb-1 text-[10px] font-semibold text-white/35 uppercase tracking-[0.12em]">
+            <p className="px-2 pt-3 pb-1 text-[11px] font-semibold text-white/35 uppercase tracking-[0.12em]">
               {item.section}
             </p>
           )}
@@ -278,13 +278,13 @@ export default function Sidebar() {
             aria-disabled={offlineBlocked(item.href) || undefined}
             title={offlineBlocked(item.href) ? OFFLINE_UNAVAILABLE_HINT : undefined}
             className={clsx(
-              "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px]",
+              "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm",
               "transition-[background-color,color] duration-150 ease-out",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
               offlineBlocked(item.href)
                 ? "text-white/25 cursor-not-allowed font-medium"
                 : childIsActive(item.href)
-                ? "bg-indigo-600 text-white font-semibold shadow-sm shadow-indigo-900/60"
+                ? "bg-primary-600 text-white font-semibold shadow-sm shadow-primary-900/60"
                 : "text-white/60 hover:bg-white/10 hover:text-white font-medium"
             )}
           >
@@ -294,7 +294,7 @@ export default function Sidebar() {
               <CloudOff className="w-3 h-3 ml-auto flex-shrink-0 text-white/25" />
             ) : (
               item.href === '/ventas-pendientes' && pendingSales > 0 && (
-                <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-semibold leading-[16px] text-white">
+                <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold leading-[16px] text-white">
                   {pendingSales}
                 </span>
               )
@@ -358,8 +358,8 @@ export default function Sidebar() {
                   aria-selected={highlighted}
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={clsx(
-                    "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+                    "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                     highlighted ? "bg-white/10 text-white" : "text-white/60"
                   )}
                 >
@@ -369,7 +369,7 @@ export default function Sidebar() {
                     {item.breadcrumb && (
                       <span
                         className={clsx(
-                          "block text-[10px] leading-none mt-0.5",
+                          "block text-[11px] leading-none mt-0.5",
                           highlighted ? "text-white/45" : "text-white/30"
                         )}
                       >
@@ -386,12 +386,12 @@ export default function Sidebar() {
 
       {searchList.length > 0 && (
         <div className="flex items-center gap-3 px-3 py-2 border-t border-white/[0.08] flex-shrink-0">
-          <span className="flex items-center gap-1 text-[10px] text-white/30">
+          <span className="flex items-center gap-1 text-[11px] text-white/30">
             <kbd className="px-1 py-0.5 rounded bg-white/10 text-white/45 font-sans">↑</kbd>
             <kbd className="px-1 py-0.5 rounded bg-white/10 text-white/45 font-sans">↓</kbd>
             moverse
           </span>
-          <span className="flex items-center gap-1 text-[10px] text-white/30">
+          <span className="flex items-center gap-1 text-[11px] text-white/30">
             <kbd className="px-1 py-0.5 rounded bg-white/10 text-white/45 font-sans">↵</kbd>
             abrir
           </span>
@@ -404,9 +404,9 @@ export default function Sidebar() {
     clsx(
       "relative flex items-center justify-center w-11 h-11 rounded-[10px] flex-shrink-0",
       "transition-[background-color,color] duration-150 ease-out",
-      "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+      "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
       active
-        ? "bg-indigo-500/[0.18] text-indigo-300"
+        ? "bg-primary-500/[0.18] text-primary-300"
         : "text-white/50 hover:bg-white/10 hover:text-white"
     );
 
@@ -440,7 +440,7 @@ export default function Sidebar() {
             {displayLogoUrl ? (
               <img src={displayLogoUrl} alt={displayCompanyName} className="w-full h-full object-contain" />
             ) : (
-              <span className="text-[15px] font-extrabold text-primary-600 uppercase leading-none">
+              <span className="text-sm font-extrabold text-primary-600 uppercase leading-none">
                 {displayCompanyName.charAt(0)}
               </span>
             )}
@@ -481,7 +481,7 @@ export default function Sidebar() {
                   aria-expanded={module.items ? flyoutKey === module.key : undefined}
                 >
                   {active && (
-                    <span className="absolute -left-3 top-2.5 w-[3px] h-[22px] rounded-r-[3px] bg-indigo-500" />
+                    <span className="absolute -left-3 top-2.5 w-[3px] h-[22px] rounded-r-[3px] bg-primary-500" />
                   )}
                   <module.icon className="w-5 h-5" />
                 </button>
@@ -523,15 +523,15 @@ export default function Sidebar() {
               onClick={() => { if (confirmLogoutWithPendingSales()) logout(); }}
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
-              className="w-11 h-11 rounded-[10px] flex items-center justify-center text-white/40 hover:bg-red-500/20 hover:text-red-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="w-11 h-11 rounded-[10px] flex items-center justify-center text-white/40 hover:bg-red-500/20 hover:text-red-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <LogOut className="w-[18px] h-[18px]" />
             </button>
             <div
-              className="w-[30px] h-[30px] rounded-full bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center flex-shrink-0"
+              className="w-[30px] h-[30px] rounded-full bg-primary-500/15 border border-primary-500/25 flex items-center justify-center flex-shrink-0"
               title={user?.name ?? undefined}
             >
-              <span className="text-indigo-300 text-[10px] font-bold leading-none">{userInitials}</span>
+              <span className="text-primary-300 text-[11px] font-bold leading-none">{userInitials}</span>
             </div>
           </div>
         </div>
@@ -550,14 +550,14 @@ export default function Sidebar() {
                   </span>
                 )}
               </div>
-              <p className="min-w-0 flex-1 text-[13px] font-bold text-white tracking-tight truncate" title={displayCompanyName}>
+              <p className="min-w-0 flex-1 text-sm font-bold text-white tracking-tight truncate" title={displayCompanyName}>
                 {displayCompanyName}
               </p>
             </div>
 
             <div className="flex items-center gap-2 px-3.5 pt-3 pb-2 flex-shrink-0">
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-bold text-white tracking-tight truncate">
+                <p className="text-sm font-bold text-white tracking-tight truncate">
                   {searchMode ? "Buscar" : panelModule?.name ?? "Inicio"}
                 </p>
                 {!searchMode && panelModule?.items && (
@@ -569,7 +569,7 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className="hidden md:flex w-[26px] h-[26px] rounded-[7px] items-center justify-center bg-white/10 text-indigo-300 hover:bg-white/20 transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="hidden md:flex w-[26px] h-[26px] rounded-[7px] items-center justify-center bg-white/10 text-primary-300 hover:bg-white/20 transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 title="Soltar panel"
                 aria-label="Soltar panel"
               >
@@ -594,7 +594,7 @@ export default function Sidebar() {
             ) : (
               /* Sin módulo abierto (Inicio): no hay pantallas que listar. */
               <div className="flex-1 min-h-0 flex items-center justify-center px-4 pb-6 text-center">
-                <p className="text-[12px] text-white/35 leading-snug">
+                <p className="text-xs text-white/35 leading-snug">
                   Elegí un módulo del riel para ver sus pantallas.
                 </p>
               </div>
@@ -624,8 +624,8 @@ export default function Sidebar() {
           ) : (
             <>
               <div className="px-3.5 pt-3 pb-2 border-b border-white/[0.08] flex-shrink-0">
-                <p className="text-[13px] font-bold text-white tracking-tight">{flyoutModule?.name}</p>
-                <p className="text-[10px] text-white/35 mt-0.5">
+                <p className="text-sm font-bold text-white tracking-tight">{flyoutModule?.name}</p>
+                <p className="text-[11px] text-white/35 mt-0.5">
                   {flyoutModule?.items?.length ?? 0} pantallas
                 </p>
               </div>

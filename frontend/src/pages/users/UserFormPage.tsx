@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Crown, ShieldCheck, ShoppingBag, DollarSign, Truck, Eye as EyeIcon } from 'lucide-react';
+import { Eye, EyeOff, Crown, ShieldCheck, ShoppingBag, DollarSign, Truck, Eye as EyeIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 import { Button, Input } from '../../components/ui';
@@ -11,6 +11,7 @@ import type { Company } from '../../types/company.types';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuthStore } from '../../stores';
 import { apiErrorMessage } from '../../utils/apiError';
+import { PageHeader } from '../../components/shared';
 
 type AssignableRole = 'OWNER' | 'ADMIN' | 'SELLER' | 'FINANCES' | 'PURCHASES' | 'WAREHOUSE_CLERK';
 
@@ -42,9 +43,9 @@ const ROLE_CARDS: RoleCard[] = [
     description: 'Acceso completo a la empresa',
     capabilities: ['Ventas y facturación', 'Compras y proveedores', 'Finanzas y cajas', 'Configuración del sistema', 'Gestión de usuarios'],
     icon: ShieldCheck,
-    color: 'text-indigo-700 dark:text-indigo-300',
-    bg: 'bg-indigo-50 dark:bg-indigo-900/20',
-    border: 'border-indigo-300 dark:border-indigo-600',
+    color: 'text-primary-700 dark:text-primary-300',
+    bg: 'bg-primary-50 dark:bg-primary-900/20',
+    border: 'border-primary-300 dark:border-primary-600',
   },
   {
     value: 'SELLER',
@@ -82,9 +83,9 @@ const ROLE_CARDS: RoleCard[] = [
     description: 'Solo lectura del sistema',
     capabilities: ['Ver inventario y almacenes', 'Ver facturas y remitos', 'Ver órdenes', 'Sin modificaciones'],
     icon: EyeIcon,
-    color: 'text-gray-600 dark:text-slate-400',
-    bg: 'bg-gray-50 dark:bg-slate-700/50',
-    border: 'border-gray-300 dark:border-slate-600',
+    color: 'text-slate-600 dark:text-slate-400',
+    bg: 'bg-slate-50 dark:bg-slate-700/50',
+    border: 'border-slate-300 dark:border-slate-600',
   },
 ];
 
@@ -175,28 +176,22 @@ export default function UserFormPage() {
   };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-400">Cargando…</div>;
+    return <div className="flex items-center justify-center h-64 text-slate-400">Cargando…</div>;
   }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate('/users')}
-          className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-          {isEditing ? 'Editar usuario' : 'Nuevo usuario'}
-        </h1>
-      </div>
+      <PageHeader
+        className=""
+        backTo="/users"
+        title={isEditing ? 'Editar usuario' : 'Nuevo usuario'}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic info */}
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300">Datos del usuario</h2>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Datos del usuario</h2>
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="Nombre completo *"
@@ -221,24 +216,24 @@ export default function UserFormPage() {
             />
             {!isEditing && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Contraseña *
                 </label>
                 <div className="relative">
                   <input
                     type={showPass ? 'text' : 'password'}
-                    className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-10"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 pr-10"
                     value={form.password}
                     onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
                     minLength={8}
                     required
                   />
                   <button type="button" onClick={() => setShowPass(v => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Mínimo 8 caracteres</p>
+                <p className="text-xs text-slate-400 mt-1">Mínimo 8 caracteres</p>
               </div>
             )}
           </div>
@@ -246,13 +241,13 @@ export default function UserFormPage() {
           {/* Company selector — SUPER_ADMIN only */}
           {isSuperAdmin && companies.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Empresa *
               </label>
               <select
                 value={form.companyId}
                 onChange={e => setForm(f => ({ ...f, companyId: e.target.value }))}
-                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 required
               >
                 <option value="">Seleccioná una empresa</option>
@@ -265,8 +260,8 @@ export default function UserFormPage() {
         </div>
 
         {/* Role selector */}
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-4">Rol y permisos</h2>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6">
+          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">Rol y permisos</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {ROLE_CARDS.map(card => {
               const isSelected = form.role === card.value;
@@ -280,15 +275,15 @@ export default function UserFormPage() {
                     'text-left p-4 rounded-xl border-2 transition-all',
                     isSelected
                       ? `${card.bg} ${card.border}`
-                      : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 bg-white dark:bg-slate-800'
+                      : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 bg-white dark:bg-slate-800'
                   )}
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <div className={clsx('p-1.5 rounded-lg', isSelected ? card.bg : 'bg-gray-100 dark:bg-slate-700')}>
-                      <Icon className={clsx('w-4 h-4', isSelected ? card.color : 'text-gray-400 dark:text-slate-500')} />
+                    <div className={clsx('p-1.5 rounded-lg', isSelected ? card.bg : 'bg-slate-100 dark:bg-slate-700')}>
+                      <Icon className={clsx('w-4 h-4', isSelected ? card.color : 'text-slate-400 dark:text-slate-500')} />
                     </div>
                     <div>
-                      <p className={clsx('text-sm font-semibold', isSelected ? card.color : 'text-gray-700 dark:text-slate-200')}>
+                      <p className={clsx('text-sm font-semibold', isSelected ? card.color : 'text-slate-700 dark:text-slate-200')}>
                         {card.label}
                       </p>
                     </div>
@@ -296,11 +291,11 @@ export default function UserFormPage() {
                       <span className={clsx('ml-auto text-xs font-bold', card.color)}>✓</span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mb-2 leading-tight">{card.description}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-2 leading-tight">{card.description}</p>
                   <ul className="space-y-0.5">
                     {card.capabilities.map(cap => (
-                      <li key={cap} className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
-                        <span className={clsx('w-1 h-1 rounded-full flex-shrink-0', isSelected ? card.color.replace('text-', 'bg-') : 'bg-gray-300 dark:bg-slate-600')} />
+                      <li key={cap} className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <span className={clsx('w-1 h-1 rounded-full flex-shrink-0', isSelected ? card.color.replace('text-', 'bg-') : 'bg-slate-300 dark:bg-slate-600')} />
                         {cap}
                       </li>
                     ))}

@@ -63,11 +63,11 @@ export default function SmtpSettingsCard() {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-        <div className="h-5 w-48 bg-gray-100 dark:bg-slate-700 rounded mb-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
+        <div className="h-5 w-48 bg-slate-100 dark:bg-slate-700 rounded mb-4" />
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-9 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+            <div key={i} className="h-9 bg-slate-100 dark:bg-slate-700 rounded-lg" />
           ))}
         </div>
       </div>
@@ -75,21 +75,21 @@ export default function SmtpSettingsCard() {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="flex items-center gap-2.5 mb-5">
-        <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center">
-          <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+        <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center">
+          <Mail className="w-4 h-4 text-primary-600 dark:text-primary-400" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Configuración de correo (SMTP)</h3>
-          <p className="text-xs text-gray-400 dark:text-slate-500">Para envío de facturas, presupuestos y remitos por email.</p>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Configuración de correo (SMTP)</h3>
+          <p className="text-xs text-slate-400 dark:text-slate-500">Para envío de facturas, presupuestos y remitos por email.</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
         <div className="sm:col-span-2 grid grid-cols-[1fr_100px_auto] gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">Servidor SMTP (host)</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Servidor SMTP (host)</label>
             <Input
               value={form.smtpHost}
               onChange={(e) => set('smtpHost', e.target.value)}
@@ -97,7 +97,7 @@ export default function SmtpSettingsCard() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">Puerto</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Puerto</label>
             <Input
               type="number"
               value={form.smtpPort}
@@ -106,12 +106,12 @@ export default function SmtpSettingsCard() {
             />
           </div>
           <div className="pb-0.5">
-            <label className="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-slate-400 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={form.smtpSecure}
                 onChange={(e) => set('smtpSecure', e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600"
+                className="w-4 h-4 rounded text-primary-600"
               />
               SSL/TLS
             </label>
@@ -119,7 +119,7 @@ export default function SmtpSettingsCard() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">Usuario (email)</label>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Usuario (email)</label>
           <Input
             type="email"
             value={form.smtpUser}
@@ -129,7 +129,7 @@ export default function SmtpSettingsCard() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">Contraseña / App password</label>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Contraseña / App password</label>
           <div className="relative">
             <Input
               type={showPass ? 'text' : 'password'}
@@ -141,7 +141,7 @@ export default function SmtpSettingsCard() {
             <button
               type="button"
               onClick={() => setShowPass((v) => !v)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
             >
               {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -150,7 +150,7 @@ export default function SmtpSettingsCard() {
             <button
               type="button"
               onClick={() => setPassSet(false)}
-              className="mt-1.5 text-xs text-gray-400 hover:text-red-500 dark:text-slate-500"
+              className="mt-1.5 text-xs text-slate-400 hover:text-red-500 dark:text-slate-500"
             >
               Quitar la contraseña guardada
             </button>
@@ -158,8 +158,8 @@ export default function SmtpSettingsCard() {
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">
-            Nombre y email remitente <span className="font-normal text-gray-400">(opcional, si difiere del usuario)</span>
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            Nombre y email remitente <span className="font-normal text-slate-400">(opcional, si difiere del usuario)</span>
           </label>
           <Input
             value={form.smtpFrom}

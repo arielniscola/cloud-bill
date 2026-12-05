@@ -60,9 +60,9 @@ export default function SendEmailModal({ isOpen, onClose, onSend, defaultEmail, 
       title="Enviar por correo"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-2.5 p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
-          <Mail className="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0" />
-          <p className="text-sm text-indigo-700 dark:text-indigo-300">{documentLabel}</p>
+        <div className="flex items-center gap-2.5 p-3 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
+          <Mail className="w-4 h-4 text-primary-500 dark:text-primary-400 shrink-0" />
+          <p className="text-sm text-primary-700 dark:text-primary-300">{documentLabel}</p>
         </div>
 
         {error && (
@@ -87,7 +87,7 @@ export default function SendEmailModal({ isOpen, onClose, onSend, defaultEmail, 
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             Destinatario
           </label>
           <Input

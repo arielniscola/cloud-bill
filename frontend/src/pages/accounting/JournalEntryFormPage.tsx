@@ -20,7 +20,7 @@ function emptyLine(): LineRow {
 }
 
 const inputCls =
-  'w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30';
+  'w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30';
 
 function JournalEntryFormContent() {
   const navigate = useNavigate();
@@ -109,10 +109,10 @@ function JournalEntryFormContent() {
       />
 
       {/* Header fields */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 p-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
               Fecha
             </label>
             <input
@@ -123,7 +123,7 @@ function JournalEntryFormContent() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-1">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
               Descripcion *
             </label>
             <input
@@ -138,9 +138,9 @@ function JournalEntryFormContent() {
       </div>
 
       {/* Lines table */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden">
-        <div className="px-5 py-3 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Lineas del asiento</h3>
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 overflow-hidden">
+        <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Lineas del asiento</h3>
           <Button variant="outline" size="sm" onClick={addLine}>
             <Plus className="w-3.5 h-3.5 mr-1" />
             Agregar linea
@@ -148,16 +148,16 @@ function JournalEntryFormContent() {
         </div>
 
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+          <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
             <tr>
-              <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase w-[35%]">Cuenta</th>
-              <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase w-[25%]">Detalle</th>
-              <th className="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase w-[15%]">Debe</th>
-              <th className="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase w-[15%]">Haber</th>
+              <th className="px-4 py-2.5 text-left w-[35%]">Cuenta</th>
+              <th className="px-4 py-2.5 text-left w-[25%]">Detalle</th>
+              <th className="px-4 py-2.5 text-right w-[15%]">Debe</th>
+              <th className="px-4 py-2.5 text-right w-[15%]">Haber</th>
               <th className="px-4 py-2.5 w-10" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {lines.map((line) => (
               <tr key={line.key}>
                 <td className="px-4 py-2">
@@ -217,7 +217,7 @@ function JournalEntryFormContent() {
                   {lines.length > 2 && (
                     <button
                       onClick={() => removeLine(line.key)}
-                      className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-400 hover:text-red-500 transition-colors"
+                      className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-colors"
                       title="Eliminar linea"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -227,15 +227,15 @@ function JournalEntryFormContent() {
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t-2 border-gray-200 dark:border-slate-600">
-            <tr className="bg-gray-50 dark:bg-slate-700/50">
-              <td className="px-4 py-3 text-right font-semibold text-gray-700 dark:text-slate-300" colSpan={2}>
+          <tfoot className="border-t-2 border-slate-200 dark:border-slate-600">
+            <tr className="bg-slate-50 dark:bg-slate-700/50">
+              <td className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300" colSpan={2}>
                 Totales
               </td>
-              <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white tabular-nums">
+              <td className="px-4 py-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">
                 {formatCurrency(totalDebit)}
               </td>
-              <td className="px-4 py-3 text-right font-bold text-gray-900 dark:text-white tabular-nums">
+              <td className="px-4 py-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">
                 {formatCurrency(totalCredit)}
               </td>
               <td />
@@ -243,7 +243,7 @@ function JournalEntryFormContent() {
             <tr>
               <td colSpan={5} className="px-4 py-2.5">
                 {totalDebit === 0 && totalCredit === 0 ? (
-                  <span className="text-xs text-gray-400 dark:text-slate-500">
+                  <span className="text-xs text-slate-400 dark:text-slate-500">
                     Ingrese los importes en las lineas
                   </span>
                 ) : isBalanced ? (

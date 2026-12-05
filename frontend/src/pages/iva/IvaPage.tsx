@@ -1,14 +1,15 @@
 import { useState, useEffect} from 'react';
-import { Download, RefreshCw, Info, X, ArrowUpRight, FileText, Truck, Calendar, Hash, Shield, CreditCard, Receipt } from 'lucide-react';
+import { Download, RefreshCw, Info, ArrowUpRight, FileText, Truck, Calendar, Hash, Shield, CreditCard, Receipt } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Card, Button, Badge } from '../../components/ui';
+import { Card, Button, Badge, Modal } from '../../components/ui';
 import { PageHeader } from '../../components/shared';
 import { ivaService } from '../../services';
 import { exportIvaComprasExcel, exportIvaVentasExcel } from '../../utils/ivaExcel';
 import { formatCurrency, formatDate, formatCuit } from '../../utils/formatters';
 import { INVOICE_TYPES, INVOICE_STATUSES, SALE_CONDITIONS } from '../../utils/constants';
 import type { IvaVentasRow, IvaComprasRow } from '../../types';
+import { statusClassMap, STATUS_NEUTRAL_CLASSES } from '../../utils/statusStyles';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -25,16 +26,7 @@ const STATUS_LABELS: Record<string, string> = {
   PARTIALLY_PAID: 'Parcialmente Pagada',
 };
 
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-zinc-100 text-zinc-600 border border-zinc-200',
-  ISSUED: 'bg-sky-50 text-sky-700 border border-sky-200',
-  AUTHORIZED: 'bg-violet-50 text-violet-700 border border-violet-200',
-  PAID: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-  PARTIALLY_PAID: 'bg-amber-50 text-amber-700 border border-amber-200',
-  CANCELLED: 'bg-rose-50 text-rose-600 border border-rose-200',
-  RECEIVED: 'bg-sky-50 text-sky-700 border border-sky-200',
-  PENDING: 'bg-amber-50 text-amber-700 border border-amber-200',
-};
+const STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'ISSUED', 'AUTHORIZED', 'PAID', 'PARTIALLY_PAID', 'CANCELLED', 'RECEIVED', 'PENDING'], { RECEIVED: 'info' });
 
 export default function IvaPage() {
   const navigate = useNavigate();
@@ -152,23 +144,23 @@ export default function IvaPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-gray-100 dark:bg-slate-700 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 mb-6 bg-slate-100 dark:bg-slate-700 p-1 rounded-lg w-fit">
         <button
           onClick={() => setTab('ventas')}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             tab === 'ventas'
-              ? 'bg-white dark:bg-slate-600 text-gray-900 dark:text-white shadow-sm'
-              : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+              ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           IVA Ventas
         </button>
         <button
           onClick={() => setTab('compras')}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             tab === 'compras'
-              ? 'bg-white dark:bg-slate-600 text-gray-900 dark:text-white shadow-sm'
-              : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+              ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           IVA Compras
@@ -178,7 +170,7 @@ export default function IvaPage() {
       {/* Period Selector */}
       <div className="flex items-center gap-4 mb-6">
         <select
-          className="border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
           value={month}
           onChange={(e) => setMonth(Number(e.target.value))}
         >
@@ -187,7 +179,7 @@ export default function IvaPage() {
           ))}
         </select>
         <select
-          className="border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
         >
@@ -198,7 +190,7 @@ export default function IvaPage() {
         <button
           onClick={fetchData}
           disabled={isLoading}
-          className="p-2 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 disabled:opacity-50"
+          className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-50"
           title="Actualizar"
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -208,62 +200,62 @@ export default function IvaPage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <Card>
-          <p className="text-sm text-gray-500 dark:text-slate-400">Neto Gravado</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{formatCurrency(totalNeto)}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Neto Gravado</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{formatCurrency(totalNeto)}</p>
         </Card>
         <Card>
-          <p className="text-sm text-gray-500 dark:text-slate-400">IVA</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">IVA</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">{formatCurrency(totalIva)}</p>
         </Card>
         <Card>
-          <p className="text-sm text-gray-500 dark:text-slate-400">Total</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{formatCurrency(totalTotal)}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Total</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{formatCurrency(totalTotal)}</p>
         </Card>
       </div>
 
       {/* Table */}
       <Card>
         {isLoading ? (
-          <div className="text-center py-8 text-gray-500 dark:text-slate-400">Cargando...</div>
+          <div className="text-center py-8 text-slate-500 dark:text-slate-400">Cargando...</div>
         ) : tab === 'ventas' ? (
           ventasRows.length === 0 ? (
-            <div className="text-center py-8 text-gray-400 dark:text-slate-500">
+            <div className="text-center py-8 text-slate-400 dark:text-slate-500">
               No hay comprobantes de ventas en este período
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700 text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-700/50">
+              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                <thead className="bg-slate-50 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Fecha</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Número</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">N° AFIP</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Tipo</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Cliente</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">CUIT</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Neto</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">IVA</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Total</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">CAE</th>
+                    <th className="px-3 py-3 text-left">Fecha</th>
+                    <th className="px-3 py-3 text-left">Número</th>
+                    <th className="px-3 py-3 text-left">N° AFIP</th>
+                    <th className="px-3 py-3 text-left">Tipo</th>
+                    <th className="px-3 py-3 text-left">Cliente</th>
+                    <th className="px-3 py-3 text-left">CUIT</th>
+                    <th className="px-3 py-3 text-right">Neto</th>
+                    <th className="px-3 py-3 text-right">IVA</th>
+                    <th className="px-3 py-3 text-right">Total</th>
+                    <th className="px-3 py-3 text-left">CAE</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {ventasRows.map((row, i) => (
                     <tr
                       key={i}
-                      className="hover:bg-gray-50 dark:hover:bg-slate-700/50 cursor-pointer"
+                      className="hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer"
                       onClick={() => setSelectedVenta(row)}
                     >
-                      <td className="px-3 py-2 text-gray-600 dark:text-slate-400">{formatDate(row.fecha)}</td>
+                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{formatDate(row.fecha)}</td>
                       <td className="px-3 py-2 font-mono text-xs dark:text-slate-300">{row.numero}</td>
-                      <td className="px-3 py-2 text-gray-500 dark:text-slate-400">{row.afipCbtNum || '-'}</td>
+                      <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{row.afipCbtNum || '-'}</td>
                       <td className="px-3 py-2">
                         <Badge className="bg-blue-50 text-blue-700 text-xs">
                           {INVOICE_TYPES[row.tipo as keyof typeof INVOICE_TYPES] || row.tipo}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 text-gray-900 dark:text-white">{row.cliente}</td>
-                      <td className="px-3 py-2 font-mono text-xs text-gray-500 dark:text-slate-400">{formatCuit(row.cuitCliente) || '-'}</td>
+                      <td className="px-3 py-2 text-slate-900 dark:text-white">{row.cliente}</td>
+                      <td className="px-3 py-2 font-mono text-xs text-slate-500 dark:text-slate-400">{formatCuit(row.cuitCliente) || '-'}</td>
                       <td className="px-3 py-2 text-right dark:text-slate-300">{formatCurrency(row.neto)}</td>
                       <td className="px-3 py-2 text-right dark:text-slate-300">{formatCurrency(row.iva)}</td>
                       <td className="px-3 py-2 text-right font-medium dark:text-slate-200">{formatCurrency(row.total)}</td>
@@ -276,40 +268,40 @@ export default function IvaPage() {
           )
         ) : (
           comprasRows.length === 0 ? (
-            <div className="text-center py-8 text-gray-400 dark:text-slate-500">
+            <div className="text-center py-8 text-slate-400 dark:text-slate-500">
               No hay comprobantes de compras en este período
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700 text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-700/50">
+              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                <thead className="bg-slate-50 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Fecha</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Número</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Tipo</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Proveedor</th>
-                    <th className="px-3 py-3 text-left font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">CUIT</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Neto</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">IVA</th>
-                    <th className="px-3 py-3 text-right font-medium text-gray-500 dark:text-slate-400 uppercase text-xs">Total</th>
+                    <th className="px-3 py-3 text-left">Fecha</th>
+                    <th className="px-3 py-3 text-left">Número</th>
+                    <th className="px-3 py-3 text-left">Tipo</th>
+                    <th className="px-3 py-3 text-left">Proveedor</th>
+                    <th className="px-3 py-3 text-left">CUIT</th>
+                    <th className="px-3 py-3 text-right">Neto</th>
+                    <th className="px-3 py-3 text-right">IVA</th>
+                    <th className="px-3 py-3 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {comprasRows.map((row, i) => (
                     <tr
                       key={i}
-                      className="hover:bg-gray-50 dark:hover:bg-slate-700/50 cursor-pointer"
+                      className="hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer"
                       onClick={() => setSelectedCompra(row)}
                     >
-                      <td className="px-3 py-2 text-gray-600 dark:text-slate-400">{formatDate(row.fecha)}</td>
+                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{formatDate(row.fecha)}</td>
                       <td className="px-3 py-2 font-mono text-xs dark:text-slate-300">{row.numero}</td>
                       <td className="px-3 py-2">
                         <Badge className="bg-purple-50 text-purple-700 text-xs">
                           {INVOICE_TYPES[row.tipo as keyof typeof INVOICE_TYPES] || row.tipo}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 text-gray-900 dark:text-white">{row.proveedor}</td>
-                      <td className="px-3 py-2 font-mono text-xs text-gray-500 dark:text-slate-400">{formatCuit(row.cuitProveedor) || '-'}</td>
+                      <td className="px-3 py-2 text-slate-900 dark:text-white">{row.proveedor}</td>
+                      <td className="px-3 py-2 font-mono text-xs text-slate-500 dark:text-slate-400">{formatCuit(row.cuitProveedor) || '-'}</td>
                       <td className="px-3 py-2 text-right dark:text-slate-300">{formatCurrency(row.neto)}</td>
                       <td className="px-3 py-2 text-right dark:text-slate-300">{formatCurrency(row.iva)}</td>
                       <td className="px-3 py-2 text-right font-medium dark:text-slate-200">{formatCurrency(row.total)}</td>
@@ -324,284 +316,241 @@ export default function IvaPage() {
 
       {/* Detail Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop with blur */}
-          <div
-            className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300"
-            onClick={() => { setSelectedVenta(null); setSelectedCompra(null); }}
-          />
+        <Modal
+          isOpen
+          onClose={() => { setSelectedVenta(null); setSelectedCompra(null); }}
+          size="2xl"
+          title={selectedVenta ? 'Detalle de Venta' : 'Detalle de Compra'}
+          description={<span className="font-mono tracking-wide">{selectedVenta?.numero ?? selectedCompra?.numero}</span>}
+          icon={
+            <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+              selectedVenta
+                ? 'bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400'
+                : 'bg-violet-50 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400'
+            }`}>
+              {selectedVenta ? <FileText className="w-5 h-5" strokeWidth={1.5} /> : <Truck className="w-5 h-5" strokeWidth={1.5} />}
+            </span>
+          }
+        >
+          {/* Scrollable content */}
+          <div>
+            <div className="space-y-6">
 
-          {/* Panel */}
-          <div
-            className="relative w-full max-w-2xl max-h-[85vh] overflow-hidden
-              bg-white dark:bg-slate-800
-              rounded-2xl
-              border border-slate-200/60 dark:border-slate-700/60
-              shadow-[0_25px_50px_-12px_rgba(15,23,42,0.15)]
-              dark:shadow-[0_25px_50px_-12px_rgba(0,0,0,0.4)]
-              transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-              animate-[modalIn_0.25s_ease-out]"
-            style={{ animationFillMode: 'both' }}
-          >
-            {/* Header */}
-            <div className="sticky top-0 z-10 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-700/50">
-              <div className="px-7 py-5 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <div className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${
-                    selectedVenta
-                      ? 'bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400'
-                      : 'bg-violet-50 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400'
-                  }`}>
-                    {selectedVenta ? <FileText className="w-5 h-5" strokeWidth={1.5} /> : <Truck className="w-5 h-5" strokeWidth={1.5} />}
+              {/* ── Ventas detail ── */}
+              {selectedVenta && (
+                <>
+                  {/* Status + type strip */}
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[selectedVenta.status] ?? STATUS_NEUTRAL_CLASSES}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${
+                        selectedVenta.status === 'PAID' ? 'bg-emerald-500' :
+                        selectedVenta.status === 'ISSUED' ? 'bg-sky-500' :
+                        selectedVenta.status === 'PARTIALLY_PAID' ? 'bg-amber-500' :
+                        selectedVenta.status === 'CANCELLED' ? 'bg-rose-400' : 'bg-slate-400'
+                      }`} />
+                      {STATUS_LABELS[selectedVenta.status] ?? selectedVenta.status}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-800">
+                      {INVOICE_TYPES[selectedVenta.tipo as keyof typeof INVOICE_TYPES] || selectedVenta.tipo}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
+                      {SALE_CONDITIONS[selectedVenta.saleCondition as keyof typeof SALE_CONDITIONS] ?? selectedVenta.saleCondition}
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
-                      {selectedVenta ? 'Detalle de Venta' : 'Detalle de Compra'}
-                    </h3>
-                    <p className="text-sm text-zinc-500 dark:text-slate-400 mt-0.5 font-mono tracking-wide">
-                      {selectedVenta?.numero ?? selectedCompra?.numero}
-                    </p>
+
+                  {/* Info grid — asymmetric 3-col */}
+                  <div className="grid grid-cols-3 gap-x-6 gap-y-4">
+                    <InfoField icon={<Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Fecha" value={formatDate(selectedVenta.fecha)} />
+                    <InfoField label="Cliente" value={selectedVenta.cliente} />
+                    <InfoField label="CUIT" value={formatCuit(selectedVenta.cuitCliente) || '-'} mono />
+                    <InfoField icon={<Shield className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Condición IVA" value={selectedVenta.condicionIva?.replace(/_/g, ' ') || '-'} />
+                    {selectedVenta.paymentTerms && (
+                      <InfoField icon={<CreditCard className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Términos de pago" value={selectedVenta.paymentTerms} />
+                    )}
+                    {selectedVenta.afipCbtNum ? (
+                      <InfoField icon={<Hash className="w-3.5 h-3.5" strokeWidth={1.5} />} label="N. AFIP" value={String(selectedVenta.afipCbtNum)} mono />
+                    ) : null}
+                    {selectedVenta.cae ? (
+                      <InfoField icon={<Receipt className="w-3.5 h-3.5" strokeWidth={1.5} />} label="CAE" value={selectedVenta.cae} mono />
+                    ) : null}
                   </div>
-                </div>
-                <button
-                  onClick={() => { setSelectedVenta(null); setSelectedCompra(null); }}
-                  className="p-2 -m-1 rounded-xl text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-200
-                    hover:bg-zinc-100 dark:hover:bg-slate-700/50
-                    transition-all duration-200 active:scale-95"
-                >
-                  <X className="w-4.5 h-4.5" strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
 
-            {/* Scrollable content */}
-            <div className="overflow-y-auto max-h-[calc(85vh-80px)] overscroll-contain">
-              <div className="px-7 py-6 space-y-6">
+                  {/* Divider */}
+                  <div className="border-t border-dashed border-slate-200 dark:border-slate-700/60" />
 
-                {/* ── Ventas detail ── */}
-                {selectedVenta && (
-                  <>
-                    {/* Status + type strip */}
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${STATUS_COLORS[selectedVenta.status] ?? 'bg-zinc-100 text-zinc-600'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${
-                          selectedVenta.status === 'PAID' ? 'bg-emerald-500' :
-                          selectedVenta.status === 'ISSUED' ? 'bg-sky-500' :
-                          selectedVenta.status === 'PARTIALLY_PAID' ? 'bg-amber-500' :
-                          selectedVenta.status === 'CANCELLED' ? 'bg-rose-400' : 'bg-zinc-400'
-                        }`} />
-                        {STATUS_LABELS[selectedVenta.status] ?? selectedVenta.status}
-                      </span>
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-800">
-                        {INVOICE_TYPES[selectedVenta.tipo as keyof typeof INVOICE_TYPES] || selectedVenta.tipo}
-                      </span>
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-50 text-zinc-600 border border-zinc-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
-                        {SALE_CONDITIONS[selectedVenta.saleCondition as keyof typeof SALE_CONDITIONS] ?? selectedVenta.saleCondition}
-                      </span>
-                    </div>
-
-                    {/* Info grid — asymmetric 3-col */}
-                    <div className="grid grid-cols-3 gap-x-6 gap-y-4">
-                      <InfoField icon={<Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Fecha" value={formatDate(selectedVenta.fecha)} />
-                      <InfoField label="Cliente" value={selectedVenta.cliente} />
-                      <InfoField label="CUIT" value={formatCuit(selectedVenta.cuitCliente) || '-'} mono />
-                      <InfoField icon={<Shield className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Condición IVA" value={selectedVenta.condicionIva?.replace(/_/g, ' ') || '-'} />
-                      {selectedVenta.paymentTerms && (
-                        <InfoField icon={<CreditCard className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Términos de pago" value={selectedVenta.paymentTerms} />
-                      )}
-                      {selectedVenta.afipCbtNum ? (
-                        <InfoField icon={<Hash className="w-3.5 h-3.5" strokeWidth={1.5} />} label="N. AFIP" value={String(selectedVenta.afipCbtNum)} mono />
-                      ) : null}
-                      {selectedVenta.cae ? (
-                        <InfoField icon={<Receipt className="w-3.5 h-3.5" strokeWidth={1.5} />} label="CAE" value={selectedVenta.cae} mono />
-                      ) : null}
-                    </div>
-
-                    {/* Divider */}
-                    <div className="border-t border-dashed border-slate-200 dark:border-slate-700/60" />
-
-                    {/* Items */}
-                    {selectedVenta.items.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-3">Items del comprobante</p>
-                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 overflow-hidden">
-                          <table className="min-w-full text-sm">
-                            <thead>
-                              <tr className="bg-slate-50/80 dark:bg-slate-700/30">
-                                <th className="px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Descripción</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Cant.</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">P. Unit.</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">IVA</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Subtotal</th>
+                  {/* Items */}
+                  {selectedVenta.items.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Items del comprobante</p>
+                      <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 overflow-hidden">
+                        <table className="min-w-full text-sm">
+                          <thead>
+                            <tr className="bg-slate-50/80 dark:bg-slate-700/30">
+                              <th className="px-4 py-2.5 text-left">Descripción</th>
+                              <th className="px-4 py-2.5 text-right">Cant.</th>
+                              <th className="px-4 py-2.5 text-right">P. Unit.</th>
+                              <th className="px-4 py-2.5 text-right">IVA</th>
+                              <th className="px-4 py-2.5 text-right">Subtotal</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
+                            {selectedVenta.items.map((item, idx) => (
+                              <tr key={idx} className="group">
+                                <td className="px-4 py-2.5 text-slate-800 dark:text-slate-200">{item.description}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{item.quantity}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{formatCurrency(item.unitPrice)}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-400 dark:text-slate-500 tabular-nums">{item.taxRate}%</td>
+                                <td className="px-4 py-2.5 text-right font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">{formatCurrency(item.subtotal)}</td>
                               </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
-                              {selectedVenta.items.map((item, idx) => (
-                                <tr key={idx} className="group">
-                                  <td className="px-4 py-2.5 text-zinc-800 dark:text-slate-200">{item.description}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{item.quantity}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{formatCurrency(item.unitPrice)}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-400 dark:text-slate-500 tabular-nums">{item.taxRate}%</td>
-                                  <td className="px-4 py-2.5 text-right font-mono font-medium text-zinc-800 dark:text-slate-200 tabular-nums">{formatCurrency(item.subtotal)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
+                    </div>
+                  )}
+
+                  {/* Totals */}
+                  <div className="rounded-xl bg-slate-50/70 dark:bg-slate-700/20 border border-slate-200/60 dark:border-slate-700/40 p-5">
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">Neto Gravado</span>
+                        <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(selectedVenta.neto)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">IVA</span>
+                        <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(selectedVenta.iva)}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
+                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Total</span>
+                        <span className="text-base font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-white">{formatCurrency(selectedVenta.total)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA */}
+                  <button
+                    onClick={() => { setSelectedVenta(null); navigate(`/invoices/${selectedVenta.invoiceId}`); }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5
+                      rounded-xl text-sm font-medium
+                      text-primary-600 dark:text-primary-400
+                      bg-primary-50/60 dark:bg-primary-500/10
+                      border border-primary-200/60 dark:border-primary-500/20
+                      hover:bg-primary-100/80 dark:hover:bg-primary-500/20
+                      active:scale-[0.98]
+                      transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  >
+                    Ver comprobante completo
+                    <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                </>
+              )}
+
+              {/* ── Compras detail ── */}
+              {selectedCompra && (
+                <>
+                  {/* Status + type strip */}
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[selectedCompra.status] ?? STATUS_NEUTRAL_CLASSES}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${
+                        selectedCompra.status === 'PAID' || selectedCompra.status === 'RECEIVED' ? 'bg-emerald-500' :
+                        selectedCompra.status === 'PENDING' ? 'bg-amber-500' :
+                        selectedCompra.status === 'CANCELLED' ? 'bg-rose-400' : 'bg-slate-400'
+                      }`} />
+                      {STATUS_LABELS[selectedCompra.status] ?? selectedCompra.status}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800">
+                      {INVOICE_TYPES[selectedCompra.tipo as keyof typeof INVOICE_TYPES] || selectedCompra.tipo}
+                    </span>
+                    {selectedCompra.paymentStatus && (
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[selectedCompra.paymentStatus] ?? STATUS_NEUTRAL_CLASSES}`}>
+                        {STATUS_LABELS[selectedCompra.paymentStatus] ?? selectedCompra.paymentStatus}
+                      </span>
                     )}
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
+                      {SALE_CONDITIONS[selectedCompra.saleCondition as keyof typeof SALE_CONDITIONS] ?? selectedCompra.saleCondition}
+                    </span>
+                  </div>
 
-                    {/* Totals */}
-                    <div className="rounded-xl bg-slate-50/70 dark:bg-slate-700/20 border border-slate-200/60 dark:border-slate-700/40 p-5">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-zinc-500 dark:text-slate-400">Neto Gravado</span>
-                          <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(selectedVenta.neto)}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-zinc-500 dark:text-slate-400">IVA</span>
-                          <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(selectedVenta.iva)}</span>
-                        </div>
-                        <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
-                          <span className="text-sm font-semibold text-zinc-700 dark:text-slate-200">Total</span>
-                          <span className="text-lg font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-white">{formatCurrency(selectedVenta.total)}</span>
-                        </div>
-                      </div>
-                    </div>
+                  {/* Info grid */}
+                  <div className="grid grid-cols-3 gap-x-6 gap-y-4">
+                    <InfoField icon={<Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Fecha" value={formatDate(selectedCompra.fecha)} />
+                    <InfoField label="Proveedor" value={selectedCompra.proveedor} />
+                    <InfoField label="CUIT" value={formatCuit(selectedCompra.cuitProveedor) || '-'} mono />
+                  </div>
 
-                    {/* CTA */}
-                    <button
-                      onClick={() => { setSelectedVenta(null); navigate(`/invoices/${selectedVenta.invoiceId}`); }}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5
-                        rounded-xl text-sm font-medium
-                        text-indigo-600 dark:text-indigo-400
-                        bg-indigo-50/60 dark:bg-indigo-500/10
-                        border border-indigo-200/60 dark:border-indigo-500/20
-                        hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20
-                        active:scale-[0.98]
-                        transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    >
-                      Ver comprobante completo
-                      <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
-                    </button>
-                  </>
-                )}
+                  {/* Divider */}
+                  <div className="border-t border-dashed border-slate-200 dark:border-slate-700/60" />
 
-                {/* ── Compras detail ── */}
-                {selectedCompra && (
-                  <>
-                    {/* Status + type strip */}
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${STATUS_COLORS[selectedCompra.status] ?? 'bg-zinc-100 text-zinc-600'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${
-                          selectedCompra.status === 'PAID' || selectedCompra.status === 'RECEIVED' ? 'bg-emerald-500' :
-                          selectedCompra.status === 'PENDING' ? 'bg-amber-500' :
-                          selectedCompra.status === 'CANCELLED' ? 'bg-rose-400' : 'bg-zinc-400'
-                        }`} />
-                        {STATUS_LABELS[selectedCompra.status] ?? selectedCompra.status}
-                      </span>
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800">
-                        {INVOICE_TYPES[selectedCompra.tipo as keyof typeof INVOICE_TYPES] || selectedCompra.tipo}
-                      </span>
-                      {selectedCompra.paymentStatus && (
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${STATUS_COLORS[selectedCompra.paymentStatus] ?? 'bg-zinc-100 text-zinc-600'}`}>
-                          {STATUS_LABELS[selectedCompra.paymentStatus] ?? selectedCompra.paymentStatus}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-50 text-zinc-600 border border-zinc-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
-                        {SALE_CONDITIONS[selectedCompra.saleCondition as keyof typeof SALE_CONDITIONS] ?? selectedCompra.saleCondition}
-                      </span>
-                    </div>
-
-                    {/* Info grid */}
-                    <div className="grid grid-cols-3 gap-x-6 gap-y-4">
-                      <InfoField icon={<Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />} label="Fecha" value={formatDate(selectedCompra.fecha)} />
-                      <InfoField label="Proveedor" value={selectedCompra.proveedor} />
-                      <InfoField label="CUIT" value={formatCuit(selectedCompra.cuitProveedor) || '-'} mono />
-                    </div>
-
-                    {/* Divider */}
-                    <div className="border-t border-dashed border-slate-200 dark:border-slate-700/60" />
-
-                    {/* Items */}
-                    {selectedCompra.items.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-3">Items del comprobante</p>
-                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 overflow-hidden">
-                          <table className="min-w-full text-sm">
-                            <thead>
-                              <tr className="bg-slate-50/80 dark:bg-slate-700/30">
-                                <th className="px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Descripción</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Cant.</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">P. Unit.</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">IVA</th>
-                                <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Subtotal</th>
+                  {/* Items */}
+                  {selectedCompra.items.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Items del comprobante</p>
+                      <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 overflow-hidden">
+                        <table className="min-w-full text-sm">
+                          <thead>
+                            <tr className="bg-slate-50/80 dark:bg-slate-700/30">
+                              <th className="px-4 py-2.5 text-left">Descripción</th>
+                              <th className="px-4 py-2.5 text-right">Cant.</th>
+                              <th className="px-4 py-2.5 text-right">P. Unit.</th>
+                              <th className="px-4 py-2.5 text-right">IVA</th>
+                              <th className="px-4 py-2.5 text-right">Subtotal</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
+                            {selectedCompra.items.map((item, idx) => (
+                              <tr key={idx} className="group">
+                                <td className="px-4 py-2.5 text-slate-800 dark:text-slate-200">{item.description}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{item.quantity}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{formatCurrency(item.unitPrice)}</td>
+                                <td className="px-4 py-2.5 text-right font-mono text-slate-400 dark:text-slate-500 tabular-nums">{item.taxRate}%</td>
+                                <td className="px-4 py-2.5 text-right font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">{formatCurrency(item.subtotal)}</td>
                               </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
-                              {selectedCompra.items.map((item, idx) => (
-                                <tr key={idx} className="group">
-                                  <td className="px-4 py-2.5 text-zinc-800 dark:text-slate-200">{item.description}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{item.quantity}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{formatCurrency(item.unitPrice)}</td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-zinc-400 dark:text-slate-500 tabular-nums">{item.taxRate}%</td>
-                                  <td className="px-4 py-2.5 text-right font-mono font-medium text-zinc-800 dark:text-slate-200 tabular-nums">{formatCurrency(item.subtotal)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Totals */}
-                    <div className="rounded-xl bg-slate-50/70 dark:bg-slate-700/20 border border-slate-200/60 dark:border-slate-700/40 p-5">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-zinc-500 dark:text-slate-400">Neto Gravado</span>
-                          <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(selectedCompra.neto)}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-zinc-500 dark:text-slate-400">IVA</span>
-                          <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(selectedCompra.iva)}</span>
-                        </div>
-                        <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
-                          <span className="text-sm font-semibold text-zinc-700 dark:text-slate-200">Total</span>
-                          <span className="text-lg font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-white">{formatCurrency(selectedCompra.total)}</span>
-                        </div>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
+                  )}
 
-                    {/* CTA */}
-                    <button
-                      onClick={() => { setSelectedCompra(null); navigate('/purchase-invoices'); }}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5
-                        rounded-xl text-sm font-medium
-                        text-indigo-600 dark:text-indigo-400
-                        bg-indigo-50/60 dark:bg-indigo-500/10
-                        border border-indigo-200/60 dark:border-indigo-500/20
-                        hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20
-                        active:scale-[0.98]
-                        transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    >
-                      Ver comprobante completo
-                      <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
-                    </button>
-                  </>
-                )}
-              </div>
+                  {/* Totals */}
+                  <div className="rounded-xl bg-slate-50/70 dark:bg-slate-700/20 border border-slate-200/60 dark:border-slate-700/40 p-5">
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">Neto Gravado</span>
+                        <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(selectedCompra.neto)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">IVA</span>
+                        <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(selectedCompra.iva)}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
+                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Total</span>
+                        <span className="text-base font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-white">{formatCurrency(selectedCompra.total)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA */}
+                  <button
+                    onClick={() => { setSelectedCompra(null); navigate('/purchase-invoices'); }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5
+                      rounded-xl text-sm font-medium
+                      text-primary-600 dark:text-primary-400
+                      bg-primary-50/60 dark:bg-primary-500/10
+                      border border-primary-200/60 dark:border-primary-500/20
+                      hover:bg-primary-100/80 dark:hover:bg-primary-500/20
+                      active:scale-[0.98]
+                      transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  >
+                    Ver comprobante completo
+                    <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                </>
+              )}
             </div>
           </div>
-        </div>
+        </Modal>
       )}
-
-      {/* Modal entrance animation */}
-      <style>{`
-        @keyframes modalIn {
-          from { opacity: 0; transform: translateY(12px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-      `}</style>
     </div>
   );
 }
@@ -609,11 +558,11 @@ export default function IvaPage() {
 function InfoField({ label, value, mono, icon }: { label: string; value: React.ReactNode; mono?: boolean; icon?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-1">
+      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
         {icon}
         {label}
       </p>
-      <p className={`text-sm text-zinc-800 dark:text-slate-200 truncate ${mono ? 'font-mono tracking-wide' : ''}`}>{value}</p>
+      <p className={`text-sm text-slate-800 dark:text-slate-200 truncate ${mono ? 'font-mono tracking-wide' : ''}`}>{value}</p>
     </div>
   );
 }

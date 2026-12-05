@@ -65,11 +65,11 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
   if (!enabled) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           <Shirt className="w-3.5 h-3.5" />
           Variantes
         </div>
-        <div className="text-sm text-gray-400 dark:text-slate-500 italic px-3 py-4 bg-gray-50 dark:bg-slate-700/30 rounded-lg border border-dashed border-gray-200 dark:border-slate-600">
+        <div className="text-sm text-slate-400 dark:text-slate-500 italic px-3 py-4 bg-slate-50 dark:bg-slate-700/30 rounded-lg border border-dashed border-slate-200 dark:border-slate-600">
           {disabledReason ?? 'Las variantes están deshabilitadas para este producto.'}
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
   if (!productId) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           <Shirt className="w-3.5 h-3.5" />
           Variantes
         </div>
@@ -148,10 +148,10 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           <Shirt className="w-3.5 h-3.5" />
           Variantes
-          <span className="text-[10px] text-gray-400 normal-case font-normal">({variants.length})</span>
+          <span className="text-[11px] text-slate-400 normal-case font-normal">({variants.length})</span>
         </div>
         <div className="flex gap-2">
           <Button
@@ -179,40 +179,40 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
         </div>
       </div>
 
-      {isLoading && <div className="text-sm text-gray-400">Cargando variantes…</div>}
+      {isLoading && <div className="text-sm text-slate-400">Cargando variantes…</div>}
 
       {!isLoading && variants.length === 0 && !showInlineForm && (
-        <div className="text-sm text-gray-400 dark:text-slate-500 italic px-3 py-6 bg-gray-50 dark:bg-slate-700/30 rounded-lg border border-dashed border-gray-200 dark:border-slate-600 text-center">
+        <div className="text-sm text-slate-400 dark:text-slate-500 italic px-3 py-6 bg-slate-50 dark:bg-slate-700/30 rounded-lg border border-dashed border-slate-200 dark:border-slate-600 text-center">
           Sin variantes aún. Agregá una manualmente o generá en lote desde una matriz de atributos.
         </div>
       )}
 
       {variants.length > 0 && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl">
+        <div className="overflow-x-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-50/80 dark:bg-slate-700/40 text-xs text-gray-400 dark:text-slate-400 uppercase">
+            <thead className="bg-slate-50/80 dark:bg-slate-700/40">
               <tr>
-                <th className="px-4 py-2 text-left font-semibold">SKU</th>
-                <th className="px-4 py-2 text-left font-semibold">Nombre</th>
-                <th className="px-4 py-2 text-left font-semibold">Atributos</th>
-                <th className="px-4 py-2 text-right font-semibold">Precio</th>
-                <th className="px-4 py-2 text-right font-semibold w-20">Acciones</th>
+                <th className="px-4 py-2 text-left">SKU</th>
+                <th className="px-4 py-2 text-left">Nombre</th>
+                <th className="px-4 py-2 text-left">Atributos</th>
+                <th className="px-4 py-2 text-right">Precio</th>
+                <th className="px-4 py-2 text-right w-20">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {variants.map((v) => (
-                <tr key={v.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-700/30">
-                  <td className="px-4 py-2 font-mono text-xs text-indigo-600 dark:text-indigo-400">{v.sku}</td>
-                  <td className="px-4 py-2 text-gray-700 dark:text-slate-300">{v.name}</td>
-                  <td className="px-4 py-2 text-xs text-gray-500 dark:text-slate-400">{attrsSummary(v.attributes)}</td>
-                  <td className="px-4 py-2 text-right tabular-nums text-gray-600 dark:text-slate-400">
-                    {v.priceOverride !== null ? Number(v.priceOverride).toFixed(2) : <span className="text-gray-300">heredado</span>}
+                <tr key={v.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-700/30">
+                  <td className="px-4 py-2 font-mono text-xs text-primary-600 dark:text-primary-400">{v.sku}</td>
+                  <td className="px-4 py-2 text-slate-700 dark:text-slate-300">{v.name}</td>
+                  <td className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400">{attrsSummary(v.attributes)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums text-slate-600 dark:text-slate-400">
+                    {v.priceOverride !== null ? Number(v.priceOverride).toFixed(2) : <span className="text-slate-300">heredado</span>}
                   </td>
                   <td className="px-4 py-2 text-right">
                     <button
                       type="button"
                       onClick={() => handleEdit(v)}
-                      className="p-1 rounded hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-gray-400 hover:text-indigo-600"
+                      className="p-1 rounded hover:bg-primary-50 dark:hover:bg-primary-900/30 text-slate-400 hover:text-primary-600"
                       title="Editar"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
                     <button
                       type="button"
                       onClick={() => handleDelete(v.id)}
-                      className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-gray-400 hover:text-red-600 ml-1"
+                      className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-600 ml-1"
                       title="Eliminar"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Atributos (talle, color, etc.)
             </label>
             {form.attributes.map((row, i) => (
@@ -280,7 +280,7 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
                     const next = form.attributes.filter((_, idx) => idx !== i);
                     setForm({ ...form, attributes: next.length ? next : [{ key: '', value: '' }] });
                   }}
-                  className="p-2 rounded text-gray-400 hover:text-red-600"
+                  className="p-2 rounded text-slate-400 hover:text-red-600"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -289,7 +289,7 @@ export default function ProductVariantsSection({ productId, enabled, disabledRea
             <button
               type="button"
               onClick={() => setForm({ ...form, attributes: [...form.attributes, { key: '', value: '' }] })}
-              className="text-xs text-indigo-600 hover:text-indigo-800"
+              className="text-xs text-primary-600 hover:text-primary-800"
             >
               + Agregar atributo
             </button>
@@ -405,7 +405,7 @@ function BulkVariantsModal({ isOpen, onClose, productId, onCreated }: BulkProps)
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Generar variantes en lote" size="md">
       <div className="space-y-4">
-        <p className="text-sm text-gray-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Generá una variante por cada combinación de atributos. Ej: 4 talles × 2 colores = 8 variantes.
         </p>
 
@@ -418,7 +418,7 @@ function BulkVariantsModal({ isOpen, onClose, productId, onCreated }: BulkProps)
         />
 
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Atributos</label>
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Atributos</label>
           {rows.map((row, i) => (
             <div key={i} className="flex gap-2 items-start">
               <Input
@@ -442,7 +442,7 @@ function BulkVariantsModal({ isOpen, onClose, productId, onCreated }: BulkProps)
               <button
                 type="button"
                 onClick={() => setRows(rows.length > 1 ? rows.filter((_, idx) => idx !== i) : rows)}
-                className="p-2 rounded text-gray-400 hover:text-red-600"
+                className="p-2 rounded text-slate-400 hover:text-red-600"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -451,7 +451,7 @@ function BulkVariantsModal({ isOpen, onClose, productId, onCreated }: BulkProps)
           <button
             type="button"
             onClick={() => setRows([...rows, { key: '', values: '' }])}
-            className="text-xs text-indigo-600 hover:text-indigo-800"
+            className="text-xs text-primary-600 hover:text-primary-800"
           >
             + Agregar atributo
           </button>

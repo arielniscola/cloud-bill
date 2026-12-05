@@ -20,7 +20,7 @@ const REPORTS: ReportCard[] = [
     description: 'Facturación por período, cliente, vendedor o producto. Exportá el detalle completo.',
     href:        '/reports/sales',
     icon:        TrendingUp,
-    color:       'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400',
+    color:       'bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400',
   },
   {
     title:       'Compras por proveedor',
@@ -104,17 +104,17 @@ export default function ReportsHubPage() {
             <button
               key={r.href}
               onClick={() => navigate(r.href)}
-              className="group text-left bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-5 hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-700 transition-all duration-150 flex flex-col gap-4"
+              className="group text-left bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-5 hover:shadow-md hover:border-primary-200 dark:hover:border-primary-700 transition-all duration-150 flex flex-col gap-4"
             >
               <div className="flex items-start justify-between">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${r.color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <ArrowRight className="w-4 h-4 text-gray-300 dark:text-slate-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all duration-150" />
+                <ArrowRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-primary-400 group-hover:translate-x-0.5 transition-all duration-150" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">{r.title}</p>
-                <p className="text-xs text-gray-400 dark:text-slate-500 leading-relaxed">{r.description}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{r.title}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed">{r.description}</p>
               </div>
             </button>
           );

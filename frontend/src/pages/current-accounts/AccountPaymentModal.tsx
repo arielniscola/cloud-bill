@@ -44,7 +44,7 @@ interface Props {
   onDone: () => void;
 }
 
-const selectClass = 'w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-gray-900 dark:text-white';
+const selectClass = 'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white';
 
 /**
  * Pago a cuenta del cliente con uno o varios medios de pago (como la orden de
@@ -144,7 +144,7 @@ export default function AccountPaymentModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Registrar pago a cuenta">
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">Moneda</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Moneda</label>
           <div className="flex gap-2">
             {(['ARS', 'USD'] as Currency[]).map((cur) => (
               <button
@@ -153,8 +153,8 @@ export default function AccountPaymentModal({
                 onClick={() => setCurrency(cur)}
                 className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-all duration-150 ${
                   currency === cur
-                    ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-400'
-                    : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 hover:border-gray-300 dark:hover:border-slate-500'
+                    ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400'
+                    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-500'
                 }`}
               >
                 {cur}
@@ -167,10 +167,10 @@ export default function AccountPaymentModal({
           {lines.map((l, idx) => {
             const banco = findBancoByName(bancos, l.bank);
             return (
-              <div key={l.key} className="rounded-xl border border-gray-200 dark:border-slate-700 p-3 space-y-3">
+              <div key={l.key} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-3">
                 <div className="flex items-end gap-2">
                   <div className="flex-1">
-                    <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Medio de pago</label>
+                    <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Medio de pago</label>
                     <select className={selectClass} value={l.method} onChange={(e) => update(l.key, { method: e.target.value as Method })}>
                       {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
@@ -186,7 +186,7 @@ export default function AccountPaymentModal({
                   {lines.length > 1 && (
                     <button type="button" aria-label="Quitar medio de pago"
                       onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}
-                      className="h-10 w-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                      className="h-10 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
@@ -194,7 +194,7 @@ export default function AccountPaymentModal({
 
                 {(l.method === 'CASH' || l.method === 'CARD') && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Caja destino</label>
+                    <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Caja destino</label>
                     <select className={selectClass} value={l.cashRegisterId} onChange={(e) => update(l.key, { cashRegisterId: e.target.value })}>
                       {cashRegisters.length === 0 && <option value="">Sin cajas activas</option>}
                       {cashRegisters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -205,7 +205,7 @@ export default function AccountPaymentModal({
                 {l.method === 'BANK_TRANSFER' && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Cuenta bancaria destino</label>
+                      <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cuenta bancaria destino</label>
                       <select className={selectClass} value={l.bankAccountId} onChange={(e) => update(l.key, { bankAccountId: e.target.value })}>
                         {bankAccounts.length === 0 && <option value="">Sin cuentas activas</option>}
                         {bankAccounts.map((b) => <option key={b.id} value={b.id}>{b.name} — {b.bank}</option>)}
@@ -239,25 +239,25 @@ export default function AccountPaymentModal({
                   </div>
                 )}
 
-                {lines.length > 1 && <p className="text-[10px] uppercase tracking-wide text-gray-400">Medio {idx + 1}</p>}
+                {lines.length > 1 && <p className="text-[11px] uppercase tracking-wide text-slate-400">Medio {idx + 1}</p>}
               </div>
             );
           })}
 
           <button type="button" onClick={() => setLines((prev) => [...prev, newLine()])}
-            className="flex items-center gap-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
+            className="flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline">
             <Plus className="w-4 h-4" /> Agregar otro medio de pago
           </button>
         </div>
 
         <Input label="Descripción" placeholder="Ej: Adelanto, seña…" value={description} onChange={(e) => setDescription(e.target.value)} />
 
-        <div className="flex items-center justify-between text-sm border-t border-gray-100 dark:border-slate-700 pt-3">
-          <span className="text-gray-500 dark:text-slate-400">Total a acreditar</span>
-          <span className="text-base font-bold tabular-nums text-gray-900 dark:text-white">{formatCurrency(total, currency)}</span>
+        <div className="flex items-center justify-between text-sm border-t border-slate-100 dark:border-slate-700 pt-3">
+          <span className="text-slate-500 dark:text-slate-400">Total a acreditar</span>
+          <span className="text-base font-bold tabular-nums text-slate-900 dark:text-white">{formatCurrency(total, currency)}</span>
         </div>
 
-        <p className="text-xs text-gray-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Se emite un recibo sin factura por cada medio de pago. Queda como saldo a favor del cliente y se aplica
           a sus facturas al cobrarlas con "Saldo a favor".
         </p>

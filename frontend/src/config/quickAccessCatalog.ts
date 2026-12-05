@@ -28,8 +28,8 @@ export interface QuickAccessItem {
 /** Catálogo maestro de accesos rápidos disponibles para configurar en el dashboard. */
 export const QUICK_ACCESS_CATALOG: QuickAccessItem[] = [
   // ── Ventas ──
-  { id: 'nueva-factura',     label: 'Nueva factura',    href: '/invoices/new',  icon: FilePlus,    bg: 'bg-indigo-50 dark:bg-indigo-900/30',  color: 'text-indigo-500',  module: 'ventas', access: 'write' },
-  { id: 'facturas',          label: 'Facturas',         href: '/invoices',      icon: FileText,    bg: 'bg-indigo-50 dark:bg-indigo-900/30',  color: 'text-indigo-500',  module: 'ventas' },
+  { id: 'nueva-factura',     label: 'Nueva factura',    href: '/invoices/new',  icon: FilePlus,    bg: 'bg-primary-50 dark:bg-primary-900/30',  color: 'text-primary-500',  module: 'ventas', access: 'write' },
+  { id: 'facturas',          label: 'Facturas',         href: '/invoices',      icon: FileText,    bg: 'bg-primary-50 dark:bg-primary-900/30',  color: 'text-primary-500',  module: 'ventas' },
   { id: 'nuevo-presupuesto', label: 'Nuevo presup.',    href: '/budgets/new',   icon: Calculator,  bg: 'bg-sky-50 dark:bg-sky-900/30',        color: 'text-sky-500',     module: 'ventas', access: 'write', feature: 'budgets' },
   { id: 'presupuestos',      label: 'Presupuestos',     href: '/budgets',       icon: Calculator,  bg: 'bg-sky-50 dark:bg-sky-900/30',        color: 'text-sky-500',     module: 'ventas', feature: 'budgets' },
   { id: 'orden-pedidos',     label: 'Órdenes Pedido',   href: '/orden-pedidos', icon: ShoppingBag, bg: 'bg-violet-50 dark:bg-violet-900/30',  color: 'text-violet-500',  module: 'ventas' },

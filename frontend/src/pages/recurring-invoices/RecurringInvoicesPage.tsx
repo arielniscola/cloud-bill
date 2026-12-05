@@ -97,50 +97,50 @@ export default function RecurringInvoicesPage() {
       <Card padding="none">
         {isLoading ? (
           <div className="p-8 space-y-3 animate-pulse">
-            {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+            {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
           </div>
         ) : data.length === 0 ? (
           <div className="text-center py-14">
-            <Repeat className="w-10 h-10 text-gray-300 dark:text-slate-600 mx-auto mb-3" />
-            <p className="text-sm text-gray-500 dark:text-slate-400 mb-1">Todavía no hay abonos</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500">
+            <Repeat className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Todavía no hay abonos</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500">
               Creá uno para facturar automáticamente todos los meses (hosting, cuotas, servicios).
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+              <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                 <tr>
                   {['Abono', 'Cliente', 'Tipo', 'Frecuencia', 'Próxima factura', 'Última', 'Generadas', 'Estado', ''].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-4 py-3 text-left whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
                 {data.map((rec) => {
                   const overdue = rec.isActive && new Date(rec.nextRunAt) <= new Date();
                   return (
-                    <tr key={rec.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/20">
+                    <tr key={rec.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/20">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-900 dark:text-white">{rec.name}</p>
+                        <p className="font-medium text-slate-900 dark:text-white">{rec.name}</p>
                         {rec.useCurrentPrices && (
-                          <p className="text-[11px] text-gray-400 dark:text-slate-500">precio de lista al generar</p>
+                          <p className="text-[11px] text-slate-400 dark:text-slate-500">precio de lista al generar</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300">{rec.customer?.name ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">{INVOICE_TYPES[rec.type]}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{rec.customer?.name ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{INVOICE_TYPES[rec.type]}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {RECURRING_FREQUENCY_LABELS[rec.frequency]}
-                        {rec.dayOfMonth ? <span className="text-xs text-gray-400 dark:text-slate-500"> · día {rec.dayOfMonth}</span> : null}
+                        {rec.dayOfMonth ? <span className="text-xs text-slate-400 dark:text-slate-500"> · día {rec.dayOfMonth}</span> : null}
                       </td>
-                      <td className={`px-4 py-3 tabular-nums whitespace-nowrap ${overdue ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-gray-700 dark:text-slate-300'}`}>
+                      <td className={`px-4 py-3 tabular-nums whitespace-nowrap ${overdue ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-slate-700 dark:text-slate-300'}`}>
                         {rec.isActive ? formatDate(rec.nextRunAt) : '—'}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                      <td className="px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {rec.lastRunAt ? formatDate(rec.lastRunAt) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-center text-gray-700 dark:text-slate-300">{rec.generatedCount}</td>
+                      <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">{rec.generatedCount}</td>
                       <td className="px-4 py-3">
                         <Badge variant={rec.isActive ? 'success' : 'default'} dot>
                           {rec.isActive ? 'Activo' : 'Pausado'}

@@ -128,13 +128,13 @@ export default function AccountSearchSelect({
         <div
           ref={dropdownRef}
           style={dropdownStyle}
-          className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden"
+          className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden"
         >
           <div ref={listRef} role="listbox" className="max-h-64 overflow-y-auto [scrollbar-width:thin]">
             {filtered.length === 0 ? (
               <div className="px-4 py-6 text-center">
-                <Layers className="w-6 h-6 text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-                <p className="text-sm text-gray-400 dark:text-slate-500">
+                <Layers className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-sm text-slate-400 dark:text-slate-500">
                   {query ? `Sin resultados para "${query}"` : 'Sin cuentas disponibles'}
                 </p>
               </div>
@@ -151,17 +151,17 @@ export default function AccountSearchSelect({
                     onClick={() => handleSelect(a)}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors duration-100 ${
                       isSelected
-                        ? isActive ? 'bg-indigo-100 dark:bg-indigo-900/50' : 'bg-indigo-50 dark:bg-indigo-900/30'
-                        : isActive ? 'bg-gray-100 dark:bg-slate-700' : ''
+                        ? isActive ? 'bg-primary-100 dark:bg-primary-900/50' : 'bg-primary-50 dark:bg-primary-900/30'
+                        : isActive ? 'bg-slate-100 dark:bg-slate-700' : ''
                     }`}
                   >
-                    <span className="font-mono text-[10px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 px-1.5 py-0.5 rounded flex-shrink-0">
+                    <span className="font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded flex-shrink-0">
                       {a.code}
                     </span>
-                    <span className={`flex-1 text-sm truncate leading-tight ${isSelected ? 'text-indigo-700 dark:text-indigo-400 font-medium' : 'text-gray-800 dark:text-slate-200'}`}>
+                    <span className={`flex-1 text-sm truncate leading-tight ${isSelected ? 'text-primary-700 dark:text-primary-400 font-medium' : 'text-slate-800 dark:text-slate-200'}`}>
                       {a.name}
                     </span>
-                    <span className="text-[10px] text-gray-400 dark:text-slate-500 flex-shrink-0">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 flex-shrink-0">
                       {TYPE_LABEL[a.type] ?? a.type}
                     </span>
                   </button>
@@ -170,8 +170,8 @@ export default function AccountSearchSelect({
             )}
           </div>
           {filtered.length === 50 && (
-            <div className="px-3 py-2 border-t border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-700/50">
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 text-center">
+            <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center">
                 Mostrando 50 resultados · refiná la búsqueda
               </p>
             </div>
@@ -188,32 +188,32 @@ export default function AccountSearchSelect({
           type="button"
           onClick={() => { if (!disabled) setIsOpen(true); }}
           disabled={disabled}
-          className={`w-full flex items-center gap-2 px-2 py-2 text-sm rounded-lg border text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+          className={`w-full flex items-center gap-2 px-2 py-2 text-sm rounded-lg border text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/30 ${
             error
               ? 'border-red-300 dark:border-red-700 bg-red-50/30 dark:bg-red-900/10'
-              : 'border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:border-indigo-400 hover:border-gray-400 dark:hover:border-slate-500'
+              : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:border-primary-400 hover:border-slate-400 dark:hover:border-slate-500'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
           {selected ? (
             <>
-              <span className="font-mono text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800 px-1.5 py-0.5 rounded flex-shrink-0">
+              <span className="font-mono text-[11px] font-semibold bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 border border-primary-100 dark:border-primary-800 px-1.5 py-0.5 rounded flex-shrink-0">
                 {selected.code}
               </span>
-              <span className="flex-1 truncate text-gray-900 dark:text-slate-200">{selected.name}</span>
+              <span className="flex-1 truncate text-slate-900 dark:text-slate-200">{selected.name}</span>
             </>
           ) : (
             <>
-              <Layers className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 flex-shrink-0" />
-              <span className="flex-1 text-gray-400 dark:text-slate-500">{placeholder}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 flex-shrink-0" />
+              <Layers className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 flex-shrink-0" />
+              <span className="flex-1 text-slate-400 dark:text-slate-500">{placeholder}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 flex-shrink-0" />
             </>
           )}
         </button>
       ) : (
-        <div className={`flex items-center gap-2 px-2 py-2 rounded-lg border bg-white dark:bg-slate-700 focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-400 ${
-          error ? 'border-red-300 dark:border-red-700' : 'border-indigo-400'
+        <div className={`flex items-center gap-2 px-2 py-2 rounded-lg border bg-white dark:bg-slate-700 focus-within:ring-2 focus-within:ring-primary-500/30 focus-within:border-primary-400 ${
+          error ? 'border-red-300 dark:border-red-700' : 'border-primary-400'
         }`}>
-          <Search className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
+          <Search className="w-3.5 h-3.5 text-primary-400 flex-shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -221,12 +221,12 @@ export default function AccountSearchSelect({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Buscar por código o nombre…"
-            className="flex-1 text-sm bg-transparent outline-none placeholder-gray-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
+            className="flex-1 text-sm bg-transparent outline-none placeholder-slate-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
           />
           <button
             type="button"
             onClick={() => { setIsOpen(false); setQuery(''); }}
-            className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+            className="flex-shrink-0 p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
           >
             <X className="w-3.5 h-3.5" />
           </button>

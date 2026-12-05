@@ -18,34 +18,24 @@ import {
 } from '../../utils/constants';
 import type { OrdenPedido, OrdenPedidoStatus, Recibo, CreateReciboDTO, Remito, Budget, ActivityLog } from '../../types';
 import { approvalOutcome } from '../../utils/approvalActions';
-
-type StatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
-
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  DRAFT: 'default',
-  CONFIRMED: 'info',
-  PARTIALLY_PAID: 'warning',
-  PAID: 'success',
-  CANCELLED: 'error',
-  CONVERTED: 'success',
-};
+import { statusVariant } from '../../utils/statusStyles';
 
 function SkeletonDetail() {
   return (
     <div className="animate-pulse space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-          <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-16" />
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+            <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
           ))}
         </div>
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="flex justify-between">
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20" />
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-24" />
               </div>
             ))}
           </div>
@@ -364,7 +354,7 @@ export default function OrdenPedidoDetailPage() {
                       className="fixed inset-0 z-10"
                       onClick={() => setShowStatusMenu(false)}
                     />
-                    <div className="absolute right-0 top-full mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg z-20 min-w-52 py-1 overflow-hidden">
+                    <div className="absolute right-0 top-full mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg z-20 min-w-52 py-1 overflow-hidden">
                       {nextStatuses.map((s) => (
                         <button
                           key={s.value}
@@ -373,7 +363,7 @@ export default function OrdenPedidoDetailPage() {
                               ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
                               : s.value === 'CANCELLED'
                               ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
-                              : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                           }`}
                           onClick={() => {
                             if (s.isPay) {
@@ -386,7 +376,7 @@ export default function OrdenPedidoDetailPage() {
                         >
                           {s.isPay
                             ? <Banknote className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                            : <ArrowRight className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
+                            : <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                           }
                           {s.label}
                         </button>
@@ -441,15 +431,15 @@ export default function OrdenPedidoDetailPage() {
             return (
               <div key={step} className="flex items-center gap-2">
                 <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 ${
-                  isCurrent ? 'bg-indigo-600 text-white' :
+                  isCurrent ? 'bg-primary-600 text-white' :
                   isDone ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' :
-                  'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
+                  'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
                 }`}>
                   {isDone && <CheckCircle className="w-3.5 h-3.5" />}
                   {labels[step]}
                 </div>
                 {i < arr.length - 1 && (
-                  <ArrowRight className={`w-3 h-3 ${stepIdx < currentStepIdx ? 'text-emerald-400 dark:text-emerald-500' : 'text-gray-300 dark:text-slate-600'}`} />
+                  <ArrowRight className={`w-3 h-3 ${stepIdx < currentStepIdx ? 'text-emerald-400 dark:text-emerald-500' : 'text-slate-300 dark:text-slate-600'}`} />
                 )}
               </div>
             );
@@ -484,71 +474,71 @@ export default function OrdenPedidoDetailPage() {
 
         {/* ── Left: items table + notes ── */}
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Ítems</h3>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Ítems</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full">
-                <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Descripción</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Cantidad</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Precio unit.</th>
+                    <th className="px-5 py-3 text-left">Descripción</th>
+                    <th className="px-5 py-3 text-right">Cantidad</th>
+                    <th className="px-5 py-3 text-right">Precio unit.</th>
                     {op.items.some((i) => Number(i.discountPct) > 0) && (
-                      <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Desc.%</th>
+                      <th className="px-5 py-3 text-right">Desc.%</th>
                     )}
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">IVA</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                    <th className="px-5 py-3 text-right">IVA</th>
+                    <th className="px-5 py-3 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {op.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors duration-100">
+                    <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors duration-100">
                       <td className="px-5 py-3.5">
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">{item.description}</p>
+                        <p className="text-sm font-medium text-slate-900 dark:text-white">{item.description}</p>
                         {item.detail && (
-                          <p className="text-xs text-gray-600 dark:text-slate-300 mt-0.5 whitespace-pre-line">{item.detail}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 whitespace-pre-line">{item.detail}</p>
                         )}
                         {item.variant && (
                           <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium mt-0.5">{item.variant.name}</p>
                         )}
                         {(item.variant?.sku ?? item.product?.sku) && (
-                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
+                          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
                         )}
                         <DocumentLotsLine lots={lotsFor(docLots, item.productId, item.variantId)} />
                       </td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 text-right tabular-nums">{Number(item.quantity)}</td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 text-right tabular-nums">
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 text-right tabular-nums">{Number(item.quantity)}</td>
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 text-right tabular-nums">
                         {formatCurrency(Number(item.unitPrice), op.currency)}
                       </td>
                       {op.items.some((i) => Number(i.discountPct) > 0) && (
                         <td className="px-5 py-3.5 text-sm text-right tabular-nums">
                           {Number(item.discountPct) > 0
                             ? <span className="text-emerald-600 dark:text-emerald-400 font-medium">{Number(item.discountPct)}%</span>
-                            : <span className="text-gray-300 dark:text-slate-600">—</span>
+                            : <span className="text-slate-300 dark:text-slate-600">—</span>
                           }
                         </td>
                       )}
-                      <td className="px-5 py-3.5 text-sm text-gray-500 dark:text-slate-400 text-right tabular-nums">{Number(item.taxRate)}%</td>
-                      <td className="px-5 py-3.5 text-sm font-semibold text-gray-900 dark:text-white text-right tabular-nums">
+                      <td className="px-5 py-3.5 text-sm text-slate-500 dark:text-slate-400 text-right tabular-nums">{Number(item.taxRate)}%</td>
+                      <td className="px-5 py-3.5 text-sm font-semibold text-slate-900 dark:text-white text-right tabular-nums">
                         {formatCurrency(Number(item.total), op.currency)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-gray-50/50 dark:bg-slate-700/30 border-t border-gray-200 dark:border-slate-700">
+                <tfoot className="bg-slate-50/50 dark:bg-slate-700/30 border-t border-slate-200 dark:border-slate-700">
                   <tr>
-                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-3 text-right text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Subtotal</td>
-                    <td className="px-5 py-3 text-right text-sm font-medium text-gray-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(op.subtotal), op.currency)}</td>
+                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-3 text-right text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Subtotal</td>
+                    <td className="px-5 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(op.subtotal), op.currency)}</td>
                   </tr>
                   <tr>
-                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-2 text-right text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">IVA</td>
-                    <td className="px-5 py-2 text-right text-sm font-medium text-gray-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(op.taxAmount), op.currency)}</td>
+                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-2 text-right text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">IVA</td>
+                    <td className="px-5 py-2 text-right text-sm font-medium text-slate-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(op.taxAmount), op.currency)}</td>
                   </tr>
                   <tr>
-                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-3 text-right text-sm text-gray-900 dark:text-white font-bold uppercase tracking-wider">Total</td>
-                    <td className="px-5 py-3 text-right text-base font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">{formatCurrency(Number(op.total), op.currency)}</td>
+                    <td colSpan={op.items.some((i) => Number(i.discountPct) > 0) ? 5 : 4} className="px-5 py-3 text-right text-sm text-slate-900 dark:text-white font-bold uppercase tracking-wider">Total</td>
+                    <td className="px-5 py-3 text-right text-base font-bold text-primary-600 dark:text-primary-400 tabular-nums">{formatCurrency(Number(op.total), op.currency)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -556,60 +546,54 @@ export default function OrdenPedidoDetailPage() {
           </div>
 
           {op.notes && (
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-5 py-4">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
-              <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">{op.notes}</p>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-5 py-4">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{op.notes}</p>
             </div>
           )}
 
           {/* Remitos / Entregas */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-gray-400 dark:text-slate-500" />
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Remitos / Entregas</h3>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+              <Truck className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Remitos / Entregas</h3>
             </div>
             {remitos.length === 0 ? (
-              <div className="px-5 py-6 text-sm text-gray-400 dark:text-slate-500 text-center">
+              <div className="px-5 py-6 text-sm text-slate-400 dark:text-slate-500 text-center">
                 Sin remitos asociados
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+                  <thead className="bg-slate-50/80 dark:bg-slate-700/50">
                     <tr>
-                      <th className="px-5 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">N°</th>
-                      <th className="px-5 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Fecha</th>
-                      <th className="px-5 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Ítems</th>
-                      <th className="px-5 py-2.5 text-center text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Estado</th>
-                      <th className="px-5 py-2.5 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Acciones</th>
+                      <th className="px-5 py-2.5 text-left">N°</th>
+                      <th className="px-5 py-2.5 text-left">Fecha</th>
+                      <th className="px-5 py-2.5 text-left">Ítems</th>
+                      <th className="px-5 py-2.5 text-center">Estado</th>
+                      <th className="px-5 py-2.5 text-right">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                     {remitos.map((remito) => {
-                      const statusVariant: Record<string, 'default' | 'success' | 'warning' | 'info' | 'error'> = {
-                        PENDING: 'warning',
-                        PARTIALLY_DELIVERED: 'info',
-                        DELIVERED: 'success',
-                        CANCELLED: 'error',
-                      };
                       const canDeliver = remito.status === 'PENDING' || remito.status === 'PARTIALLY_DELIVERED';
                       return (
                         <tr
                           key={remito.id}
                           onClick={() => navigate(`/remitos/${remito.id}`)}
-                          className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 cursor-pointer transition-colors duration-100"
+                          className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 cursor-pointer transition-colors duration-100"
                         >
-                          <td className="px-5 py-3 text-sm font-mono font-medium text-indigo-600 dark:text-indigo-400">
+                          <td className="px-5 py-3 text-sm font-mono font-medium text-primary-600 dark:text-primary-400">
                             {remito.number}
                           </td>
-                          <td className="px-5 py-3 text-sm text-gray-600 dark:text-slate-400 tabular-nums">
+                          <td className="px-5 py-3 text-sm text-slate-600 dark:text-slate-400 tabular-nums">
                             {formatDate(remito.date)}
                           </td>
-                          <td className="px-5 py-3 text-sm text-gray-600 dark:text-slate-400">
+                          <td className="px-5 py-3 text-sm text-slate-600 dark:text-slate-400">
                             {remito.items?.length ?? '—'}{remito.items?.length != null ? ` ítem${remito.items.length !== 1 ? 's' : ''}` : ''}
                           </td>
                           <td className="px-5 py-3 text-center">
-                            <Badge variant={statusVariant[remito.status] ?? 'default'} dot>
+                            <Badge variant={statusVariant(remito.status)} dot>
                               {REMITO_STATUSES[remito.status as keyof typeof REMITO_STATUSES] ?? remito.status}
                             </Badge>
                           </td>
@@ -652,76 +636,76 @@ export default function OrdenPedidoDetailPage() {
         {/* ── Right: info sidebar ── */}
         <div className="space-y-4">
           {/* Main info */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Estado</span>
-                <Badge variant={STATUS_VARIANT[op.status] ?? 'default'} dot>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Estado</span>
+                <Badge variant={statusVariant(op.status)} dot>
                   {ORDEN_PEDIDO_STATUSES[op.status as OrdenPedidoStatus] ?? op.status}
                 </Badge>
               </div>
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Fecha</span>
-                <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(op.date)}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Fecha</span>
+                <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(op.date)}</span>
               </div>
               {op.dueDate && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Fecha de entrega</span>
-                  <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(op.dueDate)}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Fecha de entrega</span>
+                  <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(op.dueDate)}</span>
                 </div>
               )}
               {op.paymentTerms && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Cond. de venta</span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">{op.paymentTerms}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Cond. de venta</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-white">{op.paymentTerms}</span>
                 </div>
               )}
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Moneda</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-white">{op.currency}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Moneda</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">{op.currency}</span>
               </div>
               {op.currency === 'USD' && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Tipo de cambio</span>
-                  <span className="text-sm text-gray-900 dark:text-white tabular-nums">{Number(op.exchangeRate)}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Tipo de cambio</span>
+                  <span className="text-sm text-slate-900 dark:text-white tabular-nums">{Number(op.exchangeRate)}</span>
                 </div>
               )}
             </div>
           </div>
 
           {/* Client */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
             </div>
             {op.customer ? (
               <div className="px-5 py-4 space-y-1">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">{op.customer.name}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{op.customer.name}</p>
                 {op.customer.taxId && (
-                  <p className="text-xs text-gray-500 dark:text-slate-400">CUIT: {formatCuit(op.customer.taxId)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">CUIT: {formatCuit(op.customer.taxId)}</p>
                 )}
                 {op.customer.email && (
-                  <p className="text-xs text-gray-500 dark:text-slate-400">{op.customer.email}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{op.customer.email}</p>
                 )}
                 {op.customer.address && (
-                  <p className="text-xs text-gray-400 dark:text-slate-500">{op.customer.address}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">{op.customer.address}</p>
                 )}
               </div>
             ) : (
               <div className="px-5 py-4">
                 {op.buyerName || op.buyerDocument ? (
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">{op.buyerName || 'Consumidor final'}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{op.buyerName || 'Consumidor final'}</p>
                     {op.buyerDocument && (
-                      <p className="text-xs font-mono text-gray-500 dark:text-slate-400">{formatBuyerDocument(op.buyerDocument)}</p>
+                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400">{formatBuyerDocument(op.buyerDocument)}</p>
                     )}
-                    <p className="text-xs text-gray-400 dark:text-slate-500">Consumidor final (sin cliente)</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Consumidor final (sin cliente)</p>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400 dark:text-slate-500 italic">Sin cliente asignado</p>
+                  <p className="text-sm text-slate-400 dark:text-slate-500 italic">Sin cliente asignado</p>
                 )}
               </div>
             )}
@@ -783,7 +767,7 @@ export default function OrdenPedidoDetailPage() {
         size="sm"
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Se creará una factura emitida con los ítems de esta orden de pedido.
             El stock y la cuenta corriente ya se registraron al crear la orden, así que
             la factura no vuelve a moverlos. La orden quedará marcada como convertida.
@@ -799,7 +783,7 @@ export default function OrdenPedidoDetailPage() {
           )}
 
           {!op.customerId && op.items.every((i) => i.productId) && (
-            <p className="text-sm text-gray-600 dark:text-slate-400">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               La orden no tiene cliente: se facturará a <span className="font-medium">Consumidor Final</span> con{' '}
               <span className="font-medium">Factura C</span>.
             </p>

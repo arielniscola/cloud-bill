@@ -15,15 +15,16 @@ import type { Company } from '../../types/company.types';
 import { useAuthStore } from '../../stores';
 import { usePermissions } from '../../hooks/usePermissions';
 import { formatDate } from '../../utils/formatters';
+import { PageHeader } from '../../components/shared';
 
 const ROLE_BADGE: Record<string, string> = {
   SUPER_ADMIN:     'text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-300 dark:bg-purple-900/30 dark:border-purple-800',
   OWNER:           'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800',
-  ADMIN:           'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800',
+  ADMIN:           'text-primary-700 bg-primary-50 border-primary-200 dark:text-primary-300 dark:bg-primary-900/30 dark:border-primary-800',
   SELLER:          'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800',
   FINANCES:        'text-cyan-700 bg-cyan-50 border-cyan-200 dark:text-cyan-300 dark:bg-cyan-900/30 dark:border-cyan-800',
   PURCHASES:       'text-orange-700 bg-orange-50 border-orange-200 dark:text-orange-300 dark:bg-orange-900/30 dark:border-orange-800',
-  WAREHOUSE_CLERK: 'text-gray-600 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600',
+  WAREHOUSE_CLERK: 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600',
 };
 const ROLE_LABEL: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin', OWNER: 'Dueño', ADMIN: 'Administrador', SELLER: 'Vendedor',
@@ -72,18 +73,18 @@ function ChangePasswordModal({ user, onClose }: { user: UserDTO | null; onClose:
     <Modal isOpen={!!user} onClose={onClose} title={`Cambiar contraseña — ${user?.name ?? ''}`} size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Nueva contraseña *</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nueva contraseña *</label>
           <div className="relative">
             <input type={showPass ? 'text' : 'password'}
-              className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-10"
+              className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 pr-10"
               value={password} onChange={e => setPassword(e.target.value)} minLength={8} required />
             <button type="button" onClick={() => setShowPass(v => !v)}
               aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
               {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          <p className="text-xs text-gray-400 mt-1">Mínimo 8 caracteres</p>
+          <p className="text-xs text-slate-400 mt-1">Mínimo 8 caracteres</p>
         </div>
         <div className="flex gap-2 pt-2 justify-end">
           <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
@@ -122,17 +123,17 @@ function RowMenu({
         aria-label="Más acciones"
         aria-expanded={open}
         className={clsx(
-          'w-7 h-7 rounded-md flex items-center justify-center border transition-colors',
+          'w-7 h-7 rounded-lg flex items-center justify-center border transition-colors',
           open
-            ? 'border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200'
-            : 'border-transparent text-gray-400 dark:text-slate-500 group-hover:border-gray-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-gray-700 dark:group-hover:text-slate-200'
+            ? 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+            : 'border-transparent text-slate-400 dark:text-slate-500 group-hover:border-slate-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-slate-700 dark:group-hover:text-slate-200'
         )}
       >
         <MoreHorizontal className="w-3.5 h-3.5" />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-52 p-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl">
+        <div className="absolute right-0 top-9 z-20 w-52 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl">
           <button
             onClick={() => { setOpen(false); onToggleActive(); }}
             disabled={isToggling}
@@ -169,12 +170,12 @@ function UserRow({
   onDelete: () => void;
 }) {
   return (
-    <div className="group flex items-center gap-3.5 px-5 py-3.5 hover:bg-gray-50/70 dark:hover:bg-slate-700/20 transition-colors">
+    <div className="group flex items-center gap-3.5 px-5 py-3.5 hover:bg-slate-50/70 dark:hover:bg-slate-700/20 transition-colors">
       <div className={clsx(
-        'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold',
+        'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
         user.isActive
-          ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-          : 'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
+          ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
+          : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
       )}>
         {user.name.slice(0, 2).toUpperCase()}
       </div>
@@ -183,24 +184,24 @@ function UserRow({
         <div className="flex items-center gap-2 flex-wrap">
           <span className={clsx(
             'text-sm font-semibold truncate',
-            user.isActive ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-slate-400'
+            user.isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
           )}>
             {user.name}
           </span>
           {isMe && (
-            <span className="text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 px-1.5 py-0.5 rounded-full">
               Vos
             </span>
           )}
           {!user.isActive && (
-            <span className="text-[10px] font-semibold bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 px-1.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 px-1.5 py-0.5 rounded-full">
               Inactivo
             </span>
           )}
         </div>
         <p className={clsx(
           'text-xs truncate mt-0.5',
-          user.isActive ? 'text-gray-400 dark:text-slate-500' : 'text-gray-300 dark:text-slate-600'
+          user.isActive ? 'text-slate-400 dark:text-slate-500' : 'text-slate-300 dark:text-slate-600'
         )}>
           @{user.username}
           {user.email && <span> · {user.email}</span>}
@@ -216,7 +217,7 @@ function UserRow({
 
       <span className={clsx(
         'hidden lg:block text-xs tabular-nums flex-shrink-0 w-[78px] text-right',
-        user.isActive ? 'text-gray-400 dark:text-slate-500' : 'text-gray-300 dark:text-slate-600'
+        user.isActive ? 'text-slate-400 dark:text-slate-500' : 'text-slate-300 dark:text-slate-600'
       )}>
         {formatDate(user.createdAt)}
       </span>
@@ -226,7 +227,7 @@ function UserRow({
         <div className="flex items-center justify-end gap-1.5 flex-shrink-0 w-[232px]">
           <button
             onClick={onEdit}
-            className="flex items-center gap-1.5 h-7 px-2 rounded-md border border-transparent text-gray-400 dark:text-slate-500 group-hover:border-gray-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-gray-700 dark:group-hover:text-slate-200 transition-colors"
+            className="flex items-center gap-1.5 h-7 px-2 rounded-lg border border-transparent text-slate-400 dark:text-slate-500 group-hover:border-slate-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors"
             title="Editar"
           >
             <Pencil className="w-3.5 h-3.5" />
@@ -234,7 +235,7 @@ function UserRow({
           </button>
           <button
             onClick={onChangePassword}
-            className="flex items-center gap-1.5 h-7 px-2 rounded-md border border-transparent text-gray-400 dark:text-slate-500 group-hover:border-gray-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-gray-700 dark:group-hover:text-slate-200 transition-colors"
+            className="flex items-center gap-1.5 h-7 px-2 rounded-lg border border-transparent text-slate-400 dark:text-slate-500 group-hover:border-slate-200 dark:group-hover:border-slate-600 group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors"
             title="Cambiar contraseña"
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -421,38 +422,32 @@ export default function UsersPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Usuarios</h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
-            {users.length} usuario{users.length !== 1 ? 's' : ''}
-            {isSuperAdmin && groups
-              ? ` en ${groups.length} empresa${groups.length !== 1 ? 's' : ''}`
-              : ' en tu empresa'}
-          </p>
-        </div>
-        {canManage && (
-          <Button onClick={() => navigate('/users/new')} className="flex-shrink-0">
-            <Plus className="w-4 h-4 mr-1.5" />
+      <PageHeader
+        className=""
+        title="Usuarios"
+        subtitle={`${users.length} usuario${users.length !== 1 ? 's' : ''}${isSuperAdmin && groups ? ` en ${groups.length} empresa${groups.length !== 1 ? 's' : ''}` : ' en tu empresa'}`}
+        actions={canManage && (
+          <Button onClick={() => navigate('/users/new')}>
+            <Plus className="w-4 h-4" />
             Nuevo usuario
           </Button>
         )}
-      </div>
+      />
 
       {/* Resumen */}
       {isSuperAdmin && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3">
-            <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums leading-none">{stats.total}</p>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1.5">Usuarios</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
+            <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums leading-none">{stats.total}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Usuarios</p>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3">
-            <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums leading-none">{stats.active}</p>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1.5">Activos</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
+            <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums leading-none">{stats.active}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Activos</p>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3">
-            <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums leading-none">{stats.admins}</p>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1.5">Administradores</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
+            <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums leading-none">{stats.admins}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Administradores</p>
           </div>
         </div>
       )}
@@ -460,19 +455,19 @@ export default function UsersPage() {
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row gap-2.5">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
           <input
             type="text"
             placeholder="Buscar por nombre, usuario o email…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="block w-full rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm py-2 pl-9 pr-9 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            className="block w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm py-2 pl-9 pr-9 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
               aria-label="Limpiar búsqueda"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -502,22 +497,22 @@ export default function UsersPage() {
       </div>
 
       {/* List */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         {isLoading ? (
-          <div className="divide-y divide-gray-100 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
             {[1, 2, 3].map(i => (
               <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                <div className="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-700 flex-shrink-0" />
+                <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 flex-shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-40" />
-                  <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-56" />
+                  <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-40" />
+                  <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-56" />
                 </div>
               </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
-            <p className="text-sm text-gray-400 dark:text-slate-500">
+            <p className="text-sm text-slate-400 dark:text-slate-500">
               {isFiltering ? 'Ningún usuario coincide con los filtros' : 'No hay usuarios todavía'}
             </p>
             {isFiltering && (
@@ -530,7 +525,7 @@ export default function UsersPage() {
               const isCollapsed = !forceExpand && collapsed.has(group.key);
               return (
                 <div key={group.key}>
-                  <div className="flex items-center gap-2.5 px-5 py-2 bg-gray-50 dark:bg-slate-900/40 border-y border-gray-100 dark:border-slate-700/60 first:border-t-0">
+                  <div className="flex items-center gap-2.5 px-5 py-2 bg-slate-50 dark:bg-slate-900/40 border-y border-slate-100 dark:border-slate-700/60 first:border-t-0">
                     <button
                       onClick={() => toggleGroup(group.key)}
                       aria-expanded={!isCollapsed}
@@ -538,15 +533,15 @@ export default function UsersPage() {
                       title={isCollapsed ? 'Mostrar usuarios' : 'Ocultar usuarios'}
                     >
                       {isCollapsed
-                        ? <ChevronRight className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 flex-shrink-0" />
-                        : <ChevronDown className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 flex-shrink-0" />}
-                      <div className="w-[22px] h-[22px] rounded-md bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
-                        <Building2 className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                        ? <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />
+                        : <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />}
+                      <div className="w-[22px] h-[22px] rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-3 h-3 text-primary-600 dark:text-primary-400" />
                       </div>
-                      <span className="text-[13px] font-semibold text-gray-700 dark:text-slate-200 truncate group-hover/head:text-gray-900 dark:group-hover/head:text-white transition-colors">
+                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate group-hover/head:text-slate-900 dark:group-hover/head:text-white transition-colors">
                         {group.name}
                       </span>
-                      <span className="text-[11.5px] text-gray-400 dark:text-slate-500 flex-shrink-0">
+                      <span className="text-[11.5px] text-slate-400 dark:text-slate-500 flex-shrink-0">
                         {group.users.length} usuario{group.users.length !== 1 ? 's' : ''}
                       </span>
                     </button>
@@ -554,7 +549,7 @@ export default function UsersPage() {
                     {group.key !== NO_COMPANY && (
                       <Link
                         to={`/companies/${group.key}`}
-                        className="text-[11.5px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex-shrink-0"
+                        className="text-[11.5px] font-medium text-primary-600 dark:text-primary-400 hover:underline flex-shrink-0"
                       >
                         Ver empresa
                       </Link>
@@ -562,7 +557,7 @@ export default function UsersPage() {
                   </div>
 
                   {!isCollapsed && (
-                    <div className="divide-y divide-gray-100 dark:divide-slate-700/50">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
                       {group.users.map(user => <UserRow key={user.id} {...rowProps(user)} />)}
                     </div>
                   )}
@@ -571,19 +566,19 @@ export default function UsersPage() {
             })}
           </div>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
             {filtered.map(user => <UserRow key={user.id} {...rowProps(user)} />)}
           </div>
         )}
 
         {!isLoading && isFiltering && filtered.length > 0 && (
-          <div className="px-5 py-2.5 bg-gray-50/60 dark:bg-slate-900/30 border-t border-gray-100 dark:border-slate-700/60 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-slate-400">
+          <div className="px-5 py-2.5 bg-slate-50/60 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {filtered.length} de {users.length} usuarios
             </span>
             <button
               onClick={clearFilters}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
             >
               Limpiar filtros
             </button>

@@ -11,26 +11,9 @@ import { formatCurrency, formatDate } from '../../utils/formatters';
 import { ORDEN_PEDIDO_STATUSES, ORDEN_PEDIDO_STATUS_OPTIONS, REMITO_STATUSES } from '../../utils/constants';
 import type { OrdenPedido, OrdenPedidoStatus, Customer } from '../../types';
 import { usePermissions } from '../../hooks/usePermissions';
+import { statusVariant } from '../../utils/statusStyles';
 
-type StatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
-
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  DRAFT: 'default',
-  CONFIRMED: 'info',
-  PARTIALLY_PAID: 'warning',
-  PAID: 'success',
-  CANCELLED: 'error',
-  CONVERTED: 'info',
-};
-
-const selectCls = 'px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30';
-
-const REMITO_DELIVERY_VARIANT: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
-  PENDING: 'warning',
-  PARTIALLY_DELIVERED: 'info',
-  DELIVERED: 'success',
-  CANCELLED: 'error',
-};
+const selectCls = 'px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30';
 
 function getDeliveryBadge(remitos?: { id: string; number: string; status: string }[]) {
   if (!remitos || remitos.length === 0) return null;
@@ -46,7 +29,7 @@ function SkeletonRow() {
     <tr className="animate-pulse">
       {[1, 2, 3, 4, 5, 6, 7].map((i) => (
         <td key={i} className="px-5 py-3.5">
-          <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded" />
+          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded" />
         </td>
       ))}
     </tr>
@@ -133,11 +116,11 @@ export default function OrdenPedidosPage() {
       />
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 mb-6 space-y-3">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 mb-6 space-y-3">
         <div className="flex flex-wrap gap-3 items-end">
           {/* Search */}
           <div className="flex-1 min-w-48">
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Buscar</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Buscar</label>
             <SearchInput
               value={search}
               onChange={handleFilterChange(setSearch)}
@@ -147,7 +130,7 @@ export default function OrdenPedidosPage() {
 
           {/* Customer */}
           <div className="w-56">
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Cliente</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cliente</label>
             <CustomerSearchSelect
               customers={customers}
               value={customerFilter}
@@ -160,7 +143,7 @@ export default function OrdenPedidosPage() {
 
           {/* Estado */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Estado</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Estado</label>
             <select
               value={statusFilter}
               onChange={(e) => handleFilterChange(setStatusFilter)(e.target.value)}
@@ -175,7 +158,7 @@ export default function OrdenPedidosPage() {
 
           {/* Moneda */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Moneda</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Moneda</label>
             <select
               value={currencyFilter}
               onChange={(e) => handleFilterChange(setCurrencyFilter)(e.target.value)}
@@ -189,7 +172,7 @@ export default function OrdenPedidosPage() {
 
           {/* Fecha desde */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Fecha desde</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Fecha desde</label>
             <input
               type="date"
               value={dateFrom}
@@ -200,7 +183,7 @@ export default function OrdenPedidosPage() {
 
           {/* Fecha hasta */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Fecha hasta</label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Fecha hasta</label>
             <input
               type="date"
               value={dateTo}
@@ -212,7 +195,7 @@ export default function OrdenPedidosPage() {
           {hasFilters && (
             <button
               onClick={clearFilters}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-dashed border-gray-300 dark:border-slate-600 rounded-lg hover:border-red-300 dark:hover:border-red-700 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg hover:border-red-300 dark:hover:border-red-700 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
               Limpiar
@@ -222,25 +205,25 @@ export default function OrdenPedidosPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full">
-            <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+            <thead className="bg-slate-50/80 dark:bg-slate-700/50">
               <tr>
                 {['Número', 'Cliente', 'Fecha', 'Vencimiento', 'Total', 'Estado', 'Entrega'].map((h) => (
-                  <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+                  <th key={h} className="px-5 py-3 text-left">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {isLoading
                 ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
                 : orders.length === 0
                 ? (
                   <tr>
-                    <td colSpan={7} className="px-5 py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+                    <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-400 dark:text-slate-500">
                       {hasFilters ? 'Sin resultados para los filtros aplicados' : 'No hay órdenes de pedido'}
                     </td>
                   </tr>
@@ -251,36 +234,36 @@ export default function OrdenPedidosPage() {
                     <tr
                       key={op.id}
                       onClick={() => navigate(`/orden-pedidos/${op.id}`)}
-                      className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 cursor-pointer transition-colors duration-100"
+                      className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 cursor-pointer transition-colors duration-100"
                     >
                       <td className="px-5 py-3.5">
-                        <span className="text-sm font-mono font-semibold text-indigo-600 dark:text-indigo-400">{op.number}</span>
+                        <span className="text-sm font-mono font-semibold text-primary-600 dark:text-primary-400">{op.number}</span>
                         <FiscalModeBadge mode={(op as any).fiscalMode} className="ml-1.5" />
                       </td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300">
-                        {op.customer?.name ?? <span className="text-gray-400 italic">Sin cliente</span>}
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300">
+                        {op.customer?.name ?? <span className="text-slate-400 italic">Sin cliente</span>}
                       </td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 tabular-nums">
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 tabular-nums">
                         {formatDate(op.date)}
                       </td>
-                      <td className="px-5 py-3.5 text-sm text-gray-500 dark:text-slate-400 tabular-nums">
+                      <td className="px-5 py-3.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
                         {op.dueDate ? formatDate(op.dueDate) : '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                      <td className="px-5 py-3.5 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                         {formatCurrency(Number(op.total), op.currency)}
                       </td>
                       <td className="px-5 py-3.5">
-                        <Badge variant={STATUS_VARIANT[op.status] ?? 'default'} dot>
+                        <Badge variant={statusVariant(op.status)} dot>
                           {ORDEN_PEDIDO_STATUSES[op.status as OrdenPedidoStatus] ?? op.status}
                         </Badge>
                       </td>
                       <td className="px-5 py-3.5">
                         {deliveryBadge ? (
-                          <Badge variant={REMITO_DELIVERY_VARIANT[deliveryBadge.status] ?? 'default'} dot>
+                          <Badge variant={statusVariant(deliveryBadge.status)} dot>
                             {deliveryBadge.label}
                           </Badge>
                         ) : (
-                          <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
                         )}
                       </td>
                     </tr>

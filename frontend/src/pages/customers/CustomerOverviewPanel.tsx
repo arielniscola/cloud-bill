@@ -17,9 +17,9 @@ const BUCKETS = [
 function Kpi({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: 'danger' }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs text-gray-500 dark:text-slate-400">{label}</p>
-      <p className={`text-lg font-semibold tabular-nums truncate ${tone === 'danger' ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white'}`}>{value}</p>
-      {hint && <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{hint}</p>}
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p className={`text-base font-semibold tabular-nums truncate ${tone === 'danger' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>{value}</p>
+      {hint && <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{hint}</p>}
     </div>
   );
 }
@@ -40,33 +40,33 @@ export default function CustomerOverviewPanel({ customerId, overview }: { custom
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
       {/* Cuenta corriente */}
-      <div className="lg:col-span-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+      <div className="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-            <Wallet className="w-4 h-4 text-gray-400" /> Cuenta corriente
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <Wallet className="w-4 h-4 text-slate-400" /> Cuenta corriente
           </h2>
-          <Link to={`/current-accounts/${customerId}`} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">Ver movimientos</Link>
+          <Link to={`/current-accounts/${customerId}`} className="text-xs text-primary-600 dark:text-primary-400 hover:underline">Ver movimientos</Link>
         </div>
 
         {!hasCc ? (
-          <p className="text-sm text-gray-500 dark:text-slate-400">Sin saldo ni comprobantes pendientes.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Sin saldo ni comprobantes pendientes.</p>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4">
               <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-slate-400">Saldo</p>
-                {debt.balances.length === 0 ? <p className="text-lg font-semibold text-gray-900 dark:text-white">—</p> : debt.balances.map((b) => (
-                  <p key={b.currency} className={`text-lg font-semibold tabular-nums truncate ${
+                <p className="text-xs text-slate-500 dark:text-slate-400">Saldo</p>
+                {debt.balances.length === 0 ? <p className="text-base font-semibold text-slate-900 dark:text-white">—</p> : debt.balances.map((b) => (
+                  <p key={b.currency} className={`text-base font-semibold tabular-nums truncate ${
                     b.balance > 0.009 ? 'text-red-600 dark:text-red-400'
                       : b.balance < -0.009 ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-gray-900 dark:text-white'}`}>
+                      : 'text-slate-900 dark:text-white'}`}>
                     {formatCurrency(Math.abs(b.balance), b.currency)}
                     {b.balance > 0.009 && <span className="ml-1 text-xs font-medium">debe</span>}
                     {b.balance < -0.009 && <span className="ml-1 text-xs font-medium">a favor</span>}
                   </p>
                 ))}
                 {ars?.creditLimit != null && ars.creditLimit > 0 && (
-                  <p className={`text-xs ${overLimit ? 'text-rose-600 dark:text-rose-400 font-medium' : 'text-gray-400 dark:text-slate-500'}`}>
+                  <p className={`text-xs ${overLimit ? 'text-rose-600 dark:text-rose-400 font-medium' : 'text-slate-400 dark:text-slate-500'}`}>
                     {overLimit && <AlertTriangle className="inline w-3 h-3 mr-0.5 -mt-0.5" />}
                     Límite {formatCurrency(ars.creditLimit, 'ARS')}{overLimit ? ' — excedido' : ''}
                   </p>
@@ -92,23 +92,23 @@ export default function CustomerOverviewPanel({ customerId, overview }: { custom
                 <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1">
                   {BUCKETS.filter((b) => aging[b.key] > 0).map((b) => (
                     <li key={b.key} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-slate-400">
+                      <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                         <span className={`w-2 h-2 rounded-sm ${b.cls}`} />{b.label}
                       </span>
-                      <span className="tabular-nums text-gray-700 dark:text-slate-300">{formatCurrency(aging[b.key], 'ARS')}</span>
+                      <span className="tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(aging[b.key], 'ARS')}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[11px] text-gray-400 dark:text-slate-500">
+                <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
                   {aging.docCount} comprobante{aging.docCount === 1 ? '' : 's'} impago{aging.docCount === 1 ? '' : 's'}
                   {debt.exchangeRate && debt.balances.some((b) => b.currency !== 'ARS') ? ` · USD al dólar del día ($${formatNumber(debt.exchangeRate, 2)})` : ''}
                 </p>
               </div>
             )}
 
-            <p className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700 text-xs text-gray-500 dark:text-slate-400">
+            <p className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
               Demora promedio de pago (12 meses):{' '}
-              <span className="font-medium text-gray-800 dark:text-slate-200">
+              <span className="font-medium text-slate-800 dark:text-slate-200">
                 {debt.avgPaymentDelayDays == null ? 'sin cobros' : debt.avgPaymentDelayDays === 0 ? 'paga a término' : `${debt.avgPaymentDelayDays} días después del vencimiento`}
               </span>
             </p>
@@ -117,9 +117,9 @@ export default function CustomerOverviewPanel({ customerId, overview }: { custom
       </div>
 
       {/* Ventas */}
-      <div className="lg:col-span-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white mb-4">
-          <TrendingUp className="w-4 h-4 text-gray-400" /> Compras de los últimos 12 meses
+      <div className="lg:col-span-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-4">
+          <TrendingUp className="w-4 h-4 text-slate-400" /> Compras de los últimos 12 meses
         </h2>
         <div className="grid grid-cols-3 gap-4 mb-5">
           <Kpi label="Total comprado" value={formatCurrency(sales.net, 'ARS')} hint="Neto de IVA" />

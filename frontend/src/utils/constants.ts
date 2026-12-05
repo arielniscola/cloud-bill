@@ -1,5 +1,6 @@
 import type { RetentionType } from '../types/purchase.types';
 import type { RetentionBase } from '../types/supplier.types';
+import { statusClassMap } from './statusStyles';
 
 export const RETENTION_TYPE_OPTIONS: { value: RetentionType; label: string }[] = [
   { value: 'IIBB',      label: 'IIBB' },
@@ -56,14 +57,7 @@ export const INVOICE_STATUS_OPTIONS = Object.entries(INVOICE_STATUSES).map(
   ([value, label]) => ({ value, label })
 );
 
-export const INVOICE_STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  ISSUED: 'bg-blue-100 text-blue-800',
-  AUTHORIZED: 'bg-violet-100 text-violet-800',
-  PAID: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-  PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800',
-};
+export const INVOICE_STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'ISSUED', 'AUTHORIZED', 'PAID', 'CANCELLED', 'PARTIALLY_PAID']);
 
 export const STOCK_MOVEMENT_TYPES = {
   PURCHASE: 'Compra',
@@ -108,12 +102,7 @@ export const REMITO_STATUS_OPTIONS = Object.entries(REMITO_STATUSES).map(
   ([value, label]) => ({ value, label })
 );
 
-export const REMITO_STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  PARTIALLY_DELIVERED: 'bg-blue-100 text-blue-800',
-  DELIVERED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-};
+export const REMITO_STATUS_COLORS: Record<string, string> = statusClassMap(['PENDING', 'PARTIALLY_DELIVERED', 'DELIVERED', 'CANCELLED']);
 
 export const STOCK_BEHAVIOR_OPTIONS = [
   { value: 'DISCOUNT', label: 'Descontar stock (entrega directa)' },
@@ -133,14 +122,7 @@ export const BUDGET_STATUS_OPTIONS = Object.entries(BUDGET_STATUSES).map(
   ([value, label]) => ({ value, label })
 );
 
-export const BUDGET_STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  SENT: 'bg-blue-100 text-blue-800',
-  ACCEPTED: 'bg-green-100 text-green-800',
-  REJECTED: 'bg-red-100 text-red-800',
-  CONVERTED: 'bg-purple-100 text-purple-800',
-  EXPIRED: 'bg-orange-100 text-orange-800',
-};
+export const BUDGET_STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'CONVERTED', 'EXPIRED']);
 
 export const ORDEN_PEDIDO_STATUSES = {
   DRAFT: 'Borrador',
@@ -155,14 +137,7 @@ export const ORDEN_PEDIDO_STATUS_OPTIONS = Object.entries(ORDEN_PEDIDO_STATUSES)
   ([value, label]) => ({ value, label })
 );
 
-export const ORDEN_PEDIDO_STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  CONFIRMED: 'bg-blue-100 text-blue-800',
-  PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800',
-  PAID: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-  CONVERTED: 'bg-purple-100 text-purple-800',
-};
+export const ORDEN_PEDIDO_STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'CONFIRMED', 'PARTIALLY_PAID', 'PAID', 'CANCELLED', 'CONVERTED']);
 
 export const PAYMENT_METHODS = {
   CASH: 'Efectivo',
@@ -211,14 +186,7 @@ export const CHECK_STATUSES = {
   EGRESADO: 'Egresado',
 } as const;
 
-export const CHECK_STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
-  DEPOSITED: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-  CLEARED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  BOUNCED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-  RETURNED: 'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-300',
-  EGRESADO: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
-};
+export const CHECK_STATUS_COLORS: Record<string, string> = statusClassMap(['PENDING', 'DEPOSITED', 'CLEARED', 'BOUNCED', 'RETURNED', 'EGRESADO'], { PENDING: 'info' });
 
 export const CHECK_STATUS_OPTIONS = Object.entries(CHECK_STATUSES).map(([value, label]) => ({ value, label }));
 

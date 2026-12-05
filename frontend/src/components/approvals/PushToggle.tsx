@@ -50,7 +50,7 @@ export default function PushToggle() {
   if (state === null || state === 'not-configured') return null;
 
   if (state === 'unsupported') {
-    return <span className="text-xs text-gray-400 dark:text-slate-500">Avisos push no disponibles en este navegador</span>;
+    return <span className="text-xs text-slate-400 dark:text-slate-500">Avisos push no disponibles en este navegador</span>;
   }
 
   if (state === 'denied') {

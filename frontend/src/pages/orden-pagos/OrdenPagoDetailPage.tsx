@@ -23,8 +23,8 @@ const RETENTION_BASE_LABELS: Record<string, string> = Object.fromEntries(
 function SkeletonDetail() {
   return (
     <div className="space-y-6 animate-pulse">
-      <Card><div className="h-24 bg-gray-100 dark:bg-slate-700 rounded" /></Card>
-      <Card><div className="h-40 bg-gray-100 dark:bg-slate-700 rounded" /></Card>
+      <Card><div className="h-24 bg-slate-100 dark:bg-slate-700 rounded" /></Card>
+      <Card><div className="h-40 bg-slate-100 dark:bg-slate-700 rounded" /></Card>
     </div>
   );
 }
@@ -131,9 +131,9 @@ export default function OrdenPagoDetailPage() {
 
   if (isLoading) return <SkeletonDetail />;
   if (!op) return (
-    <div className="text-center py-20 text-gray-400">
+    <div className="text-center py-20 text-slate-400">
       <p>Orden de pago no encontrada.</p>
-      <button onClick={() => navigate('/orden-pagos')} className="mt-3 text-indigo-600 hover:underline text-sm">
+      <button onClick={() => navigate('/orden-pagos')} className="mt-3 text-primary-600 hover:underline text-sm">
         Volver al listado
       </button>
     </div>
@@ -197,103 +197,103 @@ export default function OrdenPagoDetailPage() {
           <Card>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Número</p>
-                <p className="text-sm font-mono font-semibold text-indigo-600 dark:text-indigo-400">{op.number}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Número</p>
+                <p className="text-sm font-mono font-semibold text-primary-600 dark:text-primary-400">{op.number}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Fecha</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">{formatDate(op.date)}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Fecha</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">{formatDate(op.date)}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Estado</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Estado</p>
                 <Badge variant={isCancelled ? 'error' : isPaid ? 'success' : 'warning'} dot>
                   {isCancelled ? 'Cancelada' : isPaid ? 'Pagada' : 'Emitida'}
                 </Badge>
               </div>
               <div>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Proveedor</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">{op.supplier?.name ?? '—'}</p>
-                {op.supplier?.cuit && <p className="text-xs text-gray-400 dark:text-slate-500">CUIT: {formatCuit(op.supplier.cuit)}</p>}
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Proveedor</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">{op.supplier?.name ?? '—'}</p>
+                {op.supplier?.cuit && <p className="text-xs text-slate-400 dark:text-slate-500">CUIT: {formatCuit(op.supplier.cuit)}</p>}
               </div>
               <div>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Método de pago</p>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Método de pago</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-white">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</p>
               </div>
               {op.cashRegister && op.paymentMethod !== 'MIXED' && (
                 <div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Caja</p>
-                  <p className="text-sm font-medium text-gray-900 dark:text-white">{op.cashRegister.name}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Caja</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{op.cashRegister.name}</p>
                 </div>
               )}
               {op.reference && op.paymentMethod !== 'MIXED' && (
                 <div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Referencia</p>
-                  <p className="text-sm text-gray-700 dark:text-slate-300">{op.reference}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Referencia</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{op.reference}</p>
                 </div>
               )}
               {op.bank && (
                 <div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Banco</p>
-                  <p className="text-sm text-gray-700 dark:text-slate-300">{op.bank}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Banco</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{op.bank}</p>
                 </div>
               )}
               {op.checkDueDate && (
                 <div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">Venc. cheque</p>
-                  <p className="text-sm text-gray-700 dark:text-slate-300">{formatDate(op.checkDueDate)}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-0.5">Venc. cheque</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{formatDate(op.checkDueDate)}</p>
                 </div>
               )}
             </div>
             {(op.payments?.length ?? 0) > 1 && (
-              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-slate-700">
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-2">Formas de pago</p>
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">Formas de pago</p>
                 <div className="space-y-1.5">
                   {op.payments!.map((p) => (
                     <div key={p.id} className="flex items-center gap-3 text-sm">
-                      <span className="font-medium text-gray-800 dark:text-slate-200 w-44">{OP_PAYMENT_METHOD_LABELS[p.method] ?? p.method}</span>
-                      <span className="text-xs text-gray-400 dark:text-slate-500 flex-1 truncate">
+                      <span className="font-medium text-slate-800 dark:text-slate-200 w-44">{OP_PAYMENT_METHOD_LABELS[p.method] ?? p.method}</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500 flex-1 truncate">
                         {[p.cashRegisterName && `Caja: ${p.cashRegisterName}`, p.bankAccountName && `Cuenta: ${p.bankAccountName}`, p.bank, p.reference].filter(Boolean).join(' · ')}
                         {p.method === 'CHECK' && `${op.cheques?.length ?? 0} cheque${(op.cheques?.length ?? 0) !== 1 ? 's' : ''}`}
                       </span>
-                      <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{formatCurrency(Number(p.amount), op.currency as any)}</span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(Number(p.amount), op.currency as any)}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
             {op.notes && (
-              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-slate-700">
-                <p className="text-xs text-gray-400 dark:text-slate-500 mb-1">Notas</p>
-                <p className="text-sm text-gray-700 dark:text-slate-300">{op.notes}</p>
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+                <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">Notas</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300">{op.notes}</p>
               </div>
             )}
           </Card>
 
           {/* Invoices paid */}
           <Card>
-            <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-4">Facturas pagadas</h3>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Facturas pagadas</h3>
             {(op.items?.length ?? 0) === 0 ? (
-              <div className="rounded-lg border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-indigo-900/10 px-4 py-3 text-sm text-indigo-700 dark:text-indigo-300">
+              <div className="rounded-lg border border-dashed border-primary-300 dark:border-primary-700 bg-primary-50/40 dark:bg-primary-900/10 px-4 py-3 text-sm text-primary-700 dark:text-primary-300">
                 Pago a cuenta — sin facturas imputadas. Queda como saldo a favor en la cuenta corriente del proveedor.
               </div>
             ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/50">
                   <tr>
                     {['Factura', 'Compra', 'Total factura', 'Monto aplicado'].map((h) => (
-                      <th key={h} className={`px-4 py-2 text-xs font-semibold text-gray-400 uppercase ${h.startsWith('Monto') || h.startsWith('Total') ? 'text-right' : 'text-left'}`}>{h}</th>
+                      <th key={h} className={`px-4 py-2 ${h.startsWith('Monto') || h.startsWith('Total') ? 'text-right' : 'text-left'}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {(op.items ?? []).map((item) => (
                     <tr key={item.id}>
                       <td className="px-4 py-2.5">
                         {item.invoice ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-gray-800 dark:text-slate-200">{item.invoice.number}</span>
-                            <span className="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800 px-1 py-0.5 rounded-full">
+                            <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">{item.invoice.number}</span>
+                            <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800 px-1 py-0.5 rounded-full">
                               {item.invoice.type.replace('FACTURA_', 'F').replace('NOTA_DEBITO_', 'ND ').replace('NOTA_CREDITO_', 'NC ')}
                             </span>
                           </div>
@@ -302,7 +302,7 @@ export default function OrdenPagoDetailPage() {
                       <td className="px-4 py-2.5">
                         <button
                           onClick={() => item.purchaseId && navigate(`/purchases/${item.purchaseId}`)}
-                          className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                          className="font-mono text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline"
                         >
                           {item.purchase?.number ?? '—'}
                         </button>
@@ -311,10 +311,10 @@ export default function OrdenPagoDetailPage() {
                         {/* La factura en su moneda (puede no ser la de la OP: FC USD pagada en pesos) */}
                         {item.invoice ? formatCurrency(Number(item.invoice.amount), item.invoice.currency ?? op.currency) : '—'}
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gray-900 dark:text-white">
+                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(Number(item.amount), op.currency)}
                         {item.invoice?.currency && item.invoice.currency !== op.currency && Number(op.exchangeRate) > 0 && (
-                          <p className="text-[11px] font-normal text-gray-400 dark:text-slate-500">
+                          <p className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
                             = {formatCurrency(Number(item.amount) / Number(op.exchangeRate), item.invoice.currency)} · cot. {Number(op.exchangeRate).toLocaleString('es-AR')}
                           </p>
                         )}
@@ -330,16 +330,16 @@ export default function OrdenPagoDetailPage() {
           {/* Ajustes (descuentos / intereses) */}
           {(op.ajustes?.length ?? 0) > 0 && (
             <Card>
-              <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-4">Ajustes</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Ajustes</h3>
               <div className="space-y-1.5">
                 {op.ajustes!.map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700">
-                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${a.type === 'SUMA' ? 'text-amber-700 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-300' : 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 dark:text-emerald-300'}`}>
+                  <div key={a.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${a.type === 'SUMA' ? 'text-amber-700 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-300' : 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 dark:text-emerald-300'}`}>
                       {a.type === 'SUMA' ? 'Interés' : 'Descuento'}
                     </span>
-                    {a.accountCode && <span className="font-mono text-xs text-gray-400">{a.accountCode}</span>}
-                    <span className="text-sm text-gray-700 dark:text-slate-300 truncate">{a.description}</span>
-                    <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white ml-auto">
+                    {a.accountCode && <span className="font-mono text-xs text-slate-400">{a.accountCode}</span>}
+                    <span className="text-sm text-slate-700 dark:text-slate-300 truncate">{a.description}</span>
+                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white ml-auto">
                       {a.type === 'SUMA' ? '+' : '−'} {formatCurrency(Number(a.amount), op.currency)}
                     </span>
                   </div>
@@ -351,23 +351,23 @@ export default function OrdenPagoDetailPage() {
           {/* Retenciones practicadas */}
           {(op.retenciones?.length ?? 0) > 0 && (
             <Card>
-              <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-1">Retenciones</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-white mb-1">Retenciones</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
                 Descontadas del pago. La deuda con el proveedor se cancela igual por el total: lo retenido
                 queda como impuesto a depositar.
               </p>
               <div className="space-y-1.5">
                 {op.retenciones!.map((r) => (
-                  <div key={r.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700">
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full text-violet-700 bg-violet-50 dark:bg-violet-900/20 dark:text-violet-300">
+                  <div key={r.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full text-violet-700 bg-violet-50 dark:bg-violet-900/20 dark:text-violet-300">
                       {RETENTION_TYPE_LABELS[r.type] ?? r.type}
                     </span>
-                    {r.jurisdiction && <span className="text-xs text-gray-500 dark:text-slate-400">{r.jurisdiction}</span>}
-                    <span className="text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+                    {r.jurisdiction && <span className="text-xs text-slate-500 dark:text-slate-400">{r.jurisdiction}</span>}
+                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {formatCurrency(Number(r.baseAmount), op.currency)} s/{RETENTION_BASE_LABELS[r.base] ?? r.base} × {r.percentage}%
                     </span>
-                    {r.certificate && <span className="font-mono text-[11px] text-gray-400">{r.certificate}</span>}
-                    <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white ml-auto">
+                    {r.certificate && <span className="font-mono text-[11px] text-slate-400">{r.certificate}</span>}
+                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white ml-auto">
                       − {formatCurrency(Number(r.amount), op.currency)}
                     </span>
                   </div>
@@ -379,17 +379,17 @@ export default function OrdenPagoDetailPage() {
           {/* Cheques de la orden */}
           {(op.cheques?.length ?? 0) > 0 && (
             <Card>
-              <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-4">Cheques</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Cheques</h3>
               <div className="space-y-1.5">
                 {op.cheques!.map((c) => (
-                  <div key={c.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700">
-                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${c.type === 'EGRESO' ? 'text-indigo-700 bg-indigo-50 dark:bg-indigo-900/20 dark:text-indigo-300' : 'text-purple-700 bg-purple-50 dark:bg-purple-900/20 dark:text-purple-300'}`}>
+                  <div key={c.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${c.type === 'EGRESO' ? 'text-primary-700 bg-primary-50 dark:bg-primary-900/20 dark:text-primary-300' : 'text-purple-700 bg-purple-50 dark:bg-purple-900/20 dark:text-purple-300'}`}>
                       {c.type === 'EGRESO' ? 'Propio' : 'Endosado'}
                     </span>
-                    <span className="font-mono text-xs font-semibold text-gray-800 dark:text-slate-200">{c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}</span>
-                    <span className="text-xs text-gray-500 dark:text-slate-400">{c.bank ?? '—'}</span>
-                    <span className="text-xs text-gray-400 ml-auto tabular-nums">{c.dueDate ? `Vto ${formatDate(c.dueDate)}` : 'Sin vto'}</span>
-                    <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white w-28 text-right">
+                    <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">{c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{c.bank ?? '—'}</span>
+                    <span className="text-xs text-slate-400 ml-auto tabular-nums">{c.dueDate ? `Vto ${formatDate(c.dueDate)}` : 'Sin vto'}</span>
+                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white w-28 text-right">
                       {formatCurrency(Number(c.amount), op.currency)}
                     </span>
                   </div>
@@ -403,15 +403,15 @@ export default function OrdenPagoDetailPage() {
         <div className="space-y-4">
           <Card>
             {(Number(op.retentionAmount) > 0 || Number(op.onAccountAmount ?? 0) > 0) && (
-              <div className="mb-3 pb-3 border-b border-dashed border-gray-200 dark:border-slate-700 space-y-0.5">
+              <div className="mb-3 pb-3 border-b border-dashed border-slate-200 dark:border-slate-700 space-y-0.5">
                 {/* Lo imputado a las facturas es el total menos el excedente */}
-                <p className="text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   Imputado a facturas: {formatCurrency(Number(op.amount) - Number(op.onAccountAmount ?? 0), op.currency)}
                 </p>
                 {Number(op.onAccountAmount ?? 0) > 0 && (
-                  <p className="text-xs text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  <p className="text-xs text-primary-600 dark:text-primary-400 tabular-nums">
                     + Excedente a cuenta: {formatCurrency(Number(op.onAccountAmount), op.currency)}
-                    <span className="block text-[11px] text-gray-400 dark:text-slate-500">
+                    <span className="block text-[11px] text-slate-400 dark:text-slate-500">
                       {op.status === 'PAID'
                         ? 'Registrado como crédito interno a favor en la cuenta del proveedor'
                         : 'Al pagar la orden queda como crédito interno a favor en la cuenta del proveedor'}
@@ -425,30 +425,30 @@ export default function OrdenPagoDetailPage() {
                 )}
               </div>
             )}
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-1">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">
               {Number(op.retentionAmount) > 0 ? 'Neto pagado' : 'Total pagado'}
             </p>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">
+            <p className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
               {formatCurrency(Number(op.amount) - Number(op.retentionAmount ?? 0), op.currency)}
             </p>
             {op.currency === 'USD' && Number(op.exchangeRate) > 1 && (
-              <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400 tabular-nums mt-1">
+              <p className="text-sm font-medium text-primary-600 dark:text-primary-400 tabular-nums mt-1">
                 ≈ {formatCurrency((Number(op.amount) - Number(op.retentionAmount ?? 0)) * Number(op.exchangeRate), 'ARS')} · cotiz. {Number(op.exchangeRate).toLocaleString('es-AR')}
               </p>
             )}
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">{op.currency === 'USD' ? 'Dólares' : 'Pesos argentinos'}</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">{op.currency === 'USD' ? 'Dólares' : 'Pesos argentinos'}</p>
           </Card>
 
           <Card>
-            <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-3">Info. adicional</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">Info. adicional</p>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-slate-400">Emitido por</span>
-                <span className="font-medium text-gray-900 dark:text-white">{op.user?.name ?? '—'}</span>
+                <span className="text-slate-500 dark:text-slate-400">Emitido por</span>
+                <span className="font-medium text-slate-900 dark:text-white">{op.user?.name ?? '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-slate-400">Facturas</span>
-                <span className="font-medium text-gray-900 dark:text-white">{op.items?.length ?? 0}</span>
+                <span className="text-slate-500 dark:text-slate-400">Facturas</span>
+                <span className="font-medium text-slate-900 dark:text-white">{op.items?.length ?? 0}</span>
               </div>
             </div>
           </Card>

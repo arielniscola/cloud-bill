@@ -43,8 +43,8 @@ function MenuTypeCard() {
   return (
     <Card>
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Tipo de menú</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tipo de menú</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Elegí cómo querés ver la navegación principal.
         </p>
       </div>
@@ -55,21 +55,21 @@ function MenuTypeCard() {
           className={clsx(
             'flex items-start gap-3 p-4 rounded-xl border text-left transition-all duration-150',
             menuType === 'sidebar'
-              ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 ring-1 ring-indigo-300'
-              : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 hover:border-gray-300'
+              ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 ring-1 ring-primary-300'
+              : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 hover:border-slate-300'
           )}
         >
           <div className={clsx(
             'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0',
-            menuType === 'sidebar' ? 'bg-indigo-100 dark:bg-indigo-900/40' : 'bg-gray-100 dark:bg-slate-600'
+            menuType === 'sidebar' ? 'bg-primary-100 dark:bg-primary-900/40' : 'bg-slate-100 dark:bg-slate-600'
           )}>
-            <LayoutDashboard className={clsx('w-5 h-5', menuType === 'sidebar' ? 'text-indigo-600' : 'text-gray-400 dark:text-slate-400')} />
+            <LayoutDashboard className={clsx('w-5 h-5', menuType === 'sidebar' ? 'text-primary-600' : 'text-slate-400 dark:text-slate-400')} />
           </div>
           <div>
-            <p className={clsx('text-sm font-medium', menuType === 'sidebar' ? 'text-indigo-800 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300')}>
+            <p className={clsx('text-sm font-medium', menuType === 'sidebar' ? 'text-primary-800 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300')}>
               Sidebar lateral
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Panel fijo o contraíble a la izquierda</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Panel fijo o contraíble a la izquierda</p>
           </div>
         </button>
 
@@ -78,21 +78,21 @@ function MenuTypeCard() {
           className={clsx(
             'flex items-start gap-3 p-4 rounded-xl border text-left transition-all duration-150',
             menuType === 'navbar'
-              ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 ring-1 ring-indigo-300'
-              : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 hover:border-gray-300'
+              ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 ring-1 ring-primary-300'
+              : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 hover:border-slate-300'
           )}
         >
           <div className={clsx(
             'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0',
-            menuType === 'navbar' ? 'bg-indigo-100 dark:bg-indigo-900/40' : 'bg-gray-100 dark:bg-slate-600'
+            menuType === 'navbar' ? 'bg-primary-100 dark:bg-primary-900/40' : 'bg-slate-100 dark:bg-slate-600'
           )}>
-            <AlignJustify className={clsx('w-5 h-5', menuType === 'navbar' ? 'text-indigo-600' : 'text-gray-400 dark:text-slate-400')} />
+            <AlignJustify className={clsx('w-5 h-5', menuType === 'navbar' ? 'text-primary-600' : 'text-slate-400 dark:text-slate-400')} />
           </div>
           <div>
-            <p className={clsx('text-sm font-medium', menuType === 'navbar' ? 'text-indigo-800 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300')}>
+            <p className={clsx('text-sm font-medium', menuType === 'navbar' ? 'text-primary-800 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300')}>
               Navbar superior
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Barra horizontal fija en la parte de arriba</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Barra horizontal fija en la parte de arriba</p>
           </div>
         </button>
       </div>
@@ -106,8 +106,8 @@ function NavColorCard() {
   return (
     <Card>
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Color de la navegación</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Color de la navegación</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Elegí el color del sidebar y la barra superior.
         </p>
       </div>
@@ -122,8 +122,8 @@ function NavColorCard() {
               className={clsx(
                 'flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all duration-150',
                 isActive
-                  ? 'border-indigo-400 ring-1 ring-indigo-400 bg-indigo-50 dark:bg-indigo-900/20'
-                  : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 bg-white dark:bg-slate-700'
+                  ? 'border-primary-400 ring-1 ring-primary-400 bg-primary-50 dark:bg-primary-900/20'
+                  : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 bg-white dark:bg-slate-700'
               )}
             >
               {/* Swatch */}
@@ -135,7 +135,7 @@ function NavColorCard() {
               </span>
               <span className={clsx(
                 'text-sm font-medium',
-                isActive ? 'text-indigo-700 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300'
+                isActive ? 'text-primary-700 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300'
               )}>
                 {t.label}
               </span>
@@ -153,8 +153,8 @@ function DarkModeCard() {
   return (
     <Card>
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Tema de la interfaz</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tema de la interfaz</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Elegí entre el modo claro u oscuro.
         </p>
       </div>
@@ -165,21 +165,21 @@ function DarkModeCard() {
           className={clsx(
             'flex items-start gap-3 p-4 rounded-xl border text-left transition-all duration-150',
             !isDarkMode
-              ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 ring-1 ring-indigo-300'
-              : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 hover:border-gray-300'
+              ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 ring-1 ring-primary-300'
+              : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 hover:border-slate-300'
           )}
         >
           <div className={clsx(
             'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0',
-            !isDarkMode ? 'bg-indigo-100 dark:bg-indigo-900/40' : 'bg-gray-100 dark:bg-slate-600'
+            !isDarkMode ? 'bg-primary-100 dark:bg-primary-900/40' : 'bg-slate-100 dark:bg-slate-600'
           )}>
-            <Sun className={clsx('w-5 h-5', !isDarkMode ? 'text-indigo-600' : 'text-gray-400 dark:text-slate-400')} />
+            <Sun className={clsx('w-5 h-5', !isDarkMode ? 'text-primary-600' : 'text-slate-400 dark:text-slate-400')} />
           </div>
           <div>
-            <p className={clsx('text-sm font-medium', !isDarkMode ? 'text-indigo-800 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300')}>
+            <p className={clsx('text-sm font-medium', !isDarkMode ? 'text-primary-800 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300')}>
               Modo claro
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Fondo blanco, ideal para ambientes con luz</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Fondo blanco, ideal para ambientes con luz</p>
           </div>
         </button>
 
@@ -188,21 +188,21 @@ function DarkModeCard() {
           className={clsx(
             'flex items-start gap-3 p-4 rounded-xl border text-left transition-all duration-150',
             isDarkMode
-              ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 ring-1 ring-indigo-300'
-              : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 hover:border-gray-300'
+              ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 ring-1 ring-primary-300'
+              : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 hover:border-slate-300'
           )}
         >
           <div className={clsx(
             'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0',
-            isDarkMode ? 'bg-indigo-100 dark:bg-indigo-900/40' : 'bg-gray-100 dark:bg-slate-600'
+            isDarkMode ? 'bg-primary-100 dark:bg-primary-900/40' : 'bg-slate-100 dark:bg-slate-600'
           )}>
-            <Moon className={clsx('w-5 h-5', isDarkMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400 dark:text-slate-400')} />
+            <Moon className={clsx('w-5 h-5', isDarkMode ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400 dark:text-slate-400')} />
           </div>
           <div>
-            <p className={clsx('text-sm font-medium', isDarkMode ? 'text-indigo-800 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300')}>
+            <p className={clsx('text-sm font-medium', isDarkMode ? 'text-primary-800 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300')}>
               Modo oscuro
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Fondo oscuro, reduce la fatiga visual</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Fondo oscuro, reduce la fatiga visual</p>
           </div>
         </button>
       </div>
@@ -231,7 +231,7 @@ export default function SettingsPage() {
       />
 
       {/* ── Tab navigation ── */}
-      <div className="flex overflow-x-auto gap-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-1 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex overflow-x-auto gap-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -242,8 +242,8 @@ export default function SettingsPage() {
               className={clsx(
                 'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-150 flex-shrink-0',
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-700 dark:hover:text-white'
+                  ? 'bg-primary-600 text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -254,7 +254,7 @@ export default function SettingsPage() {
       </div>
 
       {/* ── Tab description ── */}
-      <p className="text-xs text-gray-400 dark:text-slate-500 mb-4 ml-0.5">{active.description}</p>
+      <p className="text-xs text-slate-400 dark:text-slate-500 mb-4 ml-0.5">{active.description}</p>
 
       {/* ── Tab content ── */}
       {activeTab === 'general' && (

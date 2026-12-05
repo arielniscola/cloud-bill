@@ -20,7 +20,7 @@ interface Props {
 }
 
 const selectClass =
-  'rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20';
+  'rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20';
 
 /** Historial de egresos de cheques en cartera: qué salió, por qué, quién y cuándo. */
 export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: Props) {
@@ -80,8 +80,8 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-      <div className="flex flex-wrap items-end gap-3 p-4 border-b border-gray-100 dark:border-slate-700">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="flex flex-wrap items-end gap-3 p-4 border-b border-slate-100 dark:border-slate-700">
         <div className="w-full sm:w-72">
           <SearchInput value={search} onChange={setSearch} placeholder="N° de cheque, banco, librador, usuario…" />
         </div>
@@ -94,57 +94,57 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
           <option value="CANCELLED">Anulados</option>
           <option value="">Todos</option>
         </select>
-        <label className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+        <label className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           Desde <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={selectClass} />
         </label>
-        <label className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+        <label className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           Hasta <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={selectClass} />
         </label>
-        <Link to="/cheque-egreso-reasons" className="ml-auto text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">
+        <Link to="/cheque-egreso-reasons" className="ml-auto text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400">
           Administrar motivos
         </Link>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-gray-400">
+          <thead className="bg-slate-50 dark:bg-slate-800/60">
             <tr>
-              <th className="px-4 py-2.5 text-left font-semibold">Fecha</th>
-              <th className="px-4 py-2.5 text-left font-semibold">Cheque</th>
-              <th className="px-4 py-2.5 text-left font-semibold">Librador / cliente</th>
-              <th className="px-4 py-2.5 text-left font-semibold">Entregado a</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Importe</th>
-              <th className="px-4 py-2.5 text-left font-semibold">Motivo</th>
-              <th className="px-4 py-2.5 text-left font-semibold">Egresado por</th>
+              <th className="px-4 py-2.5 text-left">Fecha</th>
+              <th className="px-4 py-2.5 text-left">Cheque</th>
+              <th className="px-4 py-2.5 text-left">Librador / cliente</th>
+              <th className="px-4 py-2.5 text-left">Entregado a</th>
+              <th className="px-4 py-2.5 text-right">Importe</th>
+              <th className="px-4 py-2.5 text-left">Motivo</th>
+              <th className="px-4 py-2.5 text-left">Egresado por</th>
               <th className="px-4 py-2.5" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
             {loading && rows.length === 0 ? (
-              <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+              <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">No hay egresos de cartera.</td></tr>
+              <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">No hay egresos de cartera.</td></tr>
             ) : rows.map((e) => {
               const cancelled = e.status === 'CANCELLED';
               return (
                 <tr key={e.id} className={clsx(cancelled && 'opacity-60')}>
-                  <td className="px-4 py-2.5 whitespace-nowrap text-gray-700 dark:text-slate-300">{formatDate(e.date)}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-300">{formatDate(e.date)}</td>
                   <td className="px-4 py-2.5">
-                    <span className={clsx('font-mono text-xs font-semibold text-gray-900 dark:text-white', cancelled && 'line-through')}>
+                    <span className={clsx('font-mono text-xs font-semibold text-slate-900 dark:text-white', cancelled && 'line-through')}>
                       {e.checkNumber ? formatChequeNumber(e.checkNumber) : '(sin N°)'}
                     </span>
-                    <span className="block text-xs text-gray-400 dark:text-slate-500">
+                    <span className="block text-xs text-slate-400 dark:text-slate-500">
                       {[e.bank, e.source === 'RECIBO' ? `Cobranza ${e.sourceNumber ?? ''}` : e.sourceNumber].filter(Boolean).join(' · ')}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-gray-700 dark:text-slate-300">{e.holder ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-gray-700 dark:text-slate-300">{e.recipientName ?? <span className="text-gray-400">—</span>}</td>
-                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap text-gray-900 dark:text-white">
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{e.holder ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{e.recipientName ?? <span className="text-slate-400">—</span>}</td>
+                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap text-slate-900 dark:text-white">
                     {formatCurrency(e.amount, (e.currency as 'ARS' | 'USD') ?? 'ARS')}
                   </td>
                   <td className="px-4 py-2.5">
-                    <span className="font-medium text-gray-800 dark:text-slate-200">{e.reasonName}</span>
-                    {e.notes && <span className="block max-w-xs truncate text-xs text-gray-500 dark:text-slate-400" title={e.notes}>{e.notes}</span>}
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{e.reasonName}</span>
+                    {e.notes && <span className="block max-w-xs truncate text-xs text-slate-500 dark:text-slate-400" title={e.notes}>{e.notes}</span>}
                     {cancelled && (
                       <span className="block text-xs text-red-600 dark:text-red-400">
                         Anulado{e.cancelledBy?.name ? ` por ${e.cancelledBy.name}` : ''}{e.cancelledAt ? ` el ${formatDate(e.cancelledAt)}` : ''}
@@ -153,8 +153,8 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
                     )}
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
-                    <span className="text-gray-800 dark:text-slate-200">{e.user.name}</span>
-                    <span className="block text-xs text-gray-400 dark:text-slate-500">{formatDateTime(e.createdAt)}</span>
+                    <span className="text-slate-800 dark:text-slate-200">{e.user.name}</span>
+                    <span className="block text-xs text-slate-400 dark:text-slate-500">{formatDateTime(e.createdAt)}</span>
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     {canCancel && !cancelled && (
@@ -162,7 +162,7 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
                         type="button"
                         onClick={() => setCancelTarget(e)}
                         title="Anular egreso y devolver el cheque a cartera"
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-gray-500 hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-900/20"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-900/20"
                       >
                         <Undo2 className="h-3.5 w-3.5" /> Anular
                       </button>
@@ -176,7 +176,7 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
       </div>
 
       {total > 0 && (
-        <div className="border-t border-gray-100 dark:border-slate-700 px-4 py-3">
+        <div className="border-t border-slate-100 dark:border-slate-700 px-4 py-3">
           <Pagination page={page} totalPages={totalPages} limit={limit} total={total} onPageChange={setPage} onLimitChange={(l) => { setLimit(l); setPage(1); }} />
         </div>
       )}
@@ -184,15 +184,15 @@ export default function EgresosCarteraTab({ reloadKey, canCancel, onChanged }: P
       <Modal isOpen={!!cancelTarget} onClose={() => setCancelTarget(null)} title="Anular egreso" size="md">
         {cancelTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-slate-300">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               El cheque <span className="font-mono font-semibold">{cancelTarget.checkNumber ? formatChequeNumber(cancelTarget.checkNumber) : ''}</span> por{' '}
               <span className="font-semibold">{formatCurrency(cancelTarget.amount, (cancelTarget.currency as 'ARS' | 'USD') ?? 'ARS')}</span> vuelve a cartera.
               El egreso queda en el historial como anulado.
             </p>
             <div>
-              <label htmlFor="cancel-reason" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Motivo de la anulación (opcional)</label>
+              <label htmlFor="cancel-reason" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Motivo de la anulación (opcional)</label>
               <input id="cancel-reason" value={cancelReason} maxLength={300} onChange={(ev) => setCancelReason(ev.target.value)}
-                className="block w-full rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 px-3 py-2 text-sm" />
+                className="block w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 px-3 py-2 text-sm" />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCancelTarget(null)}>Volver</Button>

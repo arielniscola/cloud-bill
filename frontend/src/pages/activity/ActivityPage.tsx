@@ -23,7 +23,7 @@ const ACTION_COLORS: Record<ActivityAction, string> = {
   CREATE:   'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-800',
   UPDATE:   'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-500/10 dark:border-blue-800',
   DELETE:   'text-red-600 bg-red-50 border-red-200 dark:text-red-400 dark:bg-red-500/10 dark:border-red-800',
-  PAYMENT:  'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-400 dark:bg-indigo-500/10 dark:border-indigo-800',
+  PAYMENT:  'text-primary-700 bg-primary-50 border-primary-200 dark:text-primary-400 dark:bg-primary-500/10 dark:border-primary-800',
   CANCEL:   'text-orange-700 bg-orange-50 border-orange-200 dark:text-orange-400 dark:bg-orange-500/10 dark:border-orange-800',
   TRANSFER: 'text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-400 dark:bg-purple-500/10 dark:border-purple-800',
 };
@@ -104,7 +104,7 @@ interface UserOption {
 }
 
 const inputCls =
-  'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors';
+  'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors';
 
 export default function ActivityPage() {
   const navigate = useNavigate();
@@ -207,11 +207,11 @@ export default function ActivityPage() {
         const d = new Date(log.createdAt);
         return (
           <div className="whitespace-nowrap">
-            <div className="flex items-center gap-1.5 text-gray-600 dark:text-slate-300">
-              <Clock className="w-3 h-3 text-gray-300 dark:text-slate-600 flex-shrink-0" />
+            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <Clock className="w-3 h-3 text-slate-300 dark:text-slate-600 flex-shrink-0" />
               <span className="text-sm">{d.toLocaleDateString('es-AR')}</span>
             </div>
-            <p className="text-xs text-gray-400 dark:text-slate-500 ml-[18px]">
+            <p className="text-xs text-slate-400 dark:text-slate-500 ml-[18px]">
               {d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
@@ -223,9 +223,9 @@ export default function ActivityPage() {
       header: 'Usuario',
       render: (log) => (
         <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{log.user?.name ?? '—'}</p>
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{log.user?.name ?? '—'}</p>
           {log.user?.email && (
-            <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{log.user.email}</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{log.user.email}</p>
           )}
         </div>
       ),
@@ -247,14 +247,14 @@ export default function ActivityPage() {
         const label = ENTITY_LABELS[log.entity] ?? log.entity;
         return (
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-mono bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
+            <span className="text-xs font-mono bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
               {label}
             </span>
             {route && (
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); navigate(route(log.entityId)); }}
-                className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                className="text-primary-500 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                 title="Ver entidad"
               >
                 <ExternalLink className="w-3 h-3" />
@@ -269,7 +269,7 @@ export default function ActivityPage() {
       header: 'Descripción',
       render: (log) => (
         <div className="min-w-0">
-          <p className="text-sm text-gray-600 dark:text-slate-300 truncate max-w-[300px]" title={log.description}>{log.description}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300 truncate max-w-[300px]" title={log.description}>{log.description}</p>
           {(() => {
             // Ediciones: lo que cambió, campo por campo (antes → después).
             const changes = log.metadata?.changes as Record<string, { from: unknown; to: unknown }> | undefined;
@@ -277,10 +277,10 @@ export default function ActivityPage() {
             return (
               <ul className="mt-1 space-y-0.5">
                 {Object.entries(changes).map(([field, c]) => (
-                  <li key={field} className="text-xs text-gray-500 dark:text-slate-400">
+                  <li key={field} className="text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-medium">{FIELD_LABELS[field] ?? field}:</span>{' '}
-                    <span className="text-gray-400 dark:text-slate-500 line-through">{formatChangeValue(c.from)}</span>{' → '}
-                    <span className="text-gray-700 dark:text-slate-200">{formatChangeValue(c.to)}</span>
+                    <span className="text-slate-400 dark:text-slate-500 line-through">{formatChangeValue(c.from)}</span>{' → '}
+                    <span className="text-slate-700 dark:text-slate-200">{formatChangeValue(c.to)}</span>
                   </li>
                 ))}
               </ul>
@@ -288,10 +288,10 @@ export default function ActivityPage() {
           })()}
           {log.metadata && Object.keys(log.metadata).filter((k) => k !== 'changes').length > 0 && (
             <details className="mt-1">
-              <summary className="text-[10px] text-gray-400 dark:text-slate-500 cursor-pointer hover:text-gray-600 dark:hover:text-slate-400">
+              <summary className="text-[11px] text-slate-400 dark:text-slate-500 cursor-pointer hover:text-slate-600 dark:hover:text-slate-400">
                 Metadata
               </summary>
-              <pre className="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5 whitespace-pre-wrap max-w-[300px] break-all">
+              <pre className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 whitespace-pre-wrap max-w-[300px] break-all">
                 {JSON.stringify(log.metadata, null, 2)}
               </pre>
             </details>
@@ -381,7 +381,7 @@ export default function ActivityPage() {
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-sm text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 transition-colors px-3 py-2"
+              className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors px-3 py-2"
             >
               Limpiar filtros
             </button>

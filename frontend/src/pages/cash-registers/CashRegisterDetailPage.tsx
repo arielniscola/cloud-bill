@@ -39,12 +39,12 @@ function CompactDateInput({ label, value, onChange }: {
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-xs text-gray-400 dark:text-slate-500 whitespace-nowrap">{label}</span>
+      <span className="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">{label}</span>
       <input
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="text-xs rounded-lg border border-gray-200 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 focus:outline-none"
+        className="text-xs rounded-lg border border-slate-200 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:outline-none"
       />
     </div>
   );
@@ -59,7 +59,7 @@ function CompactSelect({ value, onChange, options }: {
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="text-xs rounded-lg border border-gray-200 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 focus:outline-none"
+      className="text-xs rounded-lg border border-slate-200 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:outline-none"
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label}</option>
@@ -77,24 +77,24 @@ function StatCard({ icon, label, value, color = 'gray', isLoading }: {
   isLoading?: boolean;
 }) {
   const bg: Record<string, string> = {
-    gray:  'bg-gray-100 dark:bg-slate-700',
+    gray:  'bg-slate-100 dark:bg-slate-700',
     green: 'bg-emerald-50 dark:bg-emerald-900/30',
     red:   'bg-red-50 dark:bg-red-900/30',
-    indigo:'bg-indigo-50 dark:bg-indigo-900/30',
+    indigo:'bg-primary-50 dark:bg-primary-900/30',
     blue:  'bg-blue-50 dark:bg-blue-900/30',
   };
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
       <div className="flex items-center gap-3">
         <div className={`w-9 h-9 rounded-lg ${bg[color]} flex items-center justify-center flex-shrink-0`}>
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-gray-400 dark:text-slate-500">{label}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{label}</p>
           {isLoading ? (
-            <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20 mt-1 animate-pulse" />
+            <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20 mt-1 animate-pulse" />
           ) : (
-            <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">{value}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">{value}</p>
           )}
         </div>
       </div>
@@ -108,10 +108,10 @@ function PageSkeleton() {
     <div className="animate-pulse space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 h-20" />
+          <div key={i} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 h-20" />
         ))}
       </div>
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl h-64" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl h-64" />
     </div>
   );
 }
@@ -446,10 +446,10 @@ export default function CashRegisterDetailPage() {
         const dt = new Date(mov.createdAt);
         return (
           <div>
-            <p className="text-sm text-gray-800 dark:text-slate-200 tabular-nums">
+            <p className="text-sm text-slate-800 dark:text-slate-200 tabular-nums">
               {dt.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 tabular-nums">
+            <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
               {dt.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
@@ -462,9 +462,9 @@ export default function CashRegisterDetailPage() {
       render: (mov) => (
         <div>
           {mov.currentAccount?.customer?.name && (
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{mov.currentAccount.customer.name}</p>
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{mov.currentAccount.customer.name}</p>
           )}
-          <p className={`text-xs ${mov.currentAccount?.customer?.name ? 'text-gray-400 dark:text-slate-500' : 'text-sm text-gray-700 dark:text-slate-300'}`}>
+          <p className={`text-xs ${mov.currentAccount?.customer?.name ? 'text-slate-400 dark:text-slate-500' : 'text-sm text-slate-700 dark:text-slate-300'}`}>
             {mov.description}
           </p>
         </div>
@@ -475,18 +475,18 @@ export default function CashRegisterDetailPage() {
       header: 'Comprobante',
       render: (mov) =>
         mov.invoice || mov.cashMovement ? (
-          <span className="text-xs font-mono font-semibold bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300 px-2 py-0.5 rounded-md">
+          <span className="text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-lg">
             {mov.invoice?.number ?? mov.cashMovement?.number}
           </span>
         ) : (
-          <span className="text-gray-300 dark:text-slate-600">—</span>
+          <span className="text-slate-300 dark:text-slate-600">—</span>
         ),
     },
     {
       key: 'type',
       header: 'Tipo',
       render: (mov) => mov.cashMovement?.status === 'CANCELLED' ? (
-        <span className="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 border-gray-200 dark:border-slate-600">
+        <span className="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600">
           Anulado
         </span>
       ) : (
@@ -508,7 +508,7 @@ export default function CashRegisterDetailPage() {
         <span
           className={`text-sm font-semibold tabular-nums ${
             mov.cashMovement?.status === 'CANCELLED'
-              ? 'line-through text-gray-400 dark:text-slate-500'
+              ? 'line-through text-slate-400 dark:text-slate-500'
               : mov.type === 'CREDIT' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
           }`}
         >
@@ -528,7 +528,7 @@ export default function CashRegisterDetailPage() {
               title="Imprimir comprobante"
               onClick={() => printCashMovement(mov.cashMovement!.id)}
               disabled={printingId === mov.cashMovement.id}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-500 dark:hover:text-indigo-400 dark:hover:bg-indigo-900/30 transition-colors disabled:opacity-50"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:text-slate-500 dark:hover:text-primary-400 dark:hover:bg-primary-900/30 transition-colors disabled:opacity-50"
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -547,7 +547,7 @@ export default function CashRegisterDetailPage() {
                 type="button"
                 title="Anular"
                 onClick={() => setCancelTarget(mov)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-red-900/30 transition-colors"
               >
                 <XCircle className="w-4 h-4" />
               </button>
@@ -566,10 +566,10 @@ export default function CashRegisterDetailPage() {
         const dt = new Date(c.closedAt);
         return (
           <div>
-            <p className="text-sm text-gray-800 dark:text-slate-200 tabular-nums">
+            <p className="text-sm text-slate-800 dark:text-slate-200 tabular-nums">
               {dt.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
             </p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 tabular-nums">
+            <p className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
               {dt.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
@@ -580,7 +580,7 @@ export default function CashRegisterDetailPage() {
       key: 'period',
       header: 'Período',
       render: (c) => (
-        <span className="text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 px-2 py-0.5 rounded-md whitespace-nowrap">
+        <span className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-lg whitespace-nowrap">
           {c.fromDate ? formatDate(c.fromDate) : 'Inicio'} → {formatDate(c.closedAt)}
         </span>
       ),
@@ -589,7 +589,7 @@ export default function CashRegisterDetailPage() {
       key: 'movementsCount',
       header: 'Movimientos',
       render: (c) => (
-        <span className="text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 px-2.5 py-0.5 rounded-full">
+        <span className="text-xs font-semibold bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 px-2.5 py-0.5 rounded-full">
           {c.movementsCount}
         </span>
       ),
@@ -612,7 +612,7 @@ export default function CashRegisterDetailPage() {
             −{formatCurrency(c.totalOut)}
           </span>
         ) : (
-          <span className="text-gray-300 dark:text-slate-600">—</span>
+          <span className="text-slate-300 dark:text-slate-600">—</span>
         ),
     },
     {
@@ -633,9 +633,9 @@ export default function CashRegisterDetailPage() {
       header: 'Realizado por',
       render: (c) =>
         c.user?.name ? (
-          <span className="text-sm text-gray-700 dark:text-slate-300">{c.user.name}</span>
+          <span className="text-sm text-slate-700 dark:text-slate-300">{c.user.name}</span>
         ) : (
-          <span className="text-gray-300 dark:text-slate-600">—</span>
+          <span className="text-slate-300 dark:text-slate-600">—</span>
         ),
     },
     {
@@ -643,9 +643,9 @@ export default function CashRegisterDetailPage() {
       header: 'Observaciones',
       render: (c) =>
         c.notes ? (
-          <span className="text-xs text-gray-500 dark:text-slate-400">{c.notes}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{c.notes}</span>
         ) : (
-          <span className="text-gray-300 dark:text-slate-600">—</span>
+          <span className="text-slate-300 dark:text-slate-600">—</span>
         ),
     },
     {
@@ -655,7 +655,7 @@ export default function CashRegisterDetailPage() {
         <button
           type="button"
           onClick={() => navigate(`/cash-registers/${id}/closes/${c.id}`)}
-          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 whitespace-nowrap"
+          className="text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 whitespace-nowrap"
         >
           Ver detalle
         </button>
@@ -722,7 +722,7 @@ export default function CashRegisterDetailPage() {
           value={preview ? formatCurrency(preview.totalOut) : '—'}
         />
         <StatCard
-          icon={<TrendingUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+          icon={<TrendingUp className="w-4 h-4 text-primary-600 dark:text-primary-400" />}
           label="Neto (período)"
           color="indigo"
           isLoading={isLoadingPreview}
@@ -737,10 +737,10 @@ export default function CashRegisterDetailPage() {
       </div>
 
       {/* Movimientos */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden mb-6">
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden mb-6">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Movimientos</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Movimientos</h3>
             <div className="flex items-center gap-2 flex-wrap">
               <CompactDateInput
                 label="Desde"
@@ -775,7 +775,7 @@ export default function CashRegisterDetailPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition-colors"
+                  className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 font-medium transition-colors"
                 >
                   Limpiar
                 </button>
@@ -802,9 +802,9 @@ export default function CashRegisterDetailPage() {
       </div>
 
       {/* Historial de cierres */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Historial de cierres</h3>
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Historial de cierres</h3>
         </div>
         <DataTable
           columns={closeColumns}
@@ -844,7 +844,7 @@ export default function CashRegisterDetailPage() {
                       ? t === 'OUT'
                         ? 'border-red-400 bg-red-50 text-red-700 dark:bg-red-900/30 dark:border-red-500 dark:text-red-300'
                         : 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:border-emerald-500 dark:text-emerald-300'
-                      : 'border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700/50'
+                      : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                   }`}
                 >
                   {t === 'OUT' ? <ArrowDownCircle className="w-4 h-4" /> : <ArrowUpCircle className="w-4 h-4" />}
@@ -876,7 +876,7 @@ export default function CashRegisterDetailPage() {
               <button
                 type="button"
                 onClick={() => setNewReasonName('')}
-                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300"
               >
                 <Plus className="w-3.5 h-3.5" /> Nuevo motivo
               </button>
@@ -932,12 +932,12 @@ export default function CashRegisterDetailPage() {
             onChange={(e) => setCashNotes(e.target.value)}
           />
 
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={printAfterSave}
               onChange={(e) => setPrintAfterSave(e.target.checked)}
-              className="rounded border-gray-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+              className="rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500"
             />
             Imprimir comprobante al guardar ({printFormat === 'THERMAL_80MM' ? 'ticket 80mm' : 'A4'})
           </label>
@@ -972,15 +972,15 @@ export default function CashRegisterDetailPage() {
       >
         {isLoadingModalPreview ? (
           <div className="py-10 flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-indigo-200 dark:border-indigo-800 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin" />
-            <p className="text-sm text-gray-500 dark:text-slate-400">Calculando totales...</p>
+            <div className="w-8 h-8 border-2 border-primary-200 dark:border-primary-800 border-t-primary-600 dark:border-t-primary-400 rounded-full animate-spin" />
+            <p className="text-sm text-slate-500 dark:text-slate-400">Calculando totales...</p>
           </div>
         ) : closeModalPreview ? (
           <div className="space-y-4">
             {/* Period label */}
-            <div className="text-xs text-gray-500 dark:text-slate-400 bg-gray-50 dark:bg-slate-700/50 rounded-lg px-3 py-2 border border-gray-100 dark:border-slate-600">
+            <div className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 rounded-lg px-3 py-2 border border-slate-100 dark:border-slate-600">
               Período:{' '}
-              <span className="font-medium text-gray-700 dark:text-slate-300">
+              <span className="font-medium text-slate-700 dark:text-slate-300">
                 {closeModalPreview.fromDate
                   ? `desde ${formatDateTime(closeModalPreview.fromDate)}`
                   : 'desde el inicio'}
@@ -991,18 +991,18 @@ export default function CashRegisterDetailPage() {
             {/* Stats grid */}
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-xl p-3 text-center">
-                <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Movimientos</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Movimientos</p>
                 <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{closeModalPreview.movementsCount}</p>
               </div>
               <div className="bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800 rounded-xl p-3 text-center">
-                <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Ingresos</p>
-                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ingresos</p>
+                <p className="text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {formatCurrency(closeModalPreview.totalIn)}
                 </p>
               </div>
               <div className="bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 rounded-xl p-3 text-center">
-                <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Egresos</p>
-                <p className="text-lg font-bold text-red-700 dark:text-red-400 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Egresos</p>
+                <p className="text-base font-bold text-red-700 dark:text-red-400 tabular-nums">
                   {formatCurrency(closeModalPreview.totalOut)}
                 </p>
               </div>
@@ -1013,9 +1013,9 @@ export default function CashRegisterDetailPage() {
                     : 'bg-red-100 dark:bg-red-900/40 border-red-200 dark:border-red-800'
                 }`}
               >
-                <p className="text-xs text-gray-500 dark:text-slate-400 mb-1">Neto</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Neto</p>
                 <p
-                  className={`text-lg font-bold tabular-nums ${
+                  className={`text-base font-bold tabular-nums ${
                     closeModalPreview.netTotal >= 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'
                   }`}
                 >

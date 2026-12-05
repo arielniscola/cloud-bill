@@ -13,6 +13,7 @@ import { MODULE_LABELS } from '../../types/company.types';
 import { useCompanyStore } from '../../stores/company.store';
 import { formatDate } from '../../utils/formatters';
 import { PLAN_LABELS, PLAN_COLORS, PLAN_NAMES, type PlanName } from '../../utils/planFeatures';
+import { PageHeader } from '../../components/shared';
 
 const DEFAULT_COMPANY_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -40,9 +41,9 @@ function modulesSummary(enabledModules: string[]): string {
 
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3">
-      <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums leading-none">{value}</p>
-      <p className="text-xs text-gray-500 dark:text-slate-400 mt-1.5">{label}</p>
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
+      <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums leading-none">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{label}</p>
     </div>
   );
 }
@@ -123,18 +124,17 @@ export default function CompaniesPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Empresas</h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
-            Todas las empresas de la plataforma
-          </p>
-        </div>
-        <Button onClick={() => navigate('/companies/new')} className="flex-shrink-0">
-          <Plus className="w-4 h-4 mr-1.5" />
-          Nueva empresa
-        </Button>
-      </div>
+      <PageHeader
+        className=""
+        title="Empresas"
+        subtitle="Todas las empresas de la plataforma"
+        actions={
+          <Button onClick={() => navigate('/companies/new')}>
+            <Plus className="w-4 h-4" />
+            Nueva empresa
+          </Button>
+        }
+      />
 
       {/* Resumen */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -147,19 +147,19 @@ export default function CompaniesPage() {
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row gap-2.5">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nombre, CUIT o email…"
-            className="block w-full rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm py-2 pl-9 pr-9 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            className="block w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm py-2 pl-9 pr-9 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
               aria-label="Limpiar búsqueda"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -180,35 +180,35 @@ export default function CompaniesPage() {
       </div>
 
       {/* Listado */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         {isLoading ? (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {[1, 2, 3].map(i => (
               <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-slate-700 flex-shrink-0" />
+                <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex-shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-40" />
-                  <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-56" />
+                  <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-40" />
+                  <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-56" />
                 </div>
               </div>
             ))}
           </div>
         ) : companies.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Building2 className="w-12 h-12 text-gray-300 dark:text-slate-600 mb-3" />
-            <p className="text-gray-500 dark:text-slate-400 text-sm">No hay empresas registradas</p>
+            <Building2 className="w-12 h-12 text-slate-300 dark:text-slate-600 mb-3" />
+            <p className="text-slate-500 dark:text-slate-400 text-sm">No hay empresas registradas</p>
             <Button className="mt-4" onClick={() => navigate('/companies/new')}>Crear primera empresa</Button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <SlidersHorizontal className="w-10 h-10 text-gray-300 dark:text-slate-600 mb-3" />
-            <p className="text-gray-500 dark:text-slate-400 text-sm">
+            <SlidersHorizontal className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-3" />
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
               Ninguna empresa coincide con los filtros
             </p>
             <Button variant="secondary" className="mt-4" onClick={clearFilters}>Limpiar filtros</Button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {filtered.map(company => {
               const planKey = company.plan as PlanName;
               const planColors = PLAN_COLORS[planKey];
@@ -219,8 +219,8 @@ export default function CompaniesPage() {
                   key={company.id}
                   className={clsx(
                     'flex items-center gap-4 px-5 py-3.5 transition-colors',
-                    'hover:bg-gray-50/50 dark:hover:bg-slate-700/30',
-                    !company.isActive && 'bg-gray-50/40 dark:bg-slate-900/20'
+                    'hover:bg-slate-50/50 dark:hover:bg-slate-700/30',
+                    !company.isActive && 'bg-slate-50/40 dark:bg-slate-900/20'
                   )}
                 >
                   {/* Logo */}
@@ -228,15 +228,15 @@ export default function CompaniesPage() {
                     className={clsx(
                       'w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden',
                       company.logoUrl
-                        ? 'bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600'
-                        : 'bg-indigo-100 dark:bg-indigo-900/30',
+                        ? 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600'
+                        : 'bg-primary-100 dark:bg-primary-900/30',
                       !company.isActive && 'opacity-50 grayscale'
                     )}
                   >
                     {company.logoUrl ? (
                       <img src={company.logoUrl} alt="" className="w-full h-full object-contain" />
                     ) : (
-                      <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                      <Building2 className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                     )}
                   </div>
 
@@ -248,30 +248,30 @@ export default function CompaniesPage() {
                         className={clsx(
                           'text-sm font-semibold truncate transition-colors',
                           company.isActive
-                            ? 'text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400'
-                            : 'text-gray-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400'
+                            ? 'text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400'
                         )}
                       >
                         {company.name}
                       </Link>
                       <span className={clsx(
-                        'inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border',
+                        'inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full border',
                         planColors?.bg, planColors?.text, planColors?.border
                       )}>
                         <Crown className="w-2.5 h-2.5" />
                         {PLAN_LABELS[planKey] ?? company.plan}
                       </span>
                       {!company.isActive && (
-                        <span className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded-full border bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800">
+                        <span className="inline-flex items-center text-[11px] font-semibold px-1.5 py-0.5 rounded-full border bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800">
                           Inactiva
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-gray-400 dark:text-slate-500">
+                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400 dark:text-slate-500">
                       {company.cuit && (
                         <>
                           <span className="tabular-nums">CUIT {company.cuit}</span>
-                          <span className="text-gray-200 dark:text-slate-700">·</span>
+                          <span className="text-slate-200 dark:text-slate-700">·</span>
                         </>
                       )}
                       <span className="truncate">{modulesSummary(company.enabledModules)}</span>
@@ -281,21 +281,21 @@ export default function CompaniesPage() {
                   {/* Métricas */}
                   <div className="hidden md:flex items-center gap-5 flex-shrink-0">
                     <div className="flex items-center gap-1.5" title="Usuarios activos">
-                      <Users className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-                      <span className="text-xs text-gray-600 dark:text-slate-300 tabular-nums">
+                      <Users className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+                      <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                         {company.usersCount ?? '—'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5" title="Facturas emitidas este mes">
-                      <FileText className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-                      <span className="text-xs text-gray-600 dark:text-slate-300 tabular-nums">
+                      <FileText className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+                      <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                         {company.invoicesThisMonth ?? '—'}
                       </span>
                     </div>
                   </div>
 
                   {/* Alta */}
-                  <span className="hidden xl:block text-xs text-gray-400 dark:text-slate-500 tabular-nums flex-shrink-0">
+                  <span className="hidden xl:block text-xs text-slate-400 dark:text-slate-500 tabular-nums flex-shrink-0">
                     {formatDate(company.createdAt)}
                   </span>
 
@@ -303,14 +303,14 @@ export default function CompaniesPage() {
                   <div className="flex items-center gap-1 flex-shrink-0">
                     <button
                       onClick={() => handleEnter(company)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
                       title={`Trabajar en ${company.name}`}
                     >
                       <LogIn className="w-3.5 h-3.5" />
                     </button>
                     <Link
                       to={`/companies/${company.id}/edit`}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
                       title="Editar"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export default function CompaniesPage() {
                     <button
                       onClick={() => setDeleteId(company.id)}
                       disabled={isDefault}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       title={isDefault ? 'La empresa principal no se puede eliminar' : 'Eliminar'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -331,13 +331,13 @@ export default function CompaniesPage() {
         )}
 
         {!isLoading && isFiltering && filtered.length > 0 && (
-          <div className="px-5 py-2.5 bg-gray-50/60 dark:bg-slate-900/30 border-t border-gray-100 dark:border-slate-700/60 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-slate-400">
+          <div className="px-5 py-2.5 bg-slate-50/60 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {filtered.length} de {companies.length} empresas
             </span>
             <button
               onClick={clearFilters}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
             >
               Limpiar filtros
             </button>

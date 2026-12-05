@@ -104,16 +104,16 @@ const BarcodeProductInput = forwardRef<BarcodeProductInputHandle, BarcodeProduct
     };
 
     return (
-      <div className="flex items-start gap-4 p-3 bg-indigo-50/60 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 rounded-lg">
-        <Barcode className="w-5 h-5 text-indigo-400 mt-2 flex-shrink-0" />
+      <div className="flex items-start gap-4 p-3 bg-primary-50/60 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800 rounded-lg">
+        <Barcode className="w-5 h-5 text-primary-400 mt-2 flex-shrink-0" />
 
         <div className="flex-1 min-w-0">
-          <label className="block text-xs font-semibold text-indigo-700 dark:text-indigo-400 uppercase tracking-wide mb-1.5">
+          <label className="block text-xs font-semibold text-primary-700 dark:text-primary-400 uppercase tracking-wide mb-1.5">
             Lector de código de barras
-            <kbd className="ml-2 text-[10px] font-mono normal-case font-normal text-indigo-400 dark:text-indigo-500 bg-indigo-100 dark:bg-indigo-900/40 px-1 py-0.5 rounded border border-indigo-200 dark:border-indigo-700 leading-none">
+            <kbd className="ml-2 text-[11px] font-mono normal-case font-normal text-primary-400 dark:text-primary-500 bg-primary-100 dark:bg-primary-900/40 px-1 py-0.5 rounded border border-primary-200 dark:border-primary-700 leading-none">
               Ctrl+B
             </kbd>
-            <span className="ml-2 text-[10px] font-mono normal-case font-normal text-indigo-400 dark:text-indigo-500">
+            <span className="ml-2 text-[11px] font-mono normal-case font-normal text-primary-400 dark:text-primary-500">
               Tip: <span className="font-semibold">N*código</span> agrega N unidades
             </span>
           </label>
@@ -132,7 +132,7 @@ const BarcodeProductInput = forwardRef<BarcodeProductInputHandle, BarcodeProduct
                 ? 'border-green-400 bg-green-50 focus:border-green-500 focus:ring-green-500/20'
                 : status === 'notfound'
                 ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/20'
-                : 'border-indigo-200 bg-white focus:border-indigo-400 focus:ring-indigo-400/20'
+                : 'border-primary-200 bg-white focus:border-primary-400 focus:ring-primary-400/20'
             )}
           />
 

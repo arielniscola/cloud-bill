@@ -41,9 +41,9 @@ export default function StockSettingsCard() {
     return (
       <Card>
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-48 bg-gray-100 dark:bg-slate-700 rounded" />
-          <div className="h-20 bg-gray-100 dark:bg-slate-700 rounded-xl" />
-          <div className="h-20 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+          <div className="h-5 w-48 bg-slate-100 dark:bg-slate-700 rounded" />
+          <div className="h-20 bg-slate-100 dark:bg-slate-700 rounded-xl" />
+          <div className="h-20 bg-slate-100 dark:bg-slate-700 rounded-xl" />
         </div>
       </Card>
     );
@@ -56,8 +56,8 @@ export default function StockSettingsCard() {
           <Brain className="w-5 h-5 text-violet-600 dark:text-violet-400" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Stock Inteligente</h3>
-          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Stock Inteligente</h3>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
             Parámetros para el análisis predictivo de inventario y alertas de reposición.
           </p>
         </div>
@@ -65,13 +65,13 @@ export default function StockSettingsCard() {
 
       <div className="space-y-4">
         {/* Dead stock */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Clock className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-0.5">Stock muerto</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-0.5">Stock muerto</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Un producto sin ventas durante este período se considera inmovilizado.
             </p>
             <div className="flex items-center gap-2">
@@ -83,19 +83,19 @@ export default function StockSettingsCard() {
                 onChange={e => setDeadStockDays(Math.max(1, Number(e.target.value) || 90))}
                 className="w-24"
               />
-              <span className="text-sm text-gray-500 dark:text-slate-400">días sin ventas</span>
+              <span className="text-sm text-slate-500 dark:text-slate-400">días sin ventas</span>
             </div>
           </div>
         </div>
 
         {/* Safety stock */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
           <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Shield className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mb-0.5">Stock de seguridad</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-0.5">Stock de seguridad</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
               Días mínimos de stock antes de necesitar reponer. Por debajo de este umbral el producto se marca como crítico.
             </p>
             <div className="flex items-center gap-2">
@@ -107,15 +107,15 @@ export default function StockSettingsCard() {
                 onChange={e => setSafetyStockDays(Math.max(1, Number(e.target.value) || 14))}
                 className="w-24"
               />
-              <span className="text-sm text-gray-500 dark:text-slate-400">días de cobertura</span>
+              <span className="text-sm text-slate-500 dark:text-slate-400">días de cobertura</span>
             </div>
           </div>
         </div>
 
         {/* Info box */}
-        <div className="text-xs text-gray-400 dark:text-slate-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 rounded-xl px-4 py-3 space-y-1">
+        <div className="text-xs text-slate-400 dark:text-slate-400 bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800 rounded-xl px-4 py-3 space-y-1">
           <p>
-            <span className="font-semibold text-indigo-600 dark:text-indigo-400">Crítico:</span>{' '}
+            <span className="font-semibold text-primary-600 dark:text-primary-400">Crítico:</span>{' '}
             stock disponible cubre menos de <strong>{safetyStockDays}</strong> días al ritmo de ventas actual.
           </p>
           <p>

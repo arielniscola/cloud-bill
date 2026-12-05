@@ -15,10 +15,10 @@ import type { Supplier, SupplierSummary, SupplierSortBy, TaxCondition } from '..
 
 // ── Tax condition badge config ────────────────────────────────────
 const TAX_BADGE: Record<TaxCondition, { label: string; className: string }> = {
-  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
+  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'bg-primary-50 text-primary-700 border border-primary-200' },
   MONOTRIBUTISTA:        { label: 'Monotributista',  className: 'bg-violet-50 text-violet-700 border border-violet-200' },
   EXENTO:                { label: 'Exento',           className: 'bg-amber-50 text-amber-700 border border-amber-200' },
-  CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'bg-gray-100 text-gray-600 border border-gray-200' },
+  CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'bg-slate-100 text-slate-600 border border-slate-200' },
 };
 
 // ── Avatar ───────────────────────────────────────────────────────
@@ -175,16 +175,16 @@ export default function SuppliersPage() {
       key: 'name',
       header: 'Proveedor',
       sortable: true,
-      footer: <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Totales de la página</span>,
+      footer: <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Totales de la página</span>,
       render: (s) => (
         <div className="flex items-center gap-3">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold ${avatarColor(s.name)}`}>
             {s.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate leading-tight">{s.name}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white truncate leading-tight">{s.name}</p>
             {s.email && (
-              <p className="text-xs text-gray-400 truncate leading-none mt-0.5 flex items-center gap-1">
+              <p className="text-xs text-slate-400 truncate leading-none mt-0.5 flex items-center gap-1">
                 <Mail className="w-3 h-3 flex-shrink-0" />
                 {s.email}
               </p>
@@ -199,8 +199,8 @@ export default function SuppliersPage() {
       header: 'CUIT',
       render: (s) =>
         s.cuit
-          ? <span className="font-mono text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 px-2 py-0.5 rounded">{formatCuit(s.cuit)}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="font-mono text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">{formatCuit(s.cuit)}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'taxCondition',
@@ -223,13 +223,13 @@ export default function SuppliersPage() {
       footer: <span className="tabular-nums">{formatCurrency(pageTotals.balance, 'ARS')}</span>,
       render: (s) => {
         const sum = summaries[s.id];
-        if (!sum) return <span className="text-gray-300 dark:text-slate-600">—</span>;
+        if (!sum) return <span className="text-slate-300 dark:text-slate-600">—</span>;
         const ars = sum.balance.ARS ?? 0;
         const usd = sum.balance.USD ?? 0;
-        if (ars === 0 && usd === 0) return <span className="text-gray-300 dark:text-slate-600">—</span>;
+        if (ars === 0 && usd === 0) return <span className="text-slate-300 dark:text-slate-600">—</span>;
         return (
           <div>
-            <p className={`text-sm font-semibold tabular-nums ${ars < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-900 dark:text-white'}`}>
+            <p className={`text-sm font-semibold tabular-nums ${ars < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
               {formatCurrency(Math.abs(ars), 'ARS')}
             </p>
             {sum.overdueAmount > 0 ? (
@@ -239,10 +239,10 @@ export default function SuppliersPage() {
             ) : ars < 0 ? (
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">saldo a favor</p>
             ) : (
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5">al día</p>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">al día</p>
             )}
             {usd !== 0 && (
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums mt-0.5">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums mt-0.5">
                 {formatCurrency(usd, 'USD')}
               </p>
             )}
@@ -258,8 +258,8 @@ export default function SuppliersPage() {
       render: (s) => {
         const d = summaries[s.id]?.lastPurchaseDate;
         return d
-          ? <span className="text-sm text-gray-600 dark:text-slate-300">{formatDate(d)}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>;
+          ? <span className="text-sm text-slate-600 dark:text-slate-300">{formatDate(d)}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>;
       },
     },
     {
@@ -272,16 +272,16 @@ export default function SuppliersPage() {
       render: (s) => {
         const v = summaries[s.id]?.purchased12m ?? 0;
         return v > 0
-          ? <span className="text-sm tabular-nums text-gray-600 dark:text-slate-300">{formatCurrency(v, 'ARS')}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>;
+          ? <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(v, 'ARS')}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>;
       },
     },
     {
       key: 'isActive',
       header: 'Estado',
       render: (s) => (
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-400'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${s.isActive ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${s.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}>
+          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${s.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`} />
           {s.isActive ? 'Activo' : 'Inactivo'}
         </span>
       ),
@@ -295,28 +295,28 @@ export default function SuppliersPage() {
           <button
             title="Cuenta corriente"
             onClick={(e) => { e.stopPropagation(); navigate(`/supplier-accounts/${s.id}`); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-[background-color,color] duration-150"
           >
             <CreditCard className="w-3.5 h-3.5" />
           </button>
           <button
             title="Ver detalle"
             onClick={(e) => { e.stopPropagation(); navigate(`/suppliers/${s.id}`); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-[background-color,color] duration-150"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
           <button
             title="Editar"
             onClick={(e) => { e.stopPropagation(); navigate(`/suppliers/${s.id}/edit`); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-[background-color,color] duration-150"
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
           <button
             title="Eliminar"
             onClick={(e) => { e.stopPropagation(); setDeleteId(s.id); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-[background-color,color] duration-150"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -362,18 +362,18 @@ export default function SuppliersPage() {
 
       <Card padding="none">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
           <div className="flex flex-wrap items-center gap-3">
             {/* Tabs */}
-            <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl">
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
               {tabs.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setTab(t.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                     tab === t.id
-                      ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white'
                   }`}
                 >
                   {t.label}
@@ -381,7 +381,7 @@ export default function SuppliersPage() {
               ))}
             </div>
 
-            <div className="w-px h-6 bg-gray-200 dark:bg-slate-600" />
+            <div className="w-px h-6 bg-slate-200 dark:bg-slate-600" />
 
             {/* Chips de deuda */}
             <div className="flex items-center gap-1.5">
@@ -389,8 +389,8 @@ export default function SuppliersPage() {
                 onClick={() => setHasBalance((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   hasBalance
-                    ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-400'
-                    : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 hover:border-gray-300'
+                    ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-400'
+                    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-slate-300'
                 }`}
               >
                 Con saldo
@@ -400,7 +400,7 @@ export default function SuppliersPage() {
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   hasOverdue
                     ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400'
-                    : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 hover:border-gray-300'
+                    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-slate-300'
                 }`}
               >
                 <AlertTriangle className="w-3 h-3" />
@@ -424,31 +424,31 @@ export default function SuppliersPage() {
                 onClick={() => setShowColumns((v) => !v)}
                 className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shadow-sm transition-colors ${
                   showColumns
-                    ? 'border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30'
-                    : 'border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 bg-white dark:bg-slate-700 hover:text-gray-700'
+                    ? 'border-primary-300 dark:border-primary-700 text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30'
+                    : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-700 hover:text-slate-700'
                 }`}
               >
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
 
               {showColumns && (
-                <div className="absolute right-0 top-11 z-20 w-56 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl p-3">
-                  <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">Columnas</p>
+                <div className="absolute right-0 top-11 z-20 w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-3">
+                  <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Columnas</p>
                   <div className="space-y-1.5 mb-3">
                     {OPTIONAL_COLUMNS.map((c) => (
-                      <label key={c.key} className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
+                      <label key={c.key} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={visible(c.key)}
                           onChange={() => toggleColumn(c.key)}
-                          className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                         />
                         {c.label}
                       </label>
                     ))}
                   </div>
-                  <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">Densidad</p>
-                  <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-lg">
+                  <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Densidad</p>
+                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-lg">
                     {[
                       { id: false, label: 'Normal' },
                       { id: true,  label: 'Compacta' },
@@ -456,10 +456,10 @@ export default function SuppliersPage() {
                       <button
                         key={String(d.id)}
                         onClick={() => setPrefs((p) => ({ ...p, dense: d.id }))}
-                        className={`flex-1 px-2 py-1 rounded-md text-xs font-medium transition-all ${
+                        className={`flex-1 px-2 py-1 rounded-lg text-xs font-medium transition-all ${
                           prefs.dense === d.id
-                            ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                            : 'text-gray-500 dark:text-slate-400'
+                            ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {d.label}
@@ -509,11 +509,11 @@ export default function SuppliersPage() {
         {/* Empty state — no data, no filters */}
         {!isLoading && suppliers.length === 0 && noFilters && (
           <div className="flex flex-col items-center justify-center text-center py-16">
-            <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-              <Truck className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+              <Truck className="w-7 h-7 text-slate-300 dark:text-slate-500" />
             </div>
-            <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">Sin proveedores</p>
-            <p className="text-sm text-gray-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Sin proveedores</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
               Registrá tus proveedores para asociarlos a compras y llevar un historial de abastecimiento.
             </p>
             <Button onClick={() => navigate('/suppliers/new')}>

@@ -70,7 +70,7 @@ const moduleGroups: ModuleGroup[] = [
     items: [
       { name: 'Clientes',       href: '/customers',        icon: Users,         iconColor: 'text-blue-600 dark:text-blue-400' },
       { name: 'Presupuestos',   href: '/budgets',          icon: Calculator,    iconColor: 'text-violet-600 dark:text-violet-400', featureKey: 'budgets' },
-      { name: 'Facturas',       href: '/invoices',         icon: FileText,      iconColor: 'text-indigo-600 dark:text-indigo-400' },
+      { name: 'Facturas',       href: '/invoices',         icon: FileText,      iconColor: 'text-primary-600 dark:text-primary-400' },
       { name: 'Remitos',        href: '/remitos',          icon: ClipboardList, iconColor: 'text-teal-600 dark:text-teal-400' },
       { name: 'Recibos',        href: '/recibos',          icon: Receipt,       iconColor: 'text-emerald-600 dark:text-emerald-400' },
     ],
@@ -276,17 +276,17 @@ export default function HomePage() {
       {/* Welcome + acciones principales */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             {greeting()}, {firstName}
           </h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">{todayLabel()}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{todayLabel()}</p>
         </div>
 
         {canCreateSales && (
           <div className="flex items-center gap-2">
             <Link
               to="/invoices/new"
-              className="btn btn-primary h-[38px] px-[18px] font-semibold border border-indigo-700 dark:border-indigo-500 shadow-[0_1px_2px_0_rgba(49,46,129,0.35)]"
+              className="btn btn-primary h-[38px] px-[18px] font-semibold border border-primary-700 dark:border-primary-500 shadow-[0_1px_2px_0_rgba(49,46,129,0.35)]"
             >
               <FilePlus className="w-4 h-4 opacity-85" />
               Nueva factura
@@ -308,7 +308,7 @@ export default function HomePage() {
       {/* Requiere tu atención */}
       {alerts.length > 0 && (
         <section>
-          <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+          <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
             Requiere tu atención
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -320,7 +320,7 @@ export default function HomePage() {
               >
                 <alert.icon className={`w-5 h-5 flex-shrink-0 ${alert.iconColor}`} />
                 <div className="flex-1 min-w-0">
-                  <p className={`text-[13px] font-semibold leading-tight ${alert.titleColor}`}>{alert.title}</p>
+                  <p className={`text-sm font-semibold leading-tight ${alert.titleColor}`}>{alert.title}</p>
                   <p className={`text-xs mt-0.5 leading-tight ${alert.subtitleColor}`}>{alert.subtitle}</p>
                 </div>
                 <span className={`text-xs font-semibold flex items-center gap-1 flex-shrink-0 ${alert.linkColor}`}>
@@ -335,10 +335,10 @@ export default function HomePage() {
       {/* Accesos rápidos (configurables por usuario) */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Tus accesos rápidos</h2>
+          <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tus accesos rápidos</h2>
           <button
             onClick={() => setConfigOpen(true)}
-            className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
             title="Configurar accesos rápidos"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -350,21 +350,21 @@ export default function HomePage() {
             <Link
               key={id}
               to={href}
-              className="flex items-center gap-3 p-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm hover:border-indigo-200 dark:hover:border-indigo-500 hover:shadow-md transition-all duration-150 group"
+              className="flex items-center gap-3 p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:border-primary-200 dark:hover:border-primary-500 hover:shadow-md transition-all duration-150 group"
             >
               <div className={`p-2.5 rounded-xl ${bg} flex-shrink-0 group-hover:scale-105 transition-transform duration-150`}>
                 <Icon className={`w-5 h-5 ${color}`} />
               </div>
-              <span className="flex-1 min-w-0 text-[13px] font-medium text-gray-700 dark:text-slate-300 group-hover:text-gray-900 dark:group-hover:text-white leading-tight">
+              <span className="flex-1 min-w-0 text-sm font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white leading-tight">
                 {label}
               </span>
-              <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-600 group-hover:text-indigo-400 flex-shrink-0 transition-colors" />
+              <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-primary-400 flex-shrink-0 transition-colors" />
             </Link>
           ))}
 
           <button
             onClick={() => setConfigOpen(true)}
-            className="flex items-center justify-center gap-2 p-2.5 min-h-[60px] rounded-xl border border-dashed border-gray-300 dark:border-slate-600 text-[13px] font-medium text-gray-400 dark:text-slate-500 hover:border-indigo-300 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            className="flex items-center justify-center gap-2 p-2.5 min-h-[60px] rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-400 dark:text-slate-500 hover:border-primary-300 dark:hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Agregar acceso
@@ -374,13 +374,13 @@ export default function HomePage() {
 
       {/* Todos los módulos */}
       <section>
-        <h2 className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-3">
+        <h2 className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">
           Todos los módulos
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
           {visibleModuleGroups.map((group) => (
             <div key={group.label} className="card p-4 flex flex-col gap-3">
-              <h3 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 {group.label}
               </h3>
               <div className="flex flex-col gap-0.5">
@@ -388,7 +388,7 @@ export default function HomePage() {
                   <Link
                     key={mod.href}
                     to={mod.href}
-                    className="flex items-center gap-2.5 px-2 py-[7px] rounded-lg text-[13px] text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:text-gray-900 dark:hover:text-white transition-colors"
+                    className="flex items-center gap-2.5 px-2 py-[7px] rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors"
                   >
                     <mod.icon className={`w-4 h-4 flex-shrink-0 ${mod.iconColor}`} />
                     <span className="truncate">{mod.name}</span>

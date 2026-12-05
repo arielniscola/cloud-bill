@@ -22,13 +22,14 @@ import {
 } from '../../utils/constants';
 import type { Invoice, InvoiceStatus, InvoiceType, Customer, InvoiceStats, InvoiceCurrencyStats } from '../../types';
 import ArcaBatchModal from './ArcaBatchModal';
+import { statusPillFor, STATUS_NEUTRAL_CLASSES } from '../../utils/statusStyles';
 
 /** Tope del lote de emisión ante ARCA (lo valida también el backend). */
 const ARCA_BATCH_MAX = 100;
 
 // ── Type chip config ─────────────────────────────────────────────
 const TYPE_CHIP: Record<string, { label: string; cls: string }> = {
-  FACTURA_A:      { label: 'FA',   cls: 'text-indigo-700 bg-indigo-50 ring-indigo-200/60 dark:text-indigo-300 dark:bg-indigo-900/30 dark:ring-indigo-700/60' },
+  FACTURA_A:      { label: 'FA',   cls: 'text-primary-700 bg-primary-50 ring-primary-200/60 dark:text-primary-300 dark:bg-primary-900/30 dark:ring-primary-700/60' },
   FACTURA_B:      { label: 'FB',   cls: 'text-sky-700 bg-sky-50 ring-sky-200/60 dark:text-sky-300 dark:bg-sky-900/30 dark:ring-sky-700/60' },
   FACTURA_C:      { label: 'FC',   cls: 'text-teal-700 bg-teal-50 ring-teal-200/60 dark:text-teal-300 dark:bg-teal-900/30 dark:ring-teal-700/60' },
   NOTA_CREDITO_A: { label: 'NC-A', cls: 'text-emerald-700 bg-emerald-50 ring-emerald-200/60 dark:text-emerald-300 dark:bg-emerald-900/30 dark:ring-emerald-700/60' },
@@ -41,18 +42,18 @@ const TYPE_CHIP: Record<string, { label: string; cls: string }> = {
 
 // ── Status badge ─────────────────────────────────────────────────
 const STATUS_CFG: Record<string, { label: string; cls: string; dot: string }> = {
-  DRAFT:          { label: 'Borrador',       cls: 'text-gray-600 bg-gray-100 border-gray-200 dark:text-slate-300 dark:bg-slate-700 dark:border-slate-600',              dot: 'bg-gray-400' },
-  ISSUED:         { label: 'Emitida',        cls: 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-900/30 dark:border-blue-800',               dot: 'bg-blue-500' },
-  AUTHORIZED:     { label: 'Autorizada',     cls: 'text-violet-700 bg-violet-50 border-violet-200 dark:text-violet-300 dark:bg-violet-900/30 dark:border-violet-800',  dot: 'bg-violet-500' },
-  PAID:           { label: 'Pagada',         cls: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800', dot: 'bg-emerald-500' },
-  PARTIALLY_PAID: { label: 'Pago parcial',  cls: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800',          dot: 'bg-amber-500' },
-  CANCELLED:      { label: 'Cancelada',      cls: 'text-red-600 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800',                      dot: 'bg-red-500' },
+  DRAFT:          { label: 'Borrador',       cls: `${statusPillFor('DRAFT').cls} ring-1 ring-inset`,              dot: statusPillFor('DRAFT').dot },
+  ISSUED:         { label: 'Emitida',        cls: `${statusPillFor('ISSUED').cls} ring-1 ring-inset`,               dot: statusPillFor('ISSUED').dot },
+  AUTHORIZED:     { label: 'Autorizada',     cls: `${statusPillFor('AUTHORIZED').cls} ring-1 ring-inset`,  dot: statusPillFor('AUTHORIZED').dot },
+  PAID:           { label: 'Pagada',         cls: `${statusPillFor('PAID').cls} ring-1 ring-inset`, dot: statusPillFor('PAID').dot },
+  PARTIALLY_PAID: { label: 'Pago parcial',  cls: `${statusPillFor('PARTIALLY_PAID').cls} ring-1 ring-inset`,          dot: statusPillFor('PARTIALLY_PAID').dot },
+  CANCELLED:      { label: 'Cancelada',      cls: `${statusPillFor('CANCELLED').cls} ring-1 ring-inset`,                      dot: statusPillFor('CANCELLED').dot },
 };
 
 const DELIVERY_CFG: Record<string, { label: string; cls: string }> = {
-  NOT_DELIVERED:       { label: 'Sin entregar',   cls: 'text-gray-500 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700/50 dark:border-slate-600' },
-  PARTIALLY_DELIVERED: { label: 'Parcial',        cls: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800' },
-  DELIVERED:           { label: 'Entregado',      cls: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800' },
+  NOT_DELIVERED:       { label: 'Sin entregar',   cls: `${statusPillFor('NOT_DELIVERED').cls} ring-1 ring-inset` },
+  PARTIALLY_DELIVERED: { label: 'Parcial',        cls: `${statusPillFor('PARTIALLY_DELIVERED').cls} ring-1 ring-inset` },
+  DELIVERED:           { label: 'Entregado',      cls: `${statusPillFor('DELIVERED').cls} ring-1 ring-inset` },
 };
 
 // ── Estado en tres facetas ───────────────────────────────────────
@@ -60,7 +61,7 @@ const DELIVERY_CFG: Record<string, { label: string; cls: string }> = {
 // CAE) y la entrega se calcula aparte: la tabla las muestra por separado.
 type Facet = { label: string; cls: string; dot: string };
 
-const NEUTRAL_CLS = 'text-gray-500 bg-gray-50 border-gray-200 dark:text-slate-400 dark:bg-slate-700/50 dark:border-slate-600';
+const NEUTRAL_CLS = STATUS_NEUTRAL_CLASSES;
 
 function emissionFacet(inv: Invoice): Facet {
   if (inv.status === 'CANCELLED') return STATUS_CFG.CANCELLED;
@@ -74,7 +75,7 @@ function paymentFacet(inv: Invoice): Facet | null {
   if (inv.status === 'DRAFT' || inv.status === 'CANCELLED') return null;
   if (inv.status === 'PAID') return STATUS_CFG.PAID;
   if (inv.status === 'PARTIALLY_PAID') return { ...STATUS_CFG.PARTIALLY_PAID, label: 'Parcial' };
-  return { label: 'Sin cobrar', cls: NEUTRAL_CLS, dot: 'bg-gray-400' };
+  return { label: 'Sin cobrar', cls: NEUTRAL_CLS, dot: 'bg-slate-400' };
 }
 
 /** null = no aplica: borrador, anulada o NC/ND (no llevan remito). */
@@ -84,14 +85,14 @@ function deliveryFacet(inv: Invoice): Facet | null {
   const cfg = inv.deliveryStatus ? DELIVERY_CFG[inv.deliveryStatus] : null;
   if (!cfg) return null;
   const dot = inv.deliveryStatus === 'DELIVERED' ? 'bg-emerald-500'
-    : inv.deliveryStatus === 'PARTIALLY_DELIVERED' ? 'bg-amber-500' : 'bg-gray-400';
+    : inv.deliveryStatus === 'PARTIALLY_DELIVERED' ? 'bg-amber-500' : 'bg-slate-400';
   return { ...cfg, dot };
 }
 
 function FacetBadge({ facet }: { facet: Facet | null }) {
-  if (!facet) return <span className="text-gray-300 dark:text-slate-600">—</span>;
+  if (!facet) return <span className="text-slate-300 dark:text-slate-600">—</span>;
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border leading-none whitespace-nowrap ${facet.cls}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full leading-none whitespace-nowrap ${facet.cls}`}>
       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${facet.dot}`} />
       {facet.label}
     </span>
@@ -127,7 +128,7 @@ function invoiceOverdueDays(inv: Invoice): number | null {
 
 // ── Avatar helper ─────────────────────────────────────────────────
 const AVATAR_COLORS = [
-  'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+  'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
   'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
   'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
   'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
@@ -146,7 +147,7 @@ function DateInput({ value, onChange }: { value: string; onChange: (v: string) =
       type="date"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-[34px] px-2.5 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+      className="h-[34px] px-2.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
     />
   );
 }
@@ -179,7 +180,7 @@ function MoneyByCurrency({
         {formatCurrency(totalArs, 'ARS')}
       </div>
       {foreign.map((t) => (
-        <div key={t.currency} className="text-[10px] text-gray-400 dark:text-slate-500 leading-none truncate tabular-nums">
+        <div key={t.currency} className="text-[11px] text-slate-400 dark:text-slate-500 leading-none truncate tabular-nums">
           {formatCurrency(pick(t), t.currency)}
         </div>
       ))}
@@ -191,18 +192,18 @@ function SkeletonRows({ count }: { count: number }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
-        <tr key={i} className="animate-pulse border-b border-gray-100 dark:border-slate-700">
-          <td className="px-4 py-4"><div className="h-3.5 bg-gray-100 dark:bg-slate-700 rounded w-20" /></td>
-          <td className="px-4 py-4"><div className="h-3.5 bg-gray-100 dark:bg-slate-700 rounded w-36" /></td>
+        <tr key={i} className="animate-pulse border-b border-slate-100 dark:border-slate-700">
+          <td className="px-4 py-4"><div className="h-3.5 bg-slate-100 dark:bg-slate-700 rounded w-20" /></td>
+          <td className="px-4 py-4"><div className="h-3.5 bg-slate-100 dark:bg-slate-700 rounded w-36" /></td>
           <td className="px-4 py-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-slate-700 shrink-0" />
-              <div className="h-3.5 bg-gray-100 dark:bg-slate-700 rounded w-32" />
+              <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 shrink-0" />
+              <div className="h-3.5 bg-slate-100 dark:bg-slate-700 rounded w-32" />
             </div>
           </td>
-          <td className="px-4 py-4"><div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-24 ml-auto" /></td>
-          <td className="px-4 py-4"><div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20 ml-auto" /></td>
-          <td className="px-4 py-4"><div className="h-5 bg-gray-100 dark:bg-slate-700 rounded-full w-20" /></td>
+          <td className="px-4 py-4"><div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-24 ml-auto" /></td>
+          <td className="px-4 py-4"><div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20 ml-auto" /></td>
+          <td className="px-4 py-4"><div className="h-5 bg-slate-100 dark:bg-slate-700 rounded-full w-20" /></td>
         </tr>
       ))}
     </>
@@ -381,20 +382,20 @@ export default function InvoicesPage() {
           está en moneda extranjera aparece debajo como referencia. */}
       {!isFirstLoad && stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none tabular-nums">{stats.count}</div>
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">Comprobantes{hasFilters ? ' (filtrados)' : ''}</div>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+            <div className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">{stats.count}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Comprobantes{hasFilters ? ' (filtrados)' : ''}</div>
             {/* Con qué cotización se están expresando los importes en pesos */}
             <div className="mt-1.5"><ExchangeRateBadge er={er} /></div>
           </div>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3.5">
             <MoneyByCurrency
               tramos={stats.byCurrency}
               rate={er.rate}
               pick={(t) => t.total}
-              className="text-lg font-bold text-gray-900 dark:text-white"
+              className="text-base font-bold text-slate-900 dark:text-white"
             />
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1 truncate">
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
               Facturado · IVA{' '}
               {formatCurrency(stats.byCurrency.reduce((s2, t) => s2 + (toArs(t.taxAmount, t.currency, er.rate) ?? 0), 0), 'ARS')}
             </div>
@@ -404,9 +405,9 @@ export default function InvoicesPage() {
               tramos={stats.byCurrency}
               rate={er.rate}
               pick={(t) => t.pendingAmount}
-              className="text-lg font-bold text-amber-600 dark:text-amber-400"
+              className="text-base font-bold text-amber-600 dark:text-amber-400"
             />
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Saldo pendiente · {pendingCount} {pendingCount === 1 ? 'factura' : 'facturas'}
             </div>
           </div>
@@ -415,9 +416,9 @@ export default function InvoicesPage() {
               tramos={stats.byCurrency}
               rate={er.rate}
               pick={(t) => t.overdueAmount}
-              className="text-lg font-bold text-red-600 dark:text-red-400"
+              className="text-base font-bold text-red-600 dark:text-red-400"
             />
-            <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Vencido · {overdueCount} {overdueCount === 1 ? 'factura' : 'facturas'}
             </div>
           </div>
@@ -426,23 +427,23 @@ export default function InvoicesPage() {
 
       <Card padding="none">
         {/* ── Filters ── */}
-        <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700 space-y-2.5">
+        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 space-y-2.5">
           {/* Row 1 */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Búsqueda libre — número de comprobante, cliente o CUIT */}
             <div className="relative min-w-[240px] flex-1 max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 dark:text-slate-500 pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Número, cliente o CUIT…"
-                className="w-full h-[34px] pl-9 pr-8 text-xs rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 placeholder-gray-400 dark:placeholder-slate-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+                className="w-full h-[34px] pl-9 pr-8 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
                   aria-label="Limpiar búsqueda"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -454,7 +455,7 @@ export default function InvoicesPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-[34px] px-2.5 pr-7 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all appearance-none"
+              className="h-[34px] px-2.5 pr-7 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all appearance-none"
               style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
             >
               <option value="">Todos los tipos</option>
@@ -465,7 +466,7 @@ export default function InvoicesPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-[34px] px-2.5 pr-7 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all appearance-none"
+              className="h-[34px] px-2.5 pr-7 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-all appearance-none"
               style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
             >
               <option value="">Todos los estados</option>
@@ -476,10 +477,10 @@ export default function InvoicesPage() {
             <select
               value={saleConditionFilter}
               onChange={(e) => setSaleConditionFilter(e.target.value)}
-              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 ${
+              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 ${
                 saleConditionFilter
-                  ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-slate-200'
+                  ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
+                  : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200'
               }`}
               style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
             >
@@ -518,7 +519,7 @@ export default function InvoicesPage() {
             {hasFilters && (
               <button
                 onClick={clearFilters}
-                className="flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 Limpiar
@@ -528,15 +529,15 @@ export default function InvoicesPage() {
 
           {/* Row 2: date range */}
           <div className="flex flex-wrap items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-            <span className="text-xs text-gray-400 dark:text-slate-500">Período:</span>
+            <Search className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+            <span className="text-xs text-slate-400 dark:text-slate-500">Período:</span>
             <DateInput value={dateFrom} onChange={setDateFrom} />
-            <span className="text-gray-300 dark:text-slate-600 text-xs select-none">→</span>
+            <span className="text-slate-300 dark:text-slate-600 text-xs select-none">→</span>
             <DateInput value={dateTo} onChange={setDateTo} />
             {(dateFrom || dateTo) && (
               <button
                 onClick={() => setValues({ dateFrom: '', dateTo: '', page: '1' })}
-                className="text-xs text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300 flex items-center gap-0.5"
+                className="text-xs text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 flex items-center gap-0.5"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -553,12 +554,12 @@ export default function InvoicesPage() {
                 : 'Seleccioná las facturas a emitir ante ARCA'}
             </span>
             {total > invoices.length && (
-              <button onClick={selectAllPending} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button onClick={selectAllPending} className="text-xs text-primary-600 dark:text-primary-400 hover:underline">
                 Seleccionar todas ({Math.min(total, ARCA_BATCH_MAX)})
               </button>
             )}
             {selected.size > 0 && (
-              <button onClick={() => setSelected(new Map())} className="text-xs text-gray-500 dark:text-slate-400 hover:underline">
+              <button onClick={() => setSelected(new Map())} className="text-xs text-slate-500 dark:text-slate-400 hover:underline">
                 Quitar selección
               </button>
             )}
@@ -575,10 +576,10 @@ export default function InvoicesPage() {
         {showSkeleton && (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+              <thead className="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                 <tr>
                   {['Fecha', 'Comprobante', 'Cliente', 'Total', 'Saldo', 'Emisión', 'Cobro', 'Entrega'].map((h) => (
-                    <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{h}</th>
+                    <th key={h} className="px-4 py-2.5 text-left">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -590,17 +591,17 @@ export default function InvoicesPage() {
         {/* ── Empty ── */}
         {showEmpty && (
           <div className="py-20 flex flex-col items-center text-center px-4">
-            <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-              <Receipt className="w-5 h-5 text-gray-400 dark:text-slate-500" />
+            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+              <Receipt className="w-5 h-5 text-slate-400 dark:text-slate-500" />
             </div>
-            <p className="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-1">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
               {hasFilters ? 'Sin resultados' : 'Sin facturas todavía'}
             </p>
-            <p className="text-sm text-gray-400 dark:text-slate-500 mb-5 max-w-xs">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mb-5 max-w-xs">
               {hasFilters ? 'Probá ajustando los filtros.' : 'Creá tu primera factura para comenzar a registrar ventas.'}
             </p>
             {hasFilters
-              ? <button onClick={clearFilters} className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">Limpiar filtros</button>
+              ? <button onClick={clearFilters} className="text-sm text-primary-600 dark:text-primary-400 hover:underline">Limpiar filtros</button>
               : <Button onClick={() => navigate('/invoices/new')}><Plus className="w-4 h-4 mr-2" />Nueva factura</Button>
             }
           </div>
@@ -611,7 +612,7 @@ export default function InvoicesPage() {
           <div className={`transition-opacity duration-200 ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
             <div className="overflow-x-auto">
               <table className="w-full text-sm" style={{ minWidth: '1000px' }}>
-                <thead className="bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                   <tr>
                     {pendingArca && (
                       <th className="pl-4 py-2.5 w-8">
@@ -620,22 +621,22 @@ export default function InvoicesPage() {
                           checked={pageAllSelected}
                           onChange={togglePage}
                           aria-label="Seleccionar las de esta página"
-                          className="rounded border-gray-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+                          className="rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500"
                         />
                       </th>
                     )}
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Fecha</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Comprobante</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider w-full">Cliente</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Total ARS</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Saldo ARS</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Emisión</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Cobro</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Entrega</th>
+                    <th className="px-4 py-2.5 text-left whitespace-nowrap">Fecha</th>
+                    <th className="px-4 py-2.5 text-left whitespace-nowrap">Comprobante</th>
+                    <th className="px-4 py-2.5 text-left w-full">Cliente</th>
+                    <th className="px-4 py-2.5 text-right whitespace-nowrap">Total ARS</th>
+                    <th className="px-4 py-2.5 text-right whitespace-nowrap">Saldo ARS</th>
+                    <th className="px-4 py-2.5 text-left whitespace-nowrap">Emisión</th>
+                    <th className="px-4 py-2.5 text-left whitespace-nowrap">Cobro</th>
+                    <th className="px-4 py-2.5 text-left whitespace-nowrap">Entrega</th>
                     <th className="px-4 py-2.5 w-10"></th>
                   </tr>
                 </thead>
-                <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700">
                   {invoices.map((inv) => {
                     const chip = TYPE_CHIP[inv.type];
                     const isCancelled = inv.status === 'CANCELLED';
@@ -656,8 +657,8 @@ export default function InvoicesPage() {
                         key={inv.id}
                         className={`cursor-pointer group transition-colors duration-100 ${
                           isCancelled
-                            ? 'opacity-60 hover:bg-gray-50/60 dark:hover:bg-slate-700/40'
-                            : 'hover:bg-indigo-50/30 dark:hover:bg-slate-700/50'
+                            ? 'opacity-60 hover:bg-slate-50/60 dark:hover:bg-slate-700/40'
+                            : 'hover:bg-primary-50/30 dark:hover:bg-slate-700/50'
                         }`}
                         onClick={() => navigate(`/invoices/${inv.id}`)}
                       >
@@ -668,21 +669,21 @@ export default function InvoicesPage() {
                               checked={selected.has(inv.id)}
                               onChange={() => toggleSelected(inv)}
                               aria-label={`Seleccionar ${formatInvoiceNumber(inv)}`}
-                              className="rounded border-gray-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+                              className="rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500"
                             />
                           </td>
                         )}
                         {/* Fecha — con el vencimiento solo cuando dice algo */}
                         <td className="px-4 py-3.5 whitespace-nowrap align-top">
-                          <p className="text-sm font-medium text-gray-800 dark:text-slate-200 leading-none tabular-nums">
+                          <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-none tabular-nums">
                             {formatDate(inv.date)}
                           </p>
                           {overdueDays !== null ? (
-                            <p className="text-[10px] font-semibold text-red-600 dark:text-red-400 mt-1 tabular-nums">
+                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1 tabular-nums">
                               vencida hace {overdueDays} {overdueDays === 1 ? 'día' : 'días'}
                             </p>
                           ) : inv.dueDate ? (
-                            <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1 tabular-nums">
+                            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 tabular-nums">
                               vto. {formatDate(inv.dueDate)}
                             </p>
                           ) : null}
@@ -693,11 +694,11 @@ export default function InvoicesPage() {
                           <div className="flex items-center gap-2">
                             <span
                               title={INVOICE_TYPES[inv.type]}
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ring-1 ring-inset leading-none ${chip?.cls ?? 'text-gray-600 bg-gray-50 ring-gray-200/60'}`}
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold ring-1 ring-inset leading-none ${chip?.cls ?? 'text-slate-600 bg-slate-50 ring-slate-200/60'}`}
                             >
                               {chip?.label ?? inv.type}
                             </span>
-                            <span className="font-mono text-xs font-semibold text-gray-900 dark:text-slate-200">
+                            <span className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-200">
                               {formatInvoiceNumber(inv)}
                             </span>
                             <FiscalModeBadge mode={(inv as any).fiscalMode} />
@@ -712,14 +713,14 @@ export default function InvoicesPage() {
                                 {customerName.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
-                                <p className="text-sm text-gray-700 dark:text-slate-300 truncate leading-tight">{customerName}</p>
+                                <p className="text-sm text-slate-700 dark:text-slate-300 truncate leading-tight">{customerName}</p>
                                 {meta && (
-                                  <p className="text-[11px] text-gray-400 dark:text-slate-500 truncate leading-tight mt-0.5">{meta}</p>
+                                  <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate leading-tight mt-0.5">{meta}</p>
                                 )}
                               </div>
                             </div>
                           ) : (
-                            <span className="text-gray-400 dark:text-slate-500 italic text-xs">Consumidor final</span>
+                            <span className="text-slate-400 dark:text-slate-500 italic text-xs">Consumidor final</span>
                           )}
                         </td>
 
@@ -729,7 +730,7 @@ export default function InvoicesPage() {
                             amount={Number(inv.total)}
                             currency={inv.currency}
                             rate={er.rate}
-                            className="text-sm font-bold tabular-nums text-gray-900 dark:text-white"
+                            className="text-sm font-bold tabular-nums text-slate-900 dark:text-white"
                           />
                         </td>
 
@@ -747,7 +748,7 @@ export default function InvoicesPage() {
                               }`}
                             />
                           ) : (
-                            <span className="text-gray-300 dark:text-slate-600">—</span>
+                            <span className="text-slate-300 dark:text-slate-600">—</span>
                           )}
                         </td>
 
@@ -762,7 +763,7 @@ export default function InvoicesPage() {
                           {Number(inv.creditNotesTotal ?? 0) > 0 && (
                             <span
                               title={`Notas de crédito por ${formatCurrency(Number(inv.creditNotesTotal), inv.currency)}`}
-                              className="ml-1 inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-700/60"
+                              className="ml-1 inline-flex items-center text-[11px] font-semibold px-1.5 py-0.5 rounded-full border leading-none text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-700/60"
                             >
                               NC
                             </span>
@@ -782,7 +783,7 @@ export default function InvoicesPage() {
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             title="Abrir en una pestaña nueva"
-                            className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700 transition-all"
+                            className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-slate-700 transition-all"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>

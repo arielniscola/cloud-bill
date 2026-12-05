@@ -68,25 +68,25 @@ function FieldRow({
   return (
     <div
       onClick={onEdit}
-      className="group bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-sm rounded-xl p-3.5 cursor-pointer transition-all duration-150 flex items-center gap-3"
+      className="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-500 hover:shadow-sm rounded-xl p-3.5 cursor-pointer transition-all duration-150 flex items-center gap-3"
     >
-      <GripVertical className="w-4 h-4 text-gray-300 dark:text-slate-600 flex-shrink-0" />
+      <GripVertical className="w-4 h-4 text-slate-300 dark:text-slate-600 flex-shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{field.name}</p>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold uppercase">
+          <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{field.name}</p>
+          <span className="text-[11px] px-1.5 py-0.5 rounded-lg bg-primary-50 text-primary-700 font-bold uppercase">
             {PRODUCT_CUSTOM_FIELD_TYPE_LABELS[field.type]}
           </span>
           {field.isRequired && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-bold uppercase">Requerido</span>
+            <span className="text-[11px] px-1.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 font-bold uppercase">Requerido</span>
           )}
           {!field.isActive && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500 font-bold uppercase">Inactivo</span>
+            <span className="text-[11px] px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-500 font-bold uppercase">Inactivo</span>
           )}
         </div>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 font-mono truncate">{field.key}</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-mono truncate">{field.key}</p>
         {field.type === 'SELECT' && field.options && (
-          <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5 truncate">Opciones: {field.options}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Opciones: {field.options}</p>
         )}
       </div>
       <div className="flex items-center gap-0.5 flex-shrink-0">
@@ -94,7 +94,7 @@ function FieldRow({
           onClick={(e) => { e.stopPropagation(); onMove(-1); }}
           disabled={isFirst}
           title="Subir"
-          className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ArrowUp className="w-3.5 h-3.5" />
         </button>
@@ -102,21 +102,21 @@ function FieldRow({
           onClick={(e) => { e.stopPropagation(); onMove(1); }}
           disabled={isLast}
           title="Bajar"
-          className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ArrowDown className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onEdit(); }}
           title="Editar"
-          className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"
         >
           <Edit className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
           title="Eliminar"
-          className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -298,13 +298,13 @@ export default function ProductCustomFieldsPage() {
       {fields.length > 0 && (
         <div className="flex justify-end mb-4">
           <div className="relative w-64">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar campos..."
-              className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg placeholder-gray-400 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+              className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg placeholder-slate-400 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
             />
           </div>
         </div>
@@ -313,18 +313,18 @@ export default function ProductCustomFieldsPage() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-16 bg-gray-100 dark:bg-slate-800 rounded-xl animate-pulse" />
+            <div key={i} className="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center py-20">
-          <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-            <Sliders className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+          <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+            <Sliders className="w-7 h-7 text-slate-300 dark:text-slate-500" />
           </div>
-          <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {search ? 'Sin resultados' : 'Sin campos personalizados'}
           </p>
-          <p className="text-sm text-gray-400 dark:text-slate-500 max-w-sm leading-relaxed mb-5">
+          <p className="text-sm text-slate-400 dark:text-slate-500 max-w-sm leading-relaxed mb-5">
             {search
               ? `No hay campos que coincidan con "${search}".`
               : 'Definí campos extra (texto, número, fecha, lista) para parametrizar tus productos.'}
@@ -395,25 +395,25 @@ export default function ProductCustomFieldsPage() {
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex items-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-slate-600 cursor-pointer">
+            <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={watchRequired}
                 onChange={(e) => setValue('isRequired', e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
               />
-              <span className="text-sm text-gray-700 dark:text-slate-300">Requerido al crear producto</span>
+              <span className="text-sm text-slate-700 dark:text-slate-300">Requerido al crear producto</span>
             </label>
 
-            <label className="flex items-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-slate-600 cursor-pointer">
+            <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={watchActive}
                 onChange={(e) => setValue('isActive', e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
               />
-              <Power className="w-3.5 h-3.5 text-gray-400" />
-              <span className="text-sm text-gray-700 dark:text-slate-300">Campo activo</span>
+              <Power className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Campo activo</span>
             </label>
           </div>
 

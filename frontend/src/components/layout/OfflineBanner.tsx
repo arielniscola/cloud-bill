@@ -58,7 +58,7 @@ export default function OfflineBanner() {
           type="button"
           onClick={() => void checkConnection()}
           disabled={syncing}
-          className="ml-auto flex flex-shrink-0 items-center gap-1.5 rounded-md bg-amber-600 px-2.5 py-1 text-xs font-medium hover:bg-amber-700 disabled:opacity-60"
+          className="ml-auto flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-medium hover:bg-amber-700 disabled:opacity-60"
         >
           <RefreshCw className={syncing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
           Reintentar

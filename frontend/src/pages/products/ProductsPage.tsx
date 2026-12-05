@@ -24,7 +24,7 @@ function margin(cost: number, price: number) {
 }
 
 function marginColor(pct: number | null) {
-  if (pct === null) return 'text-gray-400 dark:text-slate-500';
+  if (pct === null) return 'text-slate-400 dark:text-slate-500';
   if (pct >= 40) return 'text-emerald-700 dark:text-emerald-400';
   if (pct >= 20) return 'text-amber-600 dark:text-amber-400';
   return 'text-red-500 dark:text-red-400';
@@ -41,7 +41,7 @@ function priceAgeLabel(dateStr: string | null): string {
 }
 
 function priceAgeColor(dateStr: string | null): string {
-  if (!dateStr) return 'text-gray-400 dark:text-slate-500';
+  if (!dateStr) return 'text-slate-400 dark:text-slate-500';
   const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
   if (diff <= 10) return 'text-emerald-600 dark:text-emerald-400';
   if (diff <= 20) return 'text-amber-600 dark:text-amber-400';
@@ -74,10 +74,10 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none pl-3 pr-7 py-1.5 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+        className={`appearance-none pl-3 pr-7 py-1.5 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/30 ${
           isActive
-            ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-400'
-            : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-gray-300 dark:hover:border-slate-500'
+            ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 text-primary-700 dark:text-primary-400'
+            : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-500'
         }`}
       >
         <option value="">{label}</option>
@@ -85,7 +85,7 @@ function FilterSelect({
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 dark:text-slate-500 pointer-events-none" />
+      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400 dark:text-slate-500 pointer-events-none" />
     </div>
   );
 }
@@ -136,10 +136,10 @@ function BrandSearchSelect({
       <button
         type="button"
         onClick={() => { setOpen((v) => !v); setQuery(''); }}
-        className={`inline-flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+        className={`inline-flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/30 ${
           isActive
-            ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-400'
-            : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-gray-300 dark:hover:border-slate-500'
+            ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 text-primary-700 dark:text-primary-400'
+            : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-500'
         }`}
       >
         {selectedLabel ?? label}
@@ -154,9 +154,9 @@ function BrandSearchSelect({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-50 w-52 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl shadow-lg overflow-hidden">
-          <div className="flex items-center gap-2 px-2.5 py-2 border-b border-gray-100 dark:border-slate-700">
-            <Search className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 flex-shrink-0" />
+        <div className="absolute left-0 top-full mt-1 z-50 w-52 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg overflow-hidden">
+          <div className="flex items-center gap-2 px-2.5 py-2 border-b border-slate-100 dark:border-slate-700">
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />
             <input
               autoFocus
               type="text"
@@ -164,17 +164,17 @@ function BrandSearchSelect({
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder={searchPlaceholder}
-              className="flex-1 text-xs bg-transparent outline-none text-gray-700 dark:text-slate-200 placeholder-gray-400 dark:placeholder-slate-500"
+              className="flex-1 text-xs bg-transparent outline-none text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500"
             />
             {query && (
-              <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300">
+              <button onClick={() => setQuery('')} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
                 <X className="w-3 h-3" />
               </button>
             )}
           </div>
           <ul ref={listRef} role="listbox" className="max-h-52 overflow-y-auto py-1 [scrollbar-width:thin]">
             {filtered.length === 0 ? (
-              <li className="px-3 py-3 text-xs text-center text-gray-400 dark:text-slate-500">Sin resultados</li>
+              <li className="px-3 py-3 text-xs text-center text-slate-400 dark:text-slate-500">Sin resultados</li>
             ) : (
               filtered.map((o, idx) => (
                 <li key={o.value}>
@@ -184,8 +184,8 @@ function BrandSearchSelect({
                     onClick={() => select(o.value)}
                     className={`w-full text-left px-3 py-2 text-xs transition-colors duration-100 ${
                       o.value === value
-                        ? `${idx === activeIndex ? 'bg-indigo-100 dark:bg-indigo-900/50' : 'bg-indigo-50 dark:bg-indigo-900/30'} text-indigo-700 dark:text-indigo-400 font-semibold`
-                        : `${idx === activeIndex ? 'bg-gray-100 dark:bg-slate-700' : ''} text-gray-700 dark:text-slate-300`
+                        ? `${idx === activeIndex ? 'bg-primary-100 dark:bg-primary-900/50' : 'bg-primary-50 dark:bg-primary-900/30'} text-primary-700 dark:text-primary-400 font-semibold`
+                        : `${idx === activeIndex ? 'bg-slate-100 dark:bg-slate-700' : ''} text-slate-700 dark:text-slate-300`
                     }`}
                   >
                     {o.label}
@@ -220,14 +220,14 @@ function HeaderMenu({ items }: { items: { label: string; icon: typeof Upload; on
         <MoreHorizontal className="w-4 h-4" />
       </Button>
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-60 p-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl">
+        <div className="absolute right-0 top-11 z-50 w-60 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl">
           {items.map((item) => (
             <button
               key={item.label}
               onClick={() => { setOpen(false); item.onClick(); }}
-              className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm text-left text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+              className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm text-left text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
             >
-              <item.icon className="w-4 h-4 text-gray-400 dark:text-slate-500" />
+              <item.icon className="w-4 h-4 text-slate-400 dark:text-slate-500" />
               {item.label}
             </button>
           ))}
@@ -254,7 +254,7 @@ function SortHeader({
       onClick={() => onSort(sortKey)}
       className={clsx(
         'flex items-center gap-1 text-xs font-semibold uppercase tracking-wider transition-colors',
-        active ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200',
+        active ? 'text-primary-600 dark:text-primary-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200',
         className
       )}
     >
@@ -306,12 +306,12 @@ function BulkPriceModal({
   return (
     <Modal isOpen onClose={onClose} title="Actualizar precios" size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-gray-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Se aplica sobre {products.length} {products.length === 1 ? 'producto seleccionado' : 'productos seleccionados'}.
         </p>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             Porcentaje
           </label>
           <div className="relative">
@@ -322,9 +322,9 @@ function BulkPriceModal({
               value={percent}
               onChange={(e) => setPercent(e.target.value)}
               placeholder="Ej: 12  ·  -5 para bajar"
-              className="block w-full h-10 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-3 pr-8 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              className="block w-full h-10 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-3 pr-8 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">%</span>
           </div>
         </div>
 
@@ -333,18 +333,18 @@ function BulkPriceModal({
             type="checkbox"
             checked={alsoCost}
             onChange={(e) => setAlsoCost(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30"
+            className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30"
           />
-          <span className="text-sm text-gray-700 dark:text-slate-300">Aplicar también al costo</span>
+          <span className="text-sm text-slate-700 dark:text-slate-300">Aplicar también al costo</span>
         </label>
 
         {isValid && sample && (
-          <div className="rounded-lg bg-gray-50 dark:bg-slate-900/40 border border-gray-100 dark:border-slate-700 px-3 py-2.5">
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-1">Ejemplo · {sample.name}</p>
-            <p className="text-sm text-gray-700 dark:text-slate-300 tabular-nums">
+          <div className="rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-700 px-3 py-2.5">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">Ejemplo · {sample.name}</p>
+            <p className="text-sm text-slate-700 dark:text-slate-300 tabular-nums">
               {formatCurrency(sample.price)}
-              <span className="mx-2 text-gray-300 dark:text-slate-600">→</span>
-              <span className="font-semibold text-gray-900 dark:text-white">
+              <span className="mx-2 text-slate-300 dark:text-slate-600">→</span>
+              <span className="font-semibold text-slate-900 dark:text-white">
                 {formatCurrency(Math.round(Number(sample.price) * factor * 100) / 100)}
               </span>
             </p>
@@ -397,17 +397,17 @@ function BulkFieldsModal({
   };
 
   const selectClass =
-    'block w-full h-10 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-3 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500';
+    'block w-full h-10 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-3 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500';
 
   return (
     <Modal isOpen onClose={onClose} title="Cambiar rubro, marca o IVA" size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-gray-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Se aplica sobre {ids.length} {ids.length === 1 ? 'producto' : 'productos'}. Los campos que dejes vacíos no se tocan.
         </p>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Rubro</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Rubro</label>
           <select value={rubroId} onChange={(e) => setRubroId(e.target.value)} className={selectClass}>
             <option value="">Sin cambios</option>
             {rubroOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -415,7 +415,7 @@ function BulkFieldsModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Marca</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Marca</label>
           <select value={brandId} onChange={(e) => setBrandId(e.target.value)} className={selectClass}>
             <option value="">Sin cambios</option>
             {brandOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -423,7 +423,7 @@ function BulkFieldsModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Alícuota de IVA</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Alícuota de IVA</label>
           <select value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className={selectClass}>
             <option value="">Sin cambios</option>
             <option value="0">0%</option>
@@ -473,16 +473,16 @@ function DetailPanel({
 
   if (!product) {
     return (
-      <div className="w-[380px] flex-shrink-0 self-start bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-          <span className="text-sm font-semibold text-gray-700 dark:text-slate-300">Detalle</span>
-          <button onClick={onClose} aria-label="Cerrar panel" className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300">
+      <div className="w-[380px] flex-shrink-0 self-start bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Detalle</span>
+          <button onClick={onClose} aria-label="Cerrar panel" className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="flex flex-col items-center justify-center text-center px-6 py-14">
-          <Package className="w-8 h-8 text-gray-200 dark:text-slate-700 mb-3" />
-          <p className="text-sm text-gray-400 dark:text-slate-500">Elegí un producto de la lista</p>
+          <Package className="w-8 h-8 text-slate-200 dark:text-slate-700 mb-3" />
+          <p className="text-sm text-slate-400 dark:text-slate-500">Elegí un producto de la lista</p>
         </div>
       </div>
     );
@@ -511,79 +511,79 @@ function DetailPanel({
   };
 
   const fieldClass =
-    'block w-full h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-2.5 tabular-nums focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500';
+    'block w-full h-9 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm px-2.5 tabular-nums focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500';
 
   return (
-    <div className="w-[380px] flex-shrink-0 self-start bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+    <div className="w-[380px] flex-shrink-0 self-start bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
       {/* Encabezado */}
-      <div className="p-4 border-b border-gray-100 dark:border-slate-700">
+      <div className="p-4 border-b border-slate-100 dark:border-slate-700">
         <div className="flex items-start gap-2.5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
-              <span className="font-mono text-[10px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 px-1.5 py-0.5 rounded">
+              <span className="font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded">
                 {product.sku}
               </span>
               {product.brand && (
-                <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 px-1.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800 px-1.5 py-0.5 rounded-full">
                   {product.brand.name}
                 </span>
               )}
               <span className={clsx(
-                'text-[10px] font-semibold px-1.5 py-0.5 rounded-full border',
+                'text-[11px] font-semibold px-1.5 py-0.5 rounded-full border',
                 product.isActive
                   ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                  : 'bg-gray-50 dark:bg-slate-700 text-gray-500 dark:text-slate-400 border-gray-200 dark:border-slate-600'
+                  : 'bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600'
               )}>
                 {product.isActive ? 'Activo' : 'Inactivo'}
               </span>
             </div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white leading-snug">{product.name}</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">{product.name}</h2>
             {product.rubro && (
-              <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">{product.rubro.name}</p>
+              <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{product.rubro.name}</p>
             )}
             {product.imageUrl && (
               <img
                 src={product.imageUrl}
                 alt=""
-                className="mt-3 w-full max-h-40 object-contain rounded-lg border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-900"
+                className="mt-3 w-full max-h-40 object-contain rounded-lg border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900"
               />
             )}
           </div>
-          <button onClick={onClose} aria-label="Cerrar panel" className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 flex-shrink-0">
+          <button onClick={onClose} aria-label="Cerrar panel" className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 flex-shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {/* Precio */}
-      <div className="p-4 border-b border-gray-100 dark:border-slate-700 space-y-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">Precio</p>
+      <div className="p-4 border-b border-slate-100 dark:border-slate-700 space-y-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Precio</p>
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Costo</label>
+            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Costo</label>
             <input type="text" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} readOnly={readOnly} className={fieldClass} />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Precio de venta</label>
+            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Precio de venta</label>
             <input type="text" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} readOnly={readOnly} className={clsx(fieldClass, 'font-semibold')} />
           </div>
         </div>
 
         <div className={clsx(
           'flex items-center justify-between px-3 py-2 rounded-lg border',
-          liveMargin === null ? 'bg-gray-50 dark:bg-slate-900/40 border-gray-100 dark:border-slate-700'
+          liveMargin === null ? 'bg-slate-50 dark:bg-slate-900/40 border-slate-100 dark:border-slate-700'
             : liveMargin >= 40 ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800'
             : liveMargin >= 20 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
             : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
         )}>
-          <span className="text-xs text-gray-600 dark:text-slate-400">Margen</span>
+          <span className="text-xs text-slate-600 dark:text-slate-400">Margen</span>
           <span className={clsx('text-sm font-bold tabular-nums', marginColor(liveMargin))}>
             {liveMargin !== null ? `${liveMargin.toFixed(1)}%` : '—'}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-400 dark:text-slate-500">Último cambio de precio</span>
+          <span className="text-xs text-slate-400 dark:text-slate-500">Último cambio de precio</span>
           <span className={clsx('text-xs font-medium', priceAgeColor(product.priceUpdatedAt))}>
             {priceAgeLabel(product.priceUpdatedAt)}
           </span>
@@ -591,9 +591,9 @@ function DetailPanel({
       </div>
 
       {/* Stock */}
-      <div className="p-4 border-b border-gray-100 dark:border-slate-700 space-y-2.5">
+      <div className="p-4 border-b border-slate-100 dark:border-slate-700 space-y-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">Stock</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Stock</p>
           {info.kind === 'out' && (
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 dark:text-red-400">
               <AlertTriangle className="w-3 h-3" />Sin stock
@@ -607,31 +607,31 @@ function DetailPanel({
         </div>
 
         {!product.trackStock ? (
-          <p className="text-sm text-gray-400 dark:text-slate-500">Este producto no lleva inventario.</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500">Este producto no lleva inventario.</p>
         ) : stocks === null ? (
-          <div className="flex items-center gap-2 text-sm text-gray-400 dark:text-slate-500">
+          <div className="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />Cargando…
           </div>
         ) : stocks.length === 0 ? (
-          <p className="text-sm text-gray-400 dark:text-slate-500">Sin movimientos en ningún depósito.</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500">Sin movimientos en ningún depósito.</p>
         ) : (
           <div className="space-y-1.5">
             {stocks.map((s) => (
               <div key={s.id} className="flex items-center justify-between">
-                <span className="text-sm text-gray-600 dark:text-slate-400 truncate">
+                <span className="text-sm text-slate-600 dark:text-slate-400 truncate">
                   {s.warehouse?.name ?? 'Depósito'}
                 </span>
-                <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                   {formatNumber(Number(s.quantity), 0)}
                 </span>
               </div>
             ))}
             {totalReserved > 0 && (
               <>
-                <div className="h-px bg-gray-100 dark:bg-slate-700 my-1" />
+                <div className="h-px bg-slate-100 dark:bg-slate-700 my-1" />
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400 dark:text-slate-500">Reservado en pedidos</span>
-                  <span className="text-xs text-gray-500 dark:text-slate-400 tabular-nums">{formatNumber(totalReserved, 0)}</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500">Reservado en pedidos</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{formatNumber(totalReserved, 0)}</span>
                 </div>
               </>
             )}
@@ -640,7 +640,7 @@ function DetailPanel({
       </div>
 
       {/* Datos */}
-      <div className="p-4 border-b border-gray-100 dark:border-slate-700 space-y-2">
+      <div className="p-4 border-b border-slate-100 dark:border-slate-700 space-y-2">
         {[
           ['Proveedor', product.supplier?.name ?? '—'],
           ['IVA', `${product.taxRate}%`],
@@ -648,8 +648,8 @@ function DetailPanel({
           ['Unidad', product.unit ?? '—'],
         ].map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3">
-            <span className="text-xs text-gray-400 dark:text-slate-500 flex-shrink-0">{label}</span>
-            <span className="text-xs text-gray-700 dark:text-slate-300 truncate">{value}</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500 flex-shrink-0">{label}</span>
+            <span className="text-xs text-slate-700 dark:text-slate-300 truncate">{value}</span>
           </div>
         ))}
       </div>
@@ -861,8 +861,8 @@ export default function ProductsPage() {
     if (kind === 'none') {
       return (
         <div className="text-right">
-          <div className="text-sm font-semibold text-gray-300 dark:text-slate-600">—</div>
-          <div className="text-[11px] text-gray-400 dark:text-slate-500">no lleva</div>
+          <div className="text-sm font-semibold text-slate-300 dark:text-slate-600">—</div>
+          <div className="text-[11px] text-slate-400 dark:text-slate-500">no lleva</div>
         </div>
       );
     }
@@ -887,8 +887,8 @@ export default function ProductsPage() {
     }
     return (
       <div className="text-right">
-        <div className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">{formatNumber(available, 0)}</div>
-        <div className="text-[11px] text-gray-400 dark:text-slate-500">{p.unit?.toLowerCase() ?? 'un.'}</div>
+        <div className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">{formatNumber(available, 0)}</div>
+        <div className="text-[11px] text-slate-400 dark:text-slate-500">{p.unit?.toLowerCase() ?? 'un.'}</div>
       </div>
     );
   };
@@ -921,17 +921,17 @@ export default function ProductsPage() {
       <div className="flex gap-4 items-start">
         <Card padding="none" className="flex-1 min-w-0">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 dark:border-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
                 {tabs.map((t) => (
                   <button
                     key={t.id}
                     onClick={() => { setStatusFilter(t.id); resetPage(); }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                       statusFilter === t.id
-                        ? 'bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-200 shadow-sm'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                   >
                     {t.label}
@@ -959,7 +959,7 @@ export default function ProductsPage() {
                 ]}
               />
               {activeFilterCount > 0 && (
-                <button onClick={clearFilters} className="text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 underline ml-0.5">
+                <button onClick={clearFilters} className="text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 underline ml-0.5">
                   Limpiar filtros
                 </button>
               )}
@@ -980,8 +980,8 @@ export default function ProductsPage() {
                 className={clsx(
                   'w-8 h-8 rounded-lg border flex items-center justify-center transition-colors flex-shrink-0',
                   panelOpen
-                    ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400'
-                    : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-400 dark:text-slate-500 hover:border-gray-300 dark:hover:border-slate-500'
+                    ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 dark:border-primary-700 text-primary-600 dark:text-primary-400'
+                    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-500'
                 )}
               >
                 <PanelRight className="w-4 h-4" />
@@ -991,8 +991,8 @@ export default function ProductsPage() {
 
           {/* Barra de selección */}
           {canWrite && selectedIds.size > 0 && (
-            <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-200 dark:border-indigo-800">
-              <span className="text-[13px] font-semibold text-indigo-900 dark:text-indigo-300">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-primary-50 dark:bg-primary-900/20 border-b border-primary-200 dark:border-primary-800">
+              <span className="text-sm font-semibold text-primary-900 dark:text-primary-300">
                 {selectedIds.size} {selectedIds.size === 1 ? 'producto seleccionado' : 'productos seleccionados'}
               </span>
               <div className="flex-1" />
@@ -1011,7 +1011,7 @@ export default function ProductsPage() {
               <button
                 onClick={() => setSelectedIds(new Set())}
                 aria-label="Limpiar selección"
-                className="p-1 rounded text-indigo-500 hover:text-indigo-700 dark:hover:text-indigo-300"
+                className="p-1 rounded text-primary-500 hover:text-primary-700 dark:hover:text-primary-300"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1019,19 +1019,19 @@ export default function ProductsPage() {
           )}
 
           {/* Cabecera */}
-          <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50/80 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
             {canWrite && <input
               type="checkbox"
               checked={allSelected}
               ref={(el) => { if (el) el.indeterminate = someSelected; }}
               onChange={toggleAll}
               aria-label="Seleccionar todos"
-              className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
             />}
             <div className="flex-1 min-w-0">
               <SortHeader label="Producto" sortKey="name" current={sortBy} order={sortOrder} onSort={handleSort} />
             </div>
-            <span className="w-[88px] text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex-shrink-0">Stock</span>
+            <span className="w-[88px] text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-shrink-0">Stock</span>
             {showSecondary && (
               <div className="w-[104px] flex justify-end flex-shrink-0">
                 <SortHeader label="Costo" sortKey="cost" current={sortBy} order={sortOrder} onSort={handleSort} />
@@ -1040,50 +1040,50 @@ export default function ProductsPage() {
             <div className="w-[112px] flex justify-end flex-shrink-0">
               <SortHeader label="Precio" sortKey="price" current={sortBy} order={sortOrder} onSort={handleSort} />
             </div>
-            <span className="w-[74px] text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex-shrink-0">Margen</span>
+            <span className="w-[74px] text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-shrink-0">Margen</span>
             {showSecondary && (
               <div className="w-[88px] flex-shrink-0">
                 <SortHeader label="Últ. precio" sortKey="priceUpdatedAt" current={sortBy} order={sortOrder} onSort={handleSort} />
               </div>
             )}
             {showSecondary && (
-              <span className="w-[56px] text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex-shrink-0">IVA</span>
+              <span className="w-[56px] text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-shrink-0">IVA</span>
             )}
-            <span className="w-[86px] text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex-shrink-0">Estado</span>
+            <span className="w-[86px] text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-shrink-0">Estado</span>
             {showSecondary && canWrite && <span className="w-[68px] flex-shrink-0" />}
           </div>
 
           {/* Filas */}
           {isLoading ? (
-            <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
               {[1, 2, 3, 4, 5].map((i) => (
                 <div key={i} className="flex items-center gap-3 px-4 py-3 animate-pulse">
-                  <div className="w-4 h-4 rounded bg-gray-100 dark:bg-slate-700 flex-shrink-0" />
+                  <div className="w-4 h-4 rounded bg-slate-100 dark:bg-slate-700 flex-shrink-0" />
                   <div className="flex-1 space-y-1.5">
-                    <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-24" />
-                    <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-56" />
+                    <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-24" />
+                    <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-56" />
                   </div>
-                  <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20" />
+                  <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20" />
                 </div>
               ))}
             </div>
           ) : products.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-16">
-              <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-                <Package className="w-7 h-7 text-gray-300 dark:text-slate-600" />
+              <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+                <Package className="w-7 h-7 text-slate-300 dark:text-slate-600" />
               </div>
               {search || activeFilterCount > 0 ? (
                 <>
-                  <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">Sin resultados</p>
-                  <p className="text-sm text-gray-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Sin resultados</p>
+                  <p className="text-sm text-slate-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
                     Ningún producto coincide con los filtros aplicados.
                   </p>
                   <Button variant="secondary" onClick={() => { setSearch(''); clearFilters(); }}>Limpiar filtros</Button>
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">Sin productos</p>
-                  <p className="text-sm text-gray-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Sin productos</p>
+                  <p className="text-sm text-slate-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
                     {canWrite ? 'Creá tu catálogo de productos para usarlos en facturas, remitos y compras.' : 'Todavía no hay productos cargados.'}
                   </p>
                   {canWrite && (
@@ -1096,7 +1096,7 @@ export default function ProductsPage() {
               )}
             </div>
           ) : (
-            <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
               {products.map((p) => {
                 const m = margin(Number(p.cost), Number(p.price));
                 const isSelected = selectedIds.has(p.id);
@@ -1108,11 +1108,11 @@ export default function ProductsPage() {
                     className={clsx(
                       'group flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors',
                       isOpen
-                        ? 'bg-indigo-50 dark:bg-indigo-900/20 border-l-[3px] border-l-indigo-600 pl-[13px]'
+                        ? 'bg-primary-50 dark:bg-primary-900/20 border-l-[3px] border-l-primary-600 pl-[13px]'
                         : isSelected
-                          ? 'bg-indigo-50/50 dark:bg-indigo-900/10'
-                          : 'hover:bg-gray-50/80 dark:hover:bg-slate-700/50',
-                      !p.isActive && !isOpen && 'bg-gray-50/40 dark:bg-slate-900/20'
+                          ? 'bg-primary-50/50 dark:bg-primary-900/10'
+                          : 'hover:bg-slate-50/80 dark:hover:bg-slate-700/50',
+                      !p.isActive && !isOpen && 'bg-slate-50/40 dark:bg-slate-900/20'
                     )}
                   >
                     {canWrite && <input
@@ -1121,44 +1121,44 @@ export default function ProductsPage() {
                       onClick={(e) => e.stopPropagation()}
                       onChange={() => toggleRow(p.id)}
                       aria-label={`Seleccionar ${p.name}`}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
                     />}
 
                     {imagesEnabled && (
-                      <div className="w-9 h-9 flex-shrink-0 rounded-md border border-gray-100 dark:border-slate-700 overflow-hidden bg-gray-50 dark:bg-slate-800 flex items-center justify-center">
+                      <div className="w-9 h-9 flex-shrink-0 rounded-lg border border-slate-100 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
                         {p.imageUrl ? (
                           // loading="lazy": el listado virtualizado puede tener
                           // cientos de filas y no queremos pedir todas las fotos.
                           <img src={p.imageUrl} alt="" loading="lazy" className="w-full h-full object-contain" />
                         ) : (
-                          <ImageOff className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+                          <ImageOff className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
                         )}
                       </div>
                     )}
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-mono text-[10px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 px-1.5 py-0.5 rounded flex-shrink-0">
+                        <span className="font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded flex-shrink-0">
                           {p.sku}
                         </span>
                         {p.brand && (
-                          <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 px-1.5 py-0.5 rounded-full truncate max-w-[100px]">
+                          <span className="text-[11px] font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800 px-1.5 py-0.5 rounded-full truncate max-w-[100px]">
                             {p.brand.name}
                           </span>
                         )}
                         {!p.trackStock && (
-                          <span className="text-[10px] font-medium text-gray-500 dark:text-slate-400 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 px-1.5 py-0.5 rounded-full flex-shrink-0">
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-1.5 py-0.5 rounded-full flex-shrink-0">
                             Servicio
                           </span>
                         )}
                       </div>
                       <p className={clsx(
                         'text-sm font-medium truncate leading-tight',
-                        p.isActive ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-slate-400'
+                        p.isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
                       )}>
                         {p.name}
                       </p>
-                      <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 truncate leading-none">
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate leading-none">
                         {[p.rubro?.name, p.supplier?.name].filter(Boolean).join(' · ') || '—'}
                       </p>
                     </div>
@@ -1166,12 +1166,12 @@ export default function ProductsPage() {
                     <div className="w-[88px] flex-shrink-0">{renderStock(p)}</div>
 
                     {showSecondary && (
-                      <span className="w-[104px] text-right text-sm text-gray-600 dark:text-slate-400 flex-shrink-0 tabular-nums">
+                      <span className="w-[104px] text-right text-sm text-slate-600 dark:text-slate-400 flex-shrink-0 tabular-nums">
                         {formatCurrency(p.cost)}
                       </span>
                     )}
 
-                    <span className="w-[112px] text-right text-sm font-semibold text-gray-800 dark:text-slate-200 flex-shrink-0 tabular-nums">
+                    <span className="w-[112px] text-right text-sm font-semibold text-slate-800 dark:text-slate-200 flex-shrink-0 tabular-nums">
                       {formatCurrency(p.price)}
                     </span>
 
@@ -1190,7 +1190,7 @@ export default function ProductsPage() {
 
                     {showSecondary && (
                       <span className="w-[56px] text-right flex-shrink-0">
-                        <span className="text-[11px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded-full">
                           {p.taxRate}%
                         </span>
                       </span>
@@ -1198,9 +1198,9 @@ export default function ProductsPage() {
 
                     <span className={clsx(
                       'w-[86px] inline-flex items-center gap-1.5 text-xs font-medium flex-shrink-0',
-                      p.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'
+                      p.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
                     )}>
-                      <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', p.isActive ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-slate-600')} />
+                      <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', p.isActive ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600')} />
                       {p.isActive ? 'Activo' : 'Inactivo'}
                     </span>
 
@@ -1209,14 +1209,14 @@ export default function ProductsPage() {
                         <button
                           title="Editar"
                           onClick={(e) => { e.stopPropagation(); navigate(`/products/${p.id}/edit`); }}
-                          className="p-1.5 rounded-lg text-gray-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
+                          className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
                         <button
                           title="Eliminar"
                           onClick={(e) => { e.stopPropagation(); setDeleteId(p.id); }}
-                          className="p-1.5 rounded-lg text-gray-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                          className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

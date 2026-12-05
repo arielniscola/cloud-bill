@@ -130,7 +130,7 @@ export default function DataTable<T>({
                 <TableCell
                   key={col.key}
                   dense={dense}
-                  className={clsx('font-semibold text-gray-900 dark:text-white border-t border-gray-200 dark:border-slate-600', col.className)}
+                  className={clsx('font-semibold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-600', col.className)}
                 >
                   {col.footer ?? null}
                 </TableCell>

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Landmark, Pencil, Trash2} from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, Card, Input, Select } from '../../components/ui';
+import { Button, Card, Input, Select, Modal } from '../../components/ui';
 import { PageHeader, ConfirmDialog, BancoSelect } from '../../components/shared';
 import { bankService } from '../../services';
 import { formatCurrency } from '../../utils/formatters';
@@ -39,28 +39,23 @@ function AccountFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md p-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-          {initial ? 'Editar cuenta' : 'Nueva cuenta bancaria'}
-        </h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input label="Nombre de la cuenta *" value={form.name} onChange={set('name')} required />
-          <BancoSelect label="Banco *" value={form.bank} onChange={(v) => setForm(p => ({ ...p, bank: v }))} placeholder="Ej: Banco Nación" />
-          <Input label="N° de cuenta / CBU" value={form.accountNumber ?? ''} onChange={set('accountNumber')} />
-          <Select
-            label="Moneda"
-            value={form.currency ?? 'ARS'}
-            onChange={v => setForm(p => ({ ...p, currency: v }))}
-            options={CURRENCY_OPTIONS}
-          />
-          <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" isLoading={saving}>{initial ? 'Guardar' : 'Crear'}</Button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <Modal isOpen onClose={onClose} title={initial ? 'Editar cuenta' : 'Nueva cuenta bancaria'}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input label="Nombre de la cuenta *" value={form.name} onChange={set('name')} required />
+        <BancoSelect label="Banco *" value={form.bank} onChange={(v) => setForm(p => ({ ...p, bank: v }))} placeholder="Ej: Banco Nación" />
+        <Input label="N° de cuenta / CBU" value={form.accountNumber ?? ''} onChange={set('accountNumber')} />
+        <Select
+          label="Moneda"
+          value={form.currency ?? 'ARS'}
+          onChange={v => setForm(p => ({ ...p, currency: v }))}
+          options={CURRENCY_OPTIONS}
+        />
+        <div className="flex justify-end gap-3 pt-2">
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button type="submit" isLoading={saving}>{initial ? 'Guardar' : 'Crear'}</Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -130,62 +125,62 @@ export default function BankAccountsPage() {
       {/* Summary */}
       <div className="grid grid-cols-2 gap-4">
         <Card className="px-5 py-4">
-          <p className="text-xs text-gray-400 dark:text-slate-500 uppercase tracking-wide mb-1">Total ARS</p>
-          <p className="text-xl font-bold text-gray-900 dark:text-white">{formatCurrency(totalARS, 'ARS')}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">Total ARS</p>
+          <p className="text-xl font-bold text-slate-900 dark:text-white">{formatCurrency(totalARS, 'ARS')}</p>
         </Card>
         <Card className="px-5 py-4">
-          <p className="text-xs text-gray-400 dark:text-slate-500 uppercase tracking-wide mb-1">Total USD</p>
-          <p className="text-xl font-bold text-gray-900 dark:text-white">{formatCurrency(totalUSD, 'USD')}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">Total USD</p>
+          <p className="text-xl font-bold text-slate-900 dark:text-white">{formatCurrency(totalUSD, 'USD')}</p>
         </Card>
       </div>
 
       <Card>
         {isLoading ? (
-          <div className="flex justify-center items-center h-32 text-gray-400">Cargando…</div>
+          <div className="flex justify-center items-center h-32 text-slate-400">Cargando…</div>
         ) : accounts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-32 gap-3">
-            <Landmark className="w-8 h-8 text-gray-300 dark:text-slate-600" />
-            <p className="text-sm text-gray-500 dark:text-slate-400">No hay cuentas bancarias</p>
+            <Landmark className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-sm text-slate-500 dark:text-slate-400">No hay cuentas bancarias</p>
             <Button size="sm" onClick={() => setShowForm(true)}>
               <Plus className="w-4 h-4 mr-1.5" />Nueva cuenta
             </Button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
             {accounts.map(a => (
               <div
                 key={a.id}
-                className="flex items-center px-5 py-4 gap-4 hover:bg-gray-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors group"
+                className="flex items-center px-5 py-4 gap-4 hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors group"
                 onClick={() => navigate(`/banks/${a.id}`)}
               >
-                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
-                  <Landmark className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center flex-shrink-0">
+                  <Landmark className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{a.name}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{a.name}</p>
                     {!a.isActive && (
-                      <span className="text-[10px] font-medium text-gray-400 bg-gray-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">Inactiva</span>
+                      <span className="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">Inactiva</span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-400 dark:text-slate-500">{a.bank}{a.accountNumber ? ` · ${a.accountNumber}` : ''}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">{a.bank}{a.accountNumber ? ` · ${a.accountNumber}` : ''}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-base font-bold text-gray-900 dark:text-white">
+                  <p className="text-base font-bold text-slate-900 dark:text-white">
                     {formatCurrency(Number(a.balance), a.currency as 'ARS' | 'USD')}
                   </p>
-                  <p className="text-[10px] text-gray-400 dark:text-slate-500">{a.currency}</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">{a.currency}</p>
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={e => { e.stopPropagation(); setEditing(a); setShowForm(true); }}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={e => { e.stopPropagation(); setDeleteId(a.id); }}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

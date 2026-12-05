@@ -142,18 +142,18 @@ export function LocalidadSelect({
         <div
           ref={dropdownRef}
           style={dropdownStyle}
-          className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden"
+          className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden"
         >
           <div ref={listRef} role="listbox" className="max-h-64 overflow-y-auto [scrollbar-width:thin]">
             {shown.length === 0 && !freeOption ? (
               <div className="px-4 py-6 text-center">
-                <MapPin className="w-6 h-6 text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-                <p className="text-sm text-gray-400 dark:text-slate-500">
+                <MapPin className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-sm text-slate-400 dark:text-slate-500">
                   {localidades.length === 0
                     ? 'Sin localidades cargadas — escribí el nombre'
                     : provincia ? `Sin localidades de ${provincia} — escribí el nombre` : 'Escribí para buscar'}
                 </p>
-                <a href="/localidades" className="text-xs text-indigo-500 underline">Configurar localidades</a>
+                <a href="/localidades" className="text-xs text-primary-500 underline">Configurar localidades</a>
               </div>
             ) : (
               <>
@@ -169,24 +169,24 @@ export function LocalidadSelect({
                       onClick={() => handleSelect(l)}
                       className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors duration-100 ${
                         isSelected
-                          ? isActive ? 'bg-indigo-100 dark:bg-indigo-900/50' : 'bg-indigo-50 dark:bg-indigo-900/30'
-                          : isActive ? 'bg-gray-100 dark:bg-slate-700' : ''
+                          ? isActive ? 'bg-primary-100 dark:bg-primary-900/50' : 'bg-primary-50 dark:bg-primary-900/30'
+                          : isActive ? 'bg-slate-100 dark:bg-slate-700' : ''
                       }`}
                     >
-                      <span className={`flex-1 text-sm truncate leading-tight ${isSelected ? 'text-indigo-700 dark:text-indigo-400 font-medium' : 'text-gray-800 dark:text-slate-200'}`}>
+                      <span className={`flex-1 text-sm truncate leading-tight ${isSelected ? 'text-primary-700 dark:text-primary-400 font-medium' : 'text-slate-800 dark:text-slate-200'}`}>
                         {l.name}
                         {!provincia && l.provinciaName && (
-                          <span className="text-xs text-gray-400 dark:text-slate-500"> · {l.provinciaName}</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500"> · {l.provinciaName}</span>
                         )}
                       </span>
                       {l.postalCode && (
-                        <span className="font-mono text-[10px] text-gray-400 dark:text-slate-500 flex-shrink-0">CP {l.postalCode}</span>
+                        <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500 flex-shrink-0">CP {l.postalCode}</span>
                       )}
                     </button>
                   );
                 })}
                 {filtered.length > MAX_RENDERED && (
-                  <p className="px-3 py-2 text-xs text-gray-400 dark:text-slate-500">
+                  <p className="px-3 py-2 text-xs text-slate-400 dark:text-slate-500">
                     {filtered.length - MAX_RENDERED} más — seguí escribiendo para filtrar
                   </p>
                 )}
@@ -196,13 +196,13 @@ export function LocalidadSelect({
                     {...optionProps(shown.length)}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={handleFree}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-left border-t border-gray-100 dark:border-slate-700 transition-colors duration-100 ${
-                      activeIndex === shown.length ? 'bg-gray-100 dark:bg-slate-700' : ''
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-left border-t border-slate-100 dark:border-slate-700 transition-colors duration-100 ${
+                      activeIndex === shown.length ? 'bg-slate-100 dark:bg-slate-700' : ''
                     }`}
                   >
-                    <CornerDownLeft className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                    <span className="text-sm text-gray-700 dark:text-slate-300 truncate">
-                      Usar «{typed}» <span className="text-xs text-gray-400 dark:text-slate-500">(fuera del catálogo)</span>
+                    <CornerDownLeft className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <span className="text-sm text-slate-700 dark:text-slate-300 truncate">
+                      Usar «{typed}» <span className="text-xs text-slate-400 dark:text-slate-500">(fuera del catálogo)</span>
                     </span>
                   </button>
                 )}
@@ -215,7 +215,7 @@ export function LocalidadSelect({
     : null;
 
   const baseCls = className ??
-    'w-full text-sm px-2 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white';
+    'w-full text-sm px-2 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white';
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -228,7 +228,7 @@ export function LocalidadSelect({
         >
           {value ? (
             <>
-              <span className="flex-1 truncate text-gray-900 dark:text-slate-200">
+              <span className="flex-1 truncate text-slate-900 dark:text-slate-200">
                 {selected?.name ?? value}
                 {outOfCatalog && <span className="text-xs text-amber-600 dark:text-amber-400"> (fuera del catálogo)</span>}
               </span>
@@ -236,7 +236,7 @@ export function LocalidadSelect({
                 <span
                   role="button"
                   onClick={handleClear}
-                  className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+                  className="flex-shrink-0 p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                   title="Limpiar"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -245,14 +245,14 @@ export function LocalidadSelect({
             </>
           ) : (
             <>
-              <span className="flex-1 text-gray-400 dark:text-slate-500 truncate">{placeholder}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 flex-shrink-0" />
+              <span className="flex-1 text-slate-400 dark:text-slate-500 truncate">{placeholder}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 flex-shrink-0" />
             </>
           )}
         </button>
       ) : (
-        <div className={`${baseCls} flex items-center gap-2 border-indigo-400`}>
-          <Search className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
+        <div className={`${baseCls} flex items-center gap-2 border-primary-400`}>
+          <Search className="w-3.5 h-3.5 text-primary-400 flex-shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -260,12 +260,12 @@ export function LocalidadSelect({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Buscar localidad o C.P.…"
-            className="flex-1 text-sm bg-transparent outline-none border-0 p-0 focus:ring-0 placeholder-gray-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
+            className="flex-1 text-sm bg-transparent outline-none border-0 p-0 focus:ring-0 placeholder-slate-400 dark:placeholder-slate-500 dark:text-slate-200 min-w-0"
           />
           <button
             type="button"
             onClick={close}
-            className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-slate-300"
+            className="flex-shrink-0 p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
           >
             <X className="w-3.5 h-3.5" />
           </button>

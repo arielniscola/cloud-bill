@@ -50,10 +50,10 @@ export function PurchaseCostReview({ candidates, currency, isLoading, onCancel, 
       <div className="absolute inset-0 bg-black/40" onClick={onCancel} />
       <div className="relative bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-full flex flex-col">
         <div className="p-5 pb-3">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
             Cambió el costo de {candidates.length} producto{candidates.length === 1 ? '' : 's'}
           </h3>
-          <p className="text-xs text-gray-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Costo facturado por unidad, neto de descuentos y sin IVA. Elegí cuáles actualizar en el producto.
           </p>
         </div>
@@ -61,7 +61,7 @@ export function PurchaseCostReview({ candidates, currency, isLoading, onCancel, 
         <div className="px-5 overflow-y-auto min-h-0">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
+              <tr className="text-left border-b border-slate-100 dark:border-slate-700">
                 <th className="py-2 pr-2 w-6">
                   <input
                     type="checkbox"
@@ -70,11 +70,11 @@ export function PurchaseCostReview({ candidates, currency, isLoading, onCancel, 
                     aria-label="Seleccionar todos"
                   />
                 </th>
-                <th className="py-2 pr-2 font-medium">Producto</th>
-                <th className="py-2 px-2 font-medium text-right">Costo actual</th>
-                <th className="py-2 px-2 font-medium text-right">Facturado</th>
-                <th className="py-2 pl-2 font-medium text-right">Var.</th>
-                {keepMargin && <th className="py-2 pl-3 font-medium text-right">Precio de venta</th>}
+                <th className="py-2 pr-2">Producto</th>
+                <th className="py-2 px-2 text-right">Costo actual</th>
+                <th className="py-2 px-2 text-right">Facturado</th>
+                <th className="py-2 pl-2 text-right">Var.</th>
+                {keepMargin && <th className="py-2 pl-3 text-right">Precio de venta</th>}
               </tr>
             </thead>
             <tbody>
@@ -83,30 +83,30 @@ export function PurchaseCostReview({ candidates, currency, isLoading, onCancel, 
                 return (
                   <tr
                     key={c.productId}
-                    className="border-b border-gray-50 dark:border-slate-700/50 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700/40"
+                    className="border-b border-slate-50 dark:border-slate-700/50 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/40"
                     onClick={() => toggle(c.productId)}
                   >
                     <td className="py-2 pr-2">
                       <input type="checkbox" checked={selected.has(c.productId)} onChange={() => toggle(c.productId)} onClick={(e) => e.stopPropagation()} />
                     </td>
-                    <td className="py-2 pr-2 text-gray-900 dark:text-white">
+                    <td className="py-2 pr-2 text-slate-900 dark:text-white">
                       {c.name}
-                      {c.sku && <span className="ml-1.5 text-gray-400 dark:text-slate-500">{c.sku}</span>}
+                      {c.sku && <span className="ml-1.5 text-slate-400 dark:text-slate-500">{c.sku}</span>}
                       {c.usdFromArs && (
-                        <span className="block text-[11px] text-gray-400 dark:text-slate-500">Tiene costo en USD: se recalcula con el dólar del día</span>
+                        <span className="block text-[11px] text-slate-400 dark:text-slate-500">Tiene costo en USD: se recalcula con el dólar del día</span>
                       )}
                     </td>
-                    <td className="py-2 px-2 text-right text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-2 px-2 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {c.current != null ? formatCurrency(c.current, currency) : '—'}
                     </td>
-                    <td className="py-2 px-2 text-right font-medium text-gray-900 dark:text-white whitespace-nowrap">
+                    <td className="py-2 px-2 text-right font-medium text-slate-900 dark:text-white whitespace-nowrap">
                       {formatCurrency(c.next, currency)}
                     </td>
-                    <td className={`py-2 pl-2 text-right whitespace-nowrap ${v == null ? 'text-gray-400' : v > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    <td className={`py-2 pl-2 text-right whitespace-nowrap ${v == null ? 'text-slate-400' : v > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                       {v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`}
                     </td>
                     {keepMargin && (
-                      <td className="py-2 pl-3 text-right whitespace-nowrap text-gray-700 dark:text-slate-300">
+                      <td className="py-2 pl-3 text-right whitespace-nowrap text-slate-700 dark:text-slate-300">
                         {c.priceKeepingMargin != null && Math.abs(c.priceKeepingMargin - c.price) >= 0.01
                           ? <>{formatCurrency(c.price, 'ARS')} → <span className="font-medium">{formatCurrency(c.priceKeepingMargin, 'ARS')}</span></>
                           : formatCurrency(c.price, 'ARS')}
@@ -119,8 +119,8 @@ export function PurchaseCostReview({ candidates, currency, isLoading, onCancel, 
           </table>
         </div>
 
-        <div className="p-5 pt-3 border-t border-gray-100 dark:border-slate-700">
-          <label className="flex items-center gap-2 text-xs text-gray-700 dark:text-slate-300 mb-4 cursor-pointer">
+        <div className="p-5 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 mb-4 cursor-pointer">
             <input type="checkbox" checked={keepMargin} onChange={(e) => setKeepMargin(e.target.checked)} />
             Mantener el margen: el precio de venta sube o baja en la misma proporción que el costo
           </label>

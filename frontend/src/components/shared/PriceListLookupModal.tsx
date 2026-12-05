@@ -109,97 +109,97 @@ export default function PriceListLookupModal({ isOpen, onClose }: Props) {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por código o nombre…"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30"
             />
           </div>
           <div>
-            <label htmlFor="plq-rate" className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Cotización USD</label>
+            <label htmlFor="plq-rate" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cotización USD</label>
             <div className="flex items-center gap-1.5">
               <div className="relative">
-                <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                 <input
                   id="plq-rate"
                   inputMode="decimal"
                   value={rateText}
                   onChange={(e) => setRateText(e.target.value)}
                   className={clsx(
-                    'w-32 pl-7 pr-2 py-2 text-sm text-right font-semibold tabular-nums rounded-lg border bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30',
-                    changedRate ? 'border-amber-400' : 'border-gray-200 dark:border-slate-600',
+                    'w-32 pl-7 pr-2 py-2 text-sm text-right font-semibold tabular-nums rounded-lg border bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30',
+                    changedRate ? 'border-amber-400' : 'border-slate-200 dark:border-slate-600',
                   )}
                 />
               </div>
               {changedRate && todayRate && (
-                <button type="button" onClick={() => setRateText(String(todayRate))} className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">
+                <button type="button" onClick={() => setRateText(String(todayRate))} className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap">
                   Volver al del día
                 </button>
               )}
-              <button type="button" onClick={() => refresh()} title="Volver a consultar la cotización" className="p-1 text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={() => refresh()} title="Volver a consultar la cotización" className="p-1 text-slate-400 hover:text-slate-600">
                 <RefreshCw className="w-4 h-4" />
               </button>
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300 pb-2 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 pb-2 cursor-pointer">
             <input type="checkbox" checked={onlyUsd} onChange={(e) => { setOnlyUsd(e.target.checked); setPage(1); }}
-              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+              className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
             Solo productos en USD
           </label>
         </div>
         {info && (
-          <p className="text-[11px] text-gray-400 dark:text-slate-500 -mt-1">
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 -mt-1">
             Dólar del día: {todayRate ? `$${todayRate.toLocaleString('es-AR')}` : '—'} · {info.source}{info.stale ? ' · última conocida' : ''}
             {changedRate && <span className="text-amber-600 dark:text-amber-400"> · simulando con ${rate.toLocaleString('es-AR')}</span>}
           </p>
         )}
 
-        <div className="border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
           <div className="max-h-[65vh] overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-gray-50 dark:bg-slate-800 text-xs uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                 <tr>
-                  <th className="px-3 py-2 text-left font-semibold">Código</th>
-                  <th className="px-3 py-2 text-left font-semibold">Producto</th>
-                  <th className="px-3 py-2 text-right font-semibold">USD</th>
-                  <th className="px-3 py-2 text-right font-semibold">Precio s/IVA</th>
-                  <th className="px-3 py-2 text-right font-semibold">IVA</th>
-                  <th className="px-3 py-2 text-right font-semibold">Precio al público</th>
+                  <th className="px-3 py-2 text-left">Código</th>
+                  <th className="px-3 py-2 text-left">Producto</th>
+                  <th className="px-3 py-2 text-right">USD</th>
+                  <th className="px-3 py-2 text-right">Precio s/IVA</th>
+                  <th className="px-3 py-2 text-right">IVA</th>
+                  <th className="px-3 py-2 text-right">Precio al público</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {loading && rows.length === 0 ? (
-                  <tr><td colSpan={6} className="px-3 py-10 text-center text-gray-400">Cargando…</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-10 text-center text-slate-400">Cargando…</td></tr>
                 ) : view.length === 0 ? (
-                  <tr><td colSpan={6} className="px-3 py-10 text-center text-gray-400">Sin productos</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-10 text-center text-slate-400">Sin productos</td></tr>
                 ) : view.map(({ r, price, source, finalPrice, diff }) => (
-                  <tr key={r.id} className={clsx('hover:bg-gray-50/70 dark:hover:bg-slate-700/40', loading && 'opacity-60')}>
-                    <td className="px-3 py-2 font-mono text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">{r.sku}</td>
-                    <td className="px-3 py-2 text-gray-900 dark:text-white">
+                  <tr key={r.id} className={clsx('hover:bg-slate-50/70 dark:hover:bg-slate-700/40', loading && 'opacity-60')}>
+                    <td className="px-3 py-2 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{r.sku}</td>
+                    <td className="px-3 py-2 text-slate-900 dark:text-white">
                       {r.name}
-                      {!r.isActive && <span className="ml-1.5 text-[10px] font-semibold text-gray-400">INACTIVO</span>}
+                      {!r.isActive && <span className="ml-1.5 text-[11px] font-semibold text-slate-400">INACTIVO</span>}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-xs whitespace-nowrap">
                       {source === 'SALE_USD' ? (
                         <span className="text-emerald-700 dark:text-emerald-400" title="Precio de venta en dólares">{usd(r.salePriceUSD!)}</span>
                       ) : source === 'COST_USD' ? (
-                        <span className="text-indigo-700 dark:text-indigo-400" title="Costo en dólares: el precio acompaña al costo">costo {usd(r.costUSD!)}</span>
-                      ) : <span className="text-gray-300 dark:text-slate-600">—</span>}
+                        <span className="text-primary-700 dark:text-primary-400" title="Costo en dólares: el precio acompaña al costo">costo {usd(r.costUSD!)}</span>
+                      ) : <span className="text-slate-300 dark:text-slate-600">—</span>}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap text-gray-700 dark:text-slate-300">
+                    <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">
                       {formatCurrency(price, 'ARS')}
                       {diff !== null && Math.abs(diff) >= 0.05 && (
-                        <span className={clsx('block text-[10px]', diff > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400')}
+                        <span className={clsx('block text-[11px]', diff > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400')}
                           title={`Precio guardado: ${formatCurrency(r.price, 'ARS')}`}>
                           {diff > 0 ? '+' : ''}{diff.toFixed(1)}% vs guardado
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums text-xs text-gray-500 dark:text-slate-400">{r.taxRate}%</td>
-                    <td className="px-3 py-2 text-right tabular-nums font-bold text-gray-900 dark:text-white whitespace-nowrap">{formatCurrency(finalPrice, 'ARS')}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-xs text-slate-500 dark:text-slate-400">{r.taxRate}%</td>
+                    <td className="px-3 py-2 text-right tabular-nums font-bold text-slate-900 dark:text-white whitespace-nowrap">{formatCurrency(finalPrice, 'ARS')}</td>
                   </tr>
                 ))}
               </tbody>

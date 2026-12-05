@@ -85,7 +85,7 @@ export default function ChequeEgresoReasonsPage() {
         backTo="/banco-cheques"
       />
 
-      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+      <div className="mb-5 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <Input
@@ -105,12 +105,12 @@ export default function ChequeEgresoReasonsPage() {
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner /></div>
       ) : reasons.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 py-16 text-center dark:border-slate-700">
-          <Tags className="mb-2 h-8 w-8 text-gray-300 dark:text-slate-600" />
-          <p className="text-sm text-gray-500 dark:text-slate-400">Todavía no hay motivos cargados</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center dark:border-slate-700">
+          <Tags className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">Todavía no hay motivos cargados</p>
         </div>
       ) : (
-        <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800">
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800">
           {reasons.map((r) => {
             const isEditing = editing?.id === r.id;
             return (
@@ -136,8 +136,8 @@ export default function ChequeEgresoReasonsPage() {
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900 dark:text-white">{r.name}</p>
-                      <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{r.name}</p>
+                      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
                         {r.usageCount === 0 ? 'Sin egresos' : `${r.usageCount} egreso${r.usageCount === 1 ? '' : 's'}`}
                         {!r.isActive && ' · Desactivado'}
                       </p>
@@ -146,21 +146,21 @@ export default function ChequeEgresoReasonsPage() {
                       <button
                         type="button" title="Editar"
                         onClick={() => setEditing({ id: r.id, name: r.name })}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 dark:text-slate-500 dark:hover:bg-indigo-900/30 dark:hover:text-indigo-400"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-primary-50 hover:text-primary-600 dark:text-slate-500 dark:hover:bg-primary-900/30 dark:hover:text-primary-400"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
                       <button
                         type="button" title={r.isActive ? 'Desactivar' : 'Activar'}
                         onClick={() => toggleActive(r)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-amber-50 hover:text-amber-600 dark:text-slate-500 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600 dark:text-slate-500 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
                       >
                         <Power className="h-4 w-4" />
                       </button>
                       <button
                         type="button" title="Eliminar"
                         onClick={() => setDeleteTarget(r)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-900/30"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-900/30"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

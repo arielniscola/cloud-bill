@@ -13,10 +13,10 @@ import type { Column } from '../../components/shared/DataTable';
 
 // ── Tax condition config ─────────────────────────────────────────
 const TAX_BADGE: Record<TaxCondition, { label: string; className: string }> = {
-  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
+  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'bg-primary-50 text-primary-700 border border-primary-200' },
   MONOTRIBUTISTA:        { label: 'Monotributista',  className: 'bg-violet-50 text-violet-700 border border-violet-200' },
   EXENTO:                { label: 'Exento',           className: 'bg-amber-50 text-amber-700 border border-amber-200' },
-  CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'bg-gray-100 text-gray-600 border border-gray-200' },
+  CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'bg-slate-100 text-slate-600 border border-slate-200' },
 };
 
 // ── Avatar ───────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ const AVATAR_COLORS = [
   'bg-amber-100 text-amber-700',
   'bg-rose-100 text-rose-700',
   'bg-cyan-100 text-cyan-700',
-  'bg-indigo-100 text-indigo-700',
+  'bg-primary-100 text-primary-700',
   'bg-teal-100 text-teal-700',
 ];
 function avatarColor(name: string) {
@@ -107,9 +107,9 @@ export default function CustomersPage() {
             {c.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900 truncate leading-tight">{c.name}</p>
+            <p className="text-sm font-semibold text-slate-900 truncate leading-tight">{c.name}</p>
             {c.email && (
-              <p className="text-xs text-gray-400 truncate leading-none mt-0.5 flex items-center gap-1">
+              <p className="text-xs text-slate-400 truncate leading-none mt-0.5 flex items-center gap-1">
                 <Mail className="w-3 h-3 flex-shrink-0" />
                 {c.email}
               </p>
@@ -123,8 +123,8 @@ export default function CustomersPage() {
       header: 'CUIT / CUIL',
       render: (c) =>
         c.taxId
-          ? <span className="font-mono text-xs bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 px-2 py-0.5 rounded">{formatCuit(c.taxId)}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="font-mono text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">{formatCuit(c.taxId)}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'taxCondition',
@@ -144,19 +144,19 @@ export default function CustomersPage() {
       render: (c) =>
         c.phone
           ? (
-            <span className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-300">
-              <Phone className="w-3 h-3 text-gray-400 dark:text-slate-500 flex-shrink-0" />
+            <span className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <Phone className="w-3 h-3 text-slate-400 dark:text-slate-500 flex-shrink-0" />
               {c.phone}
             </span>
           )
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'isActive',
       header: 'Estado',
       render: (c) => (
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${c.isActive ? 'text-emerald-700' : 'text-gray-400'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${c.isActive ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${c.isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${c.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`} />
           {c.isActive ? 'Activo' : 'Inactivo'}
         </span>
       ),
@@ -169,14 +169,14 @@ export default function CustomersPage() {
           <button
             title="Editar"
             onClick={(e) => { e.stopPropagation(); navigate(`/customers/${c.id}/edit`); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-[background-color,color] duration-150"
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
           <button
             title="Eliminar"
             onClick={(e) => { e.stopPropagation(); setDeleteId(c.id); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-[background-color,color] duration-150"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-[background-color,color] duration-150"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -214,18 +214,18 @@ export default function CustomersPage() {
 
       <Card padding="none">
         {/* Toolbar */}
-        <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700 space-y-2.5">
+        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 space-y-2.5">
           {/* Row 1: tabs + search */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl">
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
               {tabs.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => { setTab(t.id); setPage(1); }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                     tab === t.id
-                      ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white'
                   }`}
                 >
                   {t.label}
@@ -243,16 +243,16 @@ export default function CustomersPage() {
 
           {/* Row 2: filters */}
           <div className="flex flex-wrap items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
 
             {/* Condición IVA */}
             <select
               value={taxConditionFilter}
               onChange={(e) => { setTaxConditionFilter(e.target.value); setPage(1); }}
-              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 ${
+              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 ${
                 taxConditionFilter
-                  ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-slate-200'
+                  ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
+                  : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200'
               }`}
               style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
             >
@@ -266,10 +266,10 @@ export default function CustomersPage() {
             <select
               value={saleConditionFilter}
               onChange={(e) => { setSaleConditionFilter(e.target.value); setPage(1); }}
-              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 ${
+              className={`h-[34px] px-2.5 pr-7 text-xs rounded-lg border transition-all appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 ${
                 saleConditionFilter
-                  ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-slate-200'
+                  ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
+                  : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200'
               }`}
               style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center' }}
             >
@@ -281,16 +281,16 @@ export default function CustomersPage() {
 
             {/* Ciudad */}
             <div className="relative">
-              <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 dark:text-slate-500 pointer-events-none" />
+              <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
               <input
                 type="text"
                 value={cityFilter}
                 onChange={(e) => { setCityFilter(e.target.value); setPage(1); }}
                 placeholder="Ciudad"
-                className={`h-[34px] pl-7 pr-3 text-xs rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 w-36 ${
+                className={`h-[34px] pl-7 pr-3 text-xs rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 w-36 ${
                   cityFilter
-                    ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 placeholder:text-indigo-400'
-                    : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-slate-200 placeholder:text-gray-400 dark:placeholder:text-slate-500'
+                    ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300 placeholder:text-primary-400'
+                    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500'
                 }`}
               />
             </div>
@@ -298,7 +298,7 @@ export default function CustomersPage() {
             {hasFilters && (
               <button
                 onClick={() => { setTaxConditionFilter(''); setSaleConditionFilter(''); setCityFilter(''); setPage(1); }}
-                className="flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 Limpiar
@@ -340,11 +340,11 @@ export default function CustomersPage() {
         {/* Empty state (no data + no search) */}
         {!isLoading && customers.length === 0 && !search && tab === 'all' && (
           <div className="flex flex-col items-center justify-center text-center py-16">
-            <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-              <Users className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+              <Users className="w-7 h-7 text-slate-300 dark:text-slate-500" />
             </div>
-            <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">Sin clientes</p>
-            <p className="text-sm text-gray-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Sin clientes</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
               Registrá tu primer cliente para poder emitirle facturas y remitos.
             </p>
             <Button onClick={() => navigate('/customers/new')}>

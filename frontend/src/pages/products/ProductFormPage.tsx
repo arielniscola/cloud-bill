@@ -73,7 +73,7 @@ type ProductFormData = z.output<typeof productSchema>;
 // ── Section header ───────────────────────────────────────────────
 function SectionHeader({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+    <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
       {icon}
       {label}
     </div>
@@ -94,7 +94,7 @@ function IvaSelector({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">IVA</label>
+      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">IVA</label>
       <div className="flex flex-wrap gap-2 mb-2">
         {COMMON_IVA.map((rate) => (
           <button
@@ -103,8 +103,8 @@ function IvaSelector({
             onClick={() => onChange(rate)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-150 ${
               value === rate && !isCustom
-                ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-400'
+                ? 'bg-primary-600 border-primary-600 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-primary-300 hover:text-primary-600 dark:hover:border-primary-500 dark:hover:text-primary-400'
             }`}
           >
             {rate}%
@@ -116,7 +116,7 @@ function IvaSelector({
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-150 ${
             isCustom
               ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400'
-              : 'bg-white dark:bg-slate-700 border-dashed border-gray-300 dark:border-slate-600 text-gray-400 dark:text-slate-500 hover:border-gray-400 dark:hover:border-slate-500'
+              : 'bg-white dark:bg-slate-700 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-slate-400 dark:hover:border-slate-500'
           }`}
         >
           Otro
@@ -131,10 +131,10 @@ function IvaSelector({
             max="100"
             value={value}
             onChange={(e) => onChange(Number(e.target.value))}
-            className="w-full px-3 py-2 text-sm border border-amber-300 dark:border-amber-700 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400"
+            className="w-full px-3 py-2 text-sm border border-amber-300 dark:border-amber-700 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400"
             placeholder="Ej: 5"
           />
-          <span className="text-sm text-gray-500 dark:text-slate-400 flex-shrink-0">%</span>
+          <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0">%</span>
         </div>
       )}
       {error && <p className="mt-1 text-xs text-red-500 dark:text-red-400">{error}</p>}
@@ -159,7 +159,7 @@ function PricePreview({ cost, price, taxRate }: { cost: number; price: number; t
   const pvpFinal = price * (1 + taxRate / 100);
 
   const marginColor =
-    marginPct === null ? 'text-gray-400 dark:text-slate-500'
+    marginPct === null ? 'text-slate-400 dark:text-slate-500'
     : marginPct < 0 ? 'text-red-600 dark:text-red-400'
     : marginPct < 20 ? 'text-amber-600 dark:text-amber-400'
     : marginPct < 40 ? 'text-blue-600 dark:text-blue-400'
@@ -168,22 +168,22 @@ function PricePreview({ cost, price, taxRate }: { cost: number; price: number; t
   if (!price && !cost) return null;
 
   return (
-    <div className="bg-gray-50 dark:bg-slate-700/50 border border-gray-200 dark:border-slate-600 rounded-xl p-4 grid grid-cols-3 gap-4 text-center">
+    <div className="bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-4 grid grid-cols-3 gap-4 text-center">
       <div>
-        <p className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">Margen $</p>
+        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Margen $</p>
         <p className={`text-sm font-bold ${marginColor}`}>
           {margin !== null ? formatCurrency(margin) : '—'}
         </p>
       </div>
       <div>
-        <p className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">Margen %</p>
+        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Margen %</p>
         <p className={`text-sm font-bold ${marginColor}`}>
           {marginPct !== null ? `${formatMarginPct(marginPct)}%` : '—'}
         </p>
       </div>
       <div>
-        <p className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-1">PVP + IVA</p>
-        <p className="text-sm font-bold text-gray-800 dark:text-slate-200">
+        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">PVP + IVA</p>
+        <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
           {price > 0 ? formatCurrency(pvpFinal) : '—'}
         </p>
       </div>
@@ -195,23 +195,23 @@ function PricePreview({ cost, price, taxRate }: { cost: number; price: number; t
 function ActiveToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
-      checked ? 'bg-emerald-50/70 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800' : 'bg-gray-50 dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
+      checked ? 'bg-emerald-50/70 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
     }`}>
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors duration-150 ${
-        checked ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400' : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 text-gray-400 dark:text-slate-500'
+        checked ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500'
       }`}>
         <Power className="w-4 h-4" />
       </div>
       <div className="flex-1">
-        <p className={`text-sm font-medium leading-none ${checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-gray-600 dark:text-slate-300'}`}>
+        <p className={`text-sm font-medium leading-none ${checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}`}>
           Producto activo
         </p>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1 leading-none">
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 leading-none">
           Solo los productos activos aparecen en facturas, remitos y compras.
         </p>
       </div>
       <div
-        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-emerald-500' : 'bg-gray-200 dark:bg-slate-600'}`}
+        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-600'}`}
         style={{ width: 40, height: 22 }}
       >
         <span className={`absolute top-[3px] w-[16px] h-[16px] bg-white rounded-full shadow-sm transition-transform duration-200 ${
@@ -227,25 +227,25 @@ function ActiveToggle({ checked, onChange }: { checked: boolean; onChange: (v: b
 function TrackStockToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
-      checked ? 'bg-indigo-50/70 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800' : 'bg-gray-50 dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
+      checked ? 'bg-primary-50/70 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
     }`}>
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors duration-150 ${
-        checked ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 text-gray-400 dark:text-slate-500'
+        checked ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500'
       }`}>
         <Boxes className="w-4 h-4" />
       </div>
       <div className="flex-1">
-        <p className={`text-sm font-medium leading-none ${checked ? 'text-indigo-800 dark:text-indigo-300' : 'text-gray-600 dark:text-slate-300'}`}>
+        <p className={`text-sm font-medium leading-none ${checked ? 'text-primary-800 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300'}`}>
           Controla stock
         </p>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1.5 leading-snug">
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5 leading-snug">
           {checked
             ? 'Se descuenta y valida inventario al facturar, remitir y comprar.'
             : 'Producto no inventariado (servicios, mano de obra): no genera ni valida stock.'}
         </p>
       </div>
       <div
-        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-indigo-500' : 'bg-gray-200 dark:bg-slate-600'}`}
+        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-primary-500' : 'bg-slate-200 dark:bg-slate-600'}`}
         style={{ width: 40, height: 22 }}
       >
         <span className={`absolute top-[3px] w-[16px] h-[16px] bg-white rounded-full shadow-sm transition-transform duration-200 ${
@@ -260,25 +260,25 @@ function TrackStockToggle({ checked, onChange }: { checked: boolean; onChange: (
 function TrackLotsToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
-      checked ? 'bg-indigo-50/70 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800' : 'bg-gray-50 dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
+      checked ? 'bg-primary-50/70 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
     }`}>
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors duration-150 ${
-        checked ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 text-gray-400 dark:text-slate-500'
+        checked ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500'
       }`}>
         <Layers className="w-4 h-4" />
       </div>
       <div className="flex-1">
-        <p className={`text-sm font-medium leading-none ${checked ? 'text-indigo-800 dark:text-indigo-300' : 'text-gray-600 dark:text-slate-300'}`}>
+        <p className={`text-sm font-medium leading-none ${checked ? 'text-primary-800 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300'}`}>
           Maneja lotes y vencimientos
         </p>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1.5 leading-snug">
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5 leading-snug">
           {checked
             ? 'Cada ingreso lleva lote y vencimiento; al vender se elige de qué lote sale.'
             : 'El stock se lleva como una sola cantidad, sin lotes.'}
         </p>
       </div>
       <div
-        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-indigo-500' : 'bg-gray-200 dark:bg-slate-600'}`}
+        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-primary-500' : 'bg-slate-200 dark:bg-slate-600'}`}
         style={{ width: 40, height: 22 }}
       >
         <span className={`absolute top-[3px] w-[16px] h-[16px] bg-white rounded-full shadow-sm transition-transform duration-200 ${
@@ -298,31 +298,31 @@ function FormSkeleton() {
         <div className="lg:col-span-7 space-y-8">
           {[1, 2, 3].map((s) => (
             <div key={s} className="space-y-3">
-              <div className="h-3 w-32 bg-gray-100 dark:bg-slate-700 rounded" />
+              <div className="h-3 w-32 bg-slate-100 dark:bg-slate-700 rounded" />
               <div className="grid grid-cols-2 gap-4">
-                <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-                <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+                <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+                <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
               </div>
             </div>
           ))}
         </div>
-        <div className="lg:col-span-5 space-y-8 lg:pl-8 lg:border-l lg:border-gray-100 lg:dark:border-slate-700">
+        <div className="lg:col-span-5 space-y-8 lg:pl-8 lg:border-l lg:border-slate-100 lg:dark:border-slate-700">
           <div className="space-y-3">
-            <div className="h-3 w-24 bg-gray-100 dark:bg-slate-700 rounded" />
+            <div className="h-3 w-24 bg-slate-100 dark:bg-slate-700 rounded" />
             <div className="grid grid-cols-3 gap-4">
-              <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-              <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-              <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+              <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
             </div>
-            <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-            <div className="h-24 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+            <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+            <div className="h-24 bg-slate-100 dark:bg-slate-700 rounded-xl" />
           </div>
-          <div className="h-16 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+          <div className="h-16 bg-slate-100 dark:bg-slate-700 rounded-xl" />
         </div>
       </div>
-      <div className="flex gap-3 pt-6 mt-8 border-t border-gray-100 dark:border-slate-700">
-        <div className="h-9 w-36 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-9 w-24 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+      <div className="flex gap-3 pt-6 mt-8 border-t border-slate-100 dark:border-slate-700">
+        <div className="h-9 w-36 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-9 w-24 bg-slate-100 dark:bg-slate-700 rounded-lg" />
       </div>
     </Card>
   );
@@ -614,13 +614,13 @@ export default function ProductFormPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">SKU *</label>
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">SKU *</label>
                     <input
                       type="text"
                       placeholder="Ej: PROD-001"
                       {...register('sku')}
                       autoFocus={!isEditing}
-                      className="w-full px-3 py-2 text-sm font-mono border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
+                      className="w-full px-3 py-2 text-sm font-mono border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-[border-color,box-shadow] duration-150"
                     />
                     {errors.sku && <p className="mt-1 text-xs text-red-500 dark:text-red-400">{errors.sku.message}</p>}
                   </div>
@@ -634,15 +634,15 @@ export default function ProductFormPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                      <Barcode className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <Barcode className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                       Código de barras
                     </label>
                     <input
                       type="text"
                       placeholder="7790001234567"
                       {...register('barcode')}
-                      className="w-full px-3 py-2 text-sm font-mono border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
+                      className="w-full px-3 py-2 text-sm font-mono border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-[border-color,box-shadow] duration-150"
                     />
                   </div>
                   <Select
@@ -741,7 +741,7 @@ export default function ProductFormPage() {
             </div>
 
             {/* ─────────── RIGHT COLUMN — precios + estado ─────────── */}
-            <div className="lg:col-span-5 space-y-8 lg:pl-8 lg:border-l lg:border-gray-100 lg:dark:border-slate-700">
+            <div className="lg:col-span-5 space-y-8 lg:pl-8 lg:border-l lg:border-slate-100 lg:dark:border-slate-700">
 
               {/* ── Precios ── */}
               <div className="space-y-4">
@@ -763,7 +763,7 @@ export default function ProductFormPage() {
                     }
                   />
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                       Margen
                     </label>
                     <div className="relative">
@@ -787,11 +787,11 @@ export default function ProductFormPage() {
                             setValue('price', p, { shouldValidate: true });
                           }
                         }}
-                        className="w-full px-3 py-2 pr-8 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
+                        className="w-full px-3 py-2 pr-8 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-[border-color,box-shadow] duration-150"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 dark:text-slate-500 pointer-events-none">%</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 dark:text-slate-500 pointer-events-none">%</span>
                     </div>
-                    <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">
+                    <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                       {parseFloat(marginPct) >= 100 ? 'Debe ser menor a 100%' : 'Sobre el precio de venta sin IVA'}
                     </p>
                   </div>
@@ -884,7 +884,7 @@ export default function ProductFormPage() {
           </div>
 
           {/* ── Actions ── */}
-          <div className="flex gap-3 pt-6 mt-8 border-t border-gray-100 dark:border-slate-700">
+          <div className="flex gap-3 pt-6 mt-8 border-t border-slate-100 dark:border-slate-700">
             <Button type="submit" isLoading={isLoading}>
               {isEditing ? 'Guardar cambios' : 'Crear producto'}
             </Button>

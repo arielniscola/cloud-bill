@@ -75,7 +75,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: { isOpen: boole
           onChange={(e) => setRepeat(e.target.value)}
           error={mismatch ? 'No coincide con la contraseña nueva' : undefined}
         />
-        <p className="text-xs text-gray-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Al cambiarla se cierran tus sesiones en otros dispositivos.
         </p>
         <div className="flex justify-end gap-3 pt-1">

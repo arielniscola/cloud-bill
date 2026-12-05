@@ -42,7 +42,7 @@ export function ArsAmount({
 
   const reference = (
     <span
-      className={refClassName || 'text-[10px] text-gray-400 dark:text-slate-500 tabular-nums'}
+      className={refClassName || 'text-[11px] text-slate-400 dark:text-slate-500 tabular-nums'}
       title={`Importe original: ${formatCurrency(amount, currency!)}`}
     >
       {formatCurrency(amount, currency!)}

@@ -178,7 +178,7 @@ export default function RecurringInvoiceFormPage() {
         <PageHeader title="Abono" backTo="/recurring-invoices" />
         <Card className="max-w-3xl animate-pulse">
           <div className="space-y-4">
-            {[1, 2, 3, 4].map((i) => <div key={i} className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+            {[1, 2, 3, 4].map((i) => <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
           </div>
         </Card>
       </div>
@@ -271,23 +271,23 @@ export default function RecurringInvoiceFormPage() {
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+                  className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
                   checked={useCurrentPrices}
                   onChange={(e) => setValue('useCurrentPrices', e.target.checked)}
                 />
-                <span className="text-sm text-gray-700 dark:text-slate-300">Usar precio de lista al generar</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Usar precio de lista al generar</span>
                 <span title="Con esto activado, cada factura toma el precio actual del producto (útil con listas que se actualizan). Desactivado, usa el precio fijado en el abono.">
-                  <Info className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+                  <Info className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
                 </span>
               </label>
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500 dark:bg-slate-700"
+                  className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500 dark:bg-slate-700"
                   checked={stockBehavior === 'DISCOUNT'}
                   onChange={(e) => setValue('stockBehavior', e.target.checked ? 'DISCOUNT' : 'RESERVE')}
                 />
-                <span className="text-sm text-gray-700 dark:text-slate-300">Descontar stock al emitir</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Descontar stock al emitir</span>
               </label>
             </div>
 
@@ -301,8 +301,8 @@ export default function RecurringInvoiceFormPage() {
 
         <Card>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Repeat className="w-4 h-4 text-indigo-500" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              <Repeat className="w-4 h-4 text-primary-500" />
               Ítems del abono
             </h3>
             <Button type="button" variant="outline" size="sm" onClick={() => append({ productId: '', quantity: 1, unitPrice: 0, discountPct: 0, taxRate: 21 })}>
@@ -341,7 +341,7 @@ export default function RecurringInvoiceFormPage() {
                 </div>
                 <div className="col-span-2 sm:col-span-1 flex justify-end pt-1.5">
                   {fields.length > 1 && (
-                    <button type="button" onClick={() => remove(index)} className="text-gray-300 hover:text-red-500 transition-colors">
+                    <button type="button" onClick={() => remove(index)} className="text-slate-300 hover:text-red-500 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
@@ -350,11 +350,11 @@ export default function RecurringInvoiceFormPage() {
             ))}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700 flex justify-end">
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-end">
             <div className="text-right space-y-0.5">
-              <p className="text-xs text-gray-400 dark:text-slate-500">Subtotal {formatCurrency(totals.subtotal)} · IVA {formatCurrency(totals.tax)}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white">
-                {formatCurrency(totals.total)} <span className="text-xs font-normal text-gray-400">/ {RECURRING_FREQUENCY_LABELS[frequency].toLowerCase()}</span>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Subtotal {formatCurrency(totals.subtotal)} · IVA {formatCurrency(totals.tax)}</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white">
+                {formatCurrency(totals.total)} <span className="text-xs font-normal text-slate-400">/ {RECURRING_FREQUENCY_LABELS[frequency].toLowerCase()}</span>
               </p>
               {useCurrentPrices && (
                 <p className="text-[11px] text-amber-600 dark:text-amber-400">Los precios se recalculan con la lista vigente al generar cada factura</p>

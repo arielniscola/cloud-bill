@@ -60,25 +60,25 @@ export default function RecalculateUsdCostsModal({
     <Modal isOpen onClose={onClose} title="Recalcular costos USD" size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         {summary == null ? (
-          <p className="text-sm text-gray-400 dark:text-slate-500">Cargando…</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500">Cargando…</p>
         ) : summary.count === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Ningún producto tiene costo en USD. Cargalo en la ficha del producto, en
             "Actualizar precios" o con la columna <span className="font-mono">costousd</span> al importar.
           </p>
         ) : (
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {summary.count} {summary.count === 1 ? 'producto tiene' : 'productos tienen'} costo en USD.
             {appliedRate && <> Su costo en pesos está calculado con dólar {appliedRate}.</>}
           </p>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             Cotización (pesos por dólar)
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">$</span>
             <input
               type="text"
               inputMode="decimal"
@@ -86,10 +86,10 @@ export default function RecalculateUsdCostsModal({
               value={rate}
               onChange={(e) => setRate(e.target.value)}
               placeholder={rateLoading ? 'Buscando cotización…' : '0,00'}
-              className="block w-full h-10 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm pl-7 pr-3 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              className="block w-full h-10 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-slate-200 shadow-sm text-sm pl-7 pr-3 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             />
           </div>
-          <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">
+          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
             {todayRate != null
               ? <>Dólar oficial venta del día: ${formatNumber(todayRate, 2)}{isStale && ' (desactualizada)'}</>
               : !rateLoading && 'No se pudo obtener la cotización del día: ingresala a mano'}
@@ -101,11 +101,11 @@ export default function RecalculateUsdCostsModal({
             type="checkbox"
             checked={keepMargin}
             onChange={(e) => setKeepMargin(e.target.checked)}
-            className="mt-0.5 w-4 h-4 rounded border-gray-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30"
+            className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30"
           />
-          <span className="text-sm text-gray-700 dark:text-slate-300">
+          <span className="text-sm text-slate-700 dark:text-slate-300">
             Mantener el margen
-            <span className="block text-xs text-gray-400 dark:text-slate-500">
+            <span className="block text-xs text-slate-400 dark:text-slate-500">
               El precio de venta sube o baja en la misma proporción que el costo
             </span>
           </span>

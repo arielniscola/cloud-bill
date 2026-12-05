@@ -35,7 +35,7 @@ export default function PurchaseInvoiceDetailPage() {
     return (
       <div>
         <PageHeader title="Factura de compra" backTo="/purchase-invoices" />
-        <Card><p className="py-10 text-center text-sm text-gray-400">Cargando…</p></Card>
+        <Card><p className="py-10 text-center text-sm text-slate-400">Cargando…</p></Card>
       </div>
     );
   }
@@ -87,7 +87,7 @@ export default function PurchaseInvoiceDetailPage() {
 
       {invoice.supplierId && (
         <p className="-mt-3 text-sm">
-          <Link to={`/suppliers/${invoice.supplierId}`} className="text-indigo-600 dark:text-indigo-400 hover:underline">Ver ficha del proveedor</Link>
+          <Link to={`/suppliers/${invoice.supplierId}`} className="text-primary-600 dark:text-primary-400 hover:underline">Ver ficha del proveedor</Link>
         </p>
       )}
 

@@ -31,14 +31,14 @@ const REF_TYPE_OPTIONS = [
 ];
 
 const selectCls =
-  'px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30';
+  'px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30';
 
 function SkeletonRow() {
   return (
     <tr className="animate-pulse">
       {[1, 2, 3, 4, 5].map((i) => (
         <td key={i} className="px-5 py-3.5">
-          <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded" />
+          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded" />
         </td>
       ))}
     </tr>
@@ -132,7 +132,7 @@ function JournalEntriesPageContent() {
         {hasFilters && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200"
+            className="flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
           >
             <X className="w-4 h-4" />
             Limpiar
@@ -141,23 +141,23 @@ function JournalEntriesPageContent() {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+          <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
             <tr>
               {['Número', 'Fecha', 'Descripción', 'Tipo', 'Referencia'].map((h) => (
-                <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide">
+                <th key={h} className="px-5 py-3 text-left">
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+          <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <SkeletonRow key={i} />)
             ) : entries.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-12 text-center text-gray-400 dark:text-slate-500">
+                <td colSpan={5} className="px-5 py-12 text-center text-slate-400 dark:text-slate-500">
                   No hay asientos contables
                 </td>
               </tr>
@@ -165,16 +165,16 @@ function JournalEntriesPageContent() {
               entries.map((entry) => (
                 <tr
                   key={entry.id}
-                  className="hover:bg-gray-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors"
+                  className="hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer transition-colors"
                   onClick={() => navigate(`/accounting/journal-entries/${entry.id}`)}
                 >
-                  <td className="px-5 py-3.5 font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                  <td className="px-5 py-3.5 font-mono text-xs text-primary-600 dark:text-primary-400 font-semibold">
                     {entry.number}
                   </td>
-                  <td className="px-5 py-3.5 text-gray-600 dark:text-slate-400">
+                  <td className="px-5 py-3.5 text-slate-600 dark:text-slate-400">
                     {formatDate(entry.date)}
                   </td>
-                  <td className="px-5 py-3.5 text-gray-800 dark:text-slate-200">
+                  <td className="px-5 py-3.5 text-slate-800 dark:text-slate-200">
                     {entry.description}
                   </td>
                   <td className="px-5 py-3.5">
@@ -183,10 +183,10 @@ function JournalEntriesPageContent() {
                         {REF_TYPE_LABELS[entry.referenceType] ?? entry.referenceType}
                       </Badge>
                     ) : (
-                      <span className="text-gray-400">—</span>
+                      <span className="text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-gray-400 dark:text-slate-500">
+                  <td className="px-5 py-3.5 font-mono text-xs text-slate-400 dark:text-slate-500">
                     {entry.referenceId ? entry.referenceId.slice(0, 8) + '…' : '—'}
                   </td>
                 </tr>

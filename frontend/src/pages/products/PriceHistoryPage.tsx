@@ -11,7 +11,7 @@ import { PRICE_SOURCE_LABEL, pctChange, formatPct } from '../../utils/priceHisto
 import type { PriceOperation, PriceOperationItem } from '../../types';
 
 function Pct({ value }: { value: number | null }) {
-  if (value == null) return <span className="text-gray-300 dark:text-slate-600">—</span>;
+  if (value == null) return <span className="text-slate-300 dark:text-slate-600">—</span>;
   return (
     <span className={value > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}>
       {formatPct(value)}
@@ -20,13 +20,13 @@ function Pct({ value }: { value: number | null }) {
 }
 
 function Change({ oldV, newV }: { oldV: number | null; newV: number | null }) {
-  if (oldV == null) return <span className="text-gray-700 dark:text-slate-300">{newV != null ? formatCurrency(newV, 'ARS') : '—'}</span>;
-  if (newV == null || Math.abs(newV - oldV) < 0.005) return <span className="text-gray-400 dark:text-slate-500">{formatCurrency(oldV, 'ARS')}</span>;
+  if (oldV == null) return <span className="text-slate-700 dark:text-slate-300">{newV != null ? formatCurrency(newV, 'ARS') : '—'}</span>;
+  if (newV == null || Math.abs(newV - oldV) < 0.005) return <span className="text-slate-400 dark:text-slate-500">{formatCurrency(oldV, 'ARS')}</span>;
   return (
     <span className="whitespace-nowrap">
-      <span className="text-gray-400 dark:text-slate-500">{formatCurrency(oldV, 'ARS')}</span>
+      <span className="text-slate-400 dark:text-slate-500">{formatCurrency(oldV, 'ARS')}</span>
       {' → '}
-      <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(newV, 'ARS')}</span>
+      <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(newV, 'ARS')}</span>
       <span className="ml-1.5 text-xs"><Pct value={pctChange(oldV, newV)} /></span>
     </span>
   );
@@ -39,30 +39,30 @@ function OperationDetail({ refId }: { refId: string }) {
     productsService.getPriceOperation(refId).then(setItems).catch(() => setItems([]));
   }, [refId]);
 
-  if (items === null) return <p className="px-4 py-3 text-xs text-gray-400">Cargando…</p>;
+  if (items === null) return <p className="px-4 py-3 text-xs text-slate-400">Cargando…</p>;
   return (
     <div className="px-4 pb-4 overflow-x-auto">
       <table className="w-full text-xs">
         <thead>
-          <tr className="text-left text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
-            <th className="py-2 pr-2 font-medium">Producto</th>
-            <th className="py-2 px-2 font-medium text-right">Costo</th>
-            <th className="py-2 px-2 font-medium text-right">Precio venta</th>
-            <th className="py-2 pl-2 font-medium">Hoy</th>
+          <tr className="text-left border-b border-slate-100 dark:border-slate-700">
+            <th className="py-2 pr-2">Producto</th>
+            <th className="py-2 px-2 text-right">Costo</th>
+            <th className="py-2 px-2 text-right">Precio venta</th>
+            <th className="py-2 pl-2">Hoy</th>
           </tr>
         </thead>
         <tbody>
           {items.map((it) => (
-            <tr key={it.id} className="border-b border-gray-50 dark:border-slate-700/50">
+            <tr key={it.id} className="border-b border-slate-50 dark:border-slate-700/50">
               <td className="py-1.5 pr-2">
-                <Link to={`/products/${it.productId}`} className="text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400">
+                <Link to={`/products/${it.productId}`} className="text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400">
                   {it.name}
                 </Link>
-                <span className="ml-1.5 text-gray-400 dark:text-slate-500">{it.sku}</span>
+                <span className="ml-1.5 text-slate-400 dark:text-slate-500">{it.sku}</span>
               </td>
               <td className="py-1.5 px-2 text-right"><Change oldV={it.oldCost} newV={it.newCost} /></td>
               <td className="py-1.5 px-2 text-right"><Change oldV={it.oldPrice} newV={it.newPrice} /></td>
-              <td className="py-1.5 pl-2 text-gray-500 dark:text-slate-400">
+              <td className="py-1.5 pl-2 text-slate-500 dark:text-slate-400">
                 {it.oldPrice == null && it.oldCost == null
                   ? 'Alta (no se deshace)'
                   : it.isCurrent ? 'Sin cambios desde entonces' : 'Cambió después (no se deshace)'}
@@ -146,9 +146,9 @@ export default function PriceHistoryPage() {
 
       <Card padding="none">
         {isLoading && rows.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500 dark:text-slate-400">Cargando…</p>
+          <p className="p-6 text-sm text-slate-500 dark:text-slate-400">Cargando…</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500 dark:text-slate-400">
+          <p className="p-6 text-sm text-slate-500 dark:text-slate-400">
             Todavía no hay operaciones. Aparecen acá las actualizaciones masivas, importaciones, recálculos de costos USD y
             actualizaciones de costo desde facturas de compra. Las ediciones de un solo producto se ven en su ficha.
           </p>
@@ -156,14 +156,14 @@ export default function PriceHistoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
+                <tr className="text-left border-b border-slate-100 dark:border-slate-700">
                   <th className="px-4 py-3 w-8" />
-                  <th className="px-2 py-3 font-medium">Fecha</th>
-                  <th className="px-2 py-3 font-medium">Operación</th>
-                  <th className="px-2 py-3 font-medium">Usuario</th>
-                  <th className="px-2 py-3 font-medium text-right">Productos</th>
-                  <th className="px-2 py-3 font-medium text-right">Costo (prom.)</th>
-                  <th className="px-2 py-3 font-medium text-right">Precio (prom.)</th>
+                  <th className="px-2 py-3">Fecha</th>
+                  <th className="px-2 py-3">Operación</th>
+                  <th className="px-2 py-3">Usuario</th>
+                  <th className="px-2 py-3 text-right">Productos</th>
+                  <th className="px-2 py-3 text-right">Costo (prom.)</th>
+                  <th className="px-2 py-3 text-right">Precio (prom.)</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -174,23 +174,23 @@ export default function PriceHistoryPage() {
                   return [
                     <tr
                       key={op.ref}
-                      className="border-b border-gray-50 dark:border-slate-700/50 hover:bg-gray-50 dark:hover:bg-slate-700/30 cursor-pointer"
+                      className="border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer"
                       onClick={() => toggle(op.ref)}
                     >
-                      <td className="px-4 py-3 text-gray-400">
+                      <td className="px-4 py-3 text-slate-400">
                         {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                       </td>
-                      <td className="px-2 py-3 text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDateTime(op.createdAt)}</td>
-                      <td className="px-2 py-3 text-gray-900 dark:text-white">
+                      <td className="px-2 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDateTime(op.createdAt)}</td>
+                      <td className="px-2 py-3 text-slate-900 dark:text-white">
                         {describe(op)}
                         {op.reverted && (
-                          <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400">Deshecha</span>
+                          <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">Deshecha</span>
                         )}
                       </td>
-                      <td className="px-2 py-3 text-gray-500 dark:text-slate-400">{op.userName ?? '—'}</td>
-                      <td className="px-2 py-3 text-right text-gray-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="px-2 py-3 text-slate-500 dark:text-slate-400">{op.userName ?? '—'}</td>
+                      <td className="px-2 py-3 text-right text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {op.products}
-                        {op.created > 0 && <span className="text-xs text-gray-400 dark:text-slate-500"> ({op.created} alta{op.created === 1 ? '' : 's'})</span>}
+                        {op.created > 0 && <span className="text-xs text-slate-400 dark:text-slate-500"> ({op.created} alta{op.created === 1 ? '' : 's'})</span>}
                       </td>
                       <td className="px-2 py-3 text-right"><Pct value={op.avgCostPct} /></td>
                       <td className="px-2 py-3 text-right"><Pct value={op.avgPricePct} /></td>
@@ -207,7 +207,7 @@ export default function PriceHistoryPage() {
                       </td>
                     </tr>,
                     open && (
-                      <tr key={`${op.ref}-detail`} className="bg-gray-50/60 dark:bg-slate-800/40">
+                      <tr key={`${op.ref}-detail`} className="bg-slate-50/60 dark:bg-slate-800/40">
                         <td colSpan={8}><OperationDetail refId={op.ref} /></td>
                       </tr>
                     ),

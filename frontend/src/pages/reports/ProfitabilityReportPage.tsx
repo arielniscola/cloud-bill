@@ -17,7 +17,7 @@ function MarginBar({ pct }: { pct: number }) {
   const color = pct < 10 ? 'bg-red-400' : pct < 25 ? 'bg-amber-400' : 'bg-emerald-400';
   return (
     <div className="flex items-center gap-2">
-      <div className="w-20 bg-gray-100 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+      <div className="w-20 bg-slate-100 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${clamped}%` }} />
       </div>
       <span className={`text-xs font-semibold ${pct < 10 ? 'text-red-600 dark:text-red-400' : pct < 25 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
@@ -104,11 +104,11 @@ export default function ProfitabilityReportPage() {
       <Card className="mb-4">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="flex flex-col gap-1 min-w-[200px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Rubro</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Rubro</label>
             <Select value={params.rubroId ?? ''} onChange={(v) => set('rubroId', v)} options={rubros} />
           </div>
           <div className="flex flex-col gap-1 min-w-[200px]">
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">Marca</label>
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Marca</label>
             <Select value={params.brandId ?? ''} onChange={(v) => set('brandId', v)} options={brands} />
           </div>
           <Button onClick={handleGenerate} isLoading={loading}>
@@ -120,27 +120,27 @@ export default function ProfitabilityReportPage() {
       {hasGenerated && (
         <Card padding="none">
           {data.length === 0 ? (
-            <p className="text-center text-sm text-gray-400 dark:text-slate-500 py-12">Sin resultados</p>
+            <p className="text-center text-sm text-slate-400 dark:text-slate-500 py-12">Sin resultados</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700">
+                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                   <tr>
                     {['SKU', 'Producto', 'Rubro', 'Marca', 'Costo', 'Precio', 'Margen $', 'Margen %'].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                      <th key={h} className="px-4 py-3 text-left whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
                   {data.map((r) => (
-                    <tr key={r.productId} className="hover:bg-gray-50 dark:hover:bg-slate-700/20">
-                      <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-slate-400">{r.sku}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900 dark:text-white max-w-[220px] truncate">{r.name}</td>
-                      <td className="px-4 py-3 text-gray-600 dark:text-slate-300 text-xs">{r.rubro}</td>
-                      <td className="px-4 py-3 text-gray-600 dark:text-slate-300 text-xs">{r.brand}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 text-right">{formatCurrency(r.cost)}</td>
-                      <td className="px-4 py-3 text-gray-700 dark:text-slate-300 text-right">{formatCurrency(r.price)}</td>
-                      <td className="px-4 py-3 text-right font-medium text-gray-900 dark:text-white">{formatCurrency(r.margin)}</td>
+                    <tr key={r.productId} className="hover:bg-slate-50 dark:hover:bg-slate-700/20">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">{r.sku}</td>
+                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-white max-w-[220px] truncate">{r.name}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300 text-xs">{r.rubro}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300 text-xs">{r.brand}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{formatCurrency(r.cost)}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 text-right">{formatCurrency(r.price)}</td>
+                      <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-white">{formatCurrency(r.margin)}</td>
                       <td className="px-4 py-3"><MarginBar pct={r.marginPct} /></td>
                     </tr>
                   ))}

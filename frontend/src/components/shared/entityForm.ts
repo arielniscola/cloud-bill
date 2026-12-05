@@ -8,14 +8,14 @@ import type { TaxCondition } from '../../types';
 
 // ── Estilo de campo ──────────────────────────────────────────────
 const FIELD_BASE =
-  'w-full px-3 py-2 text-sm border rounded-lg text-gray-900 dark:text-slate-200 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-400 disabled:bg-gray-50 dark:disabled:bg-slate-800 disabled:text-gray-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed transition-[border-color,box-shadow] duration-150';
+  'w-full px-3 py-2 text-sm border rounded-lg text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-400 disabled:bg-slate-50 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed transition-[border-color,box-shadow] duration-150';
 
 export const fieldClass = (hasError?: boolean, className?: string) =>
   clsx(
     FIELD_BASE,
     hasError
       ? 'border-red-300 dark:border-red-700 bg-red-50/40 dark:bg-red-900/15'
-      : 'border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700',
+      : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700',
     className
   );
 

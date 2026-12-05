@@ -28,13 +28,13 @@ function notificationColor(n: Notification): string {
     'ordenpedido-due': 'text-yellow-400',
     'purchase-invoice-due': 'text-orange-400',
   };
-  return base[n.type] ?? 'text-gray-400';
+  return base[n.type] ?? 'text-slate-400';
 }
 
 function urgencyDotColor(urgency?: string): string {
   if (urgency === 'overdue') return 'bg-red-500';
   if (urgency === 'critical') return 'bg-orange-400';
-  return 'bg-indigo-400';
+  return 'bg-primary-400';
 }
 
 interface NotificationBellProps {
@@ -149,7 +149,7 @@ export default function NotificationBell({
       <button
         ref={buttonRef}
         onClick={() => setOpen((v) => !v)}
-        className={triggerClassName ?? 'relative p-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-white transition-colors'}
+        className={triggerClassName ?? 'relative p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition-colors'}
         aria-label="Notificaciones"
         aria-expanded={open}
       >
@@ -157,8 +157,8 @@ export default function NotificationBell({
         {unreadCount > 0 && (
           <span
             className={clsx(
-              'absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[10px] font-bold flex items-center justify-center leading-none',
-              urgentCount > 0 ? 'bg-red-500' : 'bg-indigo-500'
+              'absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[11px] font-bold flex items-center justify-center leading-none',
+              urgentCount > 0 ? 'bg-red-500' : 'bg-primary-500'
             )}
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -169,15 +169,15 @@ export default function NotificationBell({
       {open && createPortal(
         <div
           ref={panelRef}
-          className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-2xl z-[70] flex flex-col overflow-hidden"
+          className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl z-[70] flex flex-col overflow-hidden"
           style={panelStyle}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+            <span className="text-sm font-semibold text-slate-900 dark:text-white">
               Notificaciones
               {urgentCount > 0 && (
-                <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400">
+                <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400">
                   {urgentCount} urgente{urgentCount !== 1 ? 's' : ''}
                 </span>
               )}
@@ -185,7 +185,7 @@ export default function NotificationBell({
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                className="flex items-center gap-1 text-xs text-primary-400 hover:text-primary-300 transition-colors"
               >
                 <Check className="w-3 h-3" />
                 Marcar todo leído
@@ -197,10 +197,10 @@ export default function NotificationBell({
           <div className="overflow-y-auto flex-1">
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : notifications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-gray-400 dark:text-slate-500">
+              <div className="flex flex-col items-center justify-center py-8 text-slate-400 dark:text-slate-500">
                 <Bell className="w-8 h-8 mb-2 opacity-40" />
                 <p className="text-sm">Sin notificaciones</p>
               </div>
@@ -216,10 +216,10 @@ export default function NotificationBell({
                       <button
                         onClick={() => handleNotificationClick(n.id, n.href)}
                         className={clsx(
-                          'w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-slate-700/60 transition-colors border-b border-gray-100 dark:border-slate-700/40 last:border-0',
+                          'w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors border-b border-slate-100 dark:border-slate-700/40 last:border-0',
                           !read && isOverdue && 'bg-red-50/50 dark:bg-red-900/10',
                           !read && isCritical && 'bg-orange-50/50 dark:bg-orange-900/10',
-                          !read && !isOverdue && !isCritical && 'bg-gray-50/60 dark:bg-slate-700/20'
+                          !read && !isOverdue && !isCritical && 'bg-slate-50/60 dark:bg-slate-700/20'
                         )}
                       >
                         <Icon className={clsx('w-4 h-4 mt-0.5 flex-shrink-0', notificationColor(n))} />
@@ -228,17 +228,17 @@ export default function NotificationBell({
                             className={clsx(
                               'text-xs font-semibold',
                               read
-                                ? 'text-gray-400 dark:text-slate-400'
+                                ? 'text-slate-400 dark:text-slate-400'
                                 : isOverdue
                                 ? 'text-red-600 dark:text-red-400'
                                 : isCritical
                                 ? 'text-orange-600 dark:text-orange-400'
-                                : 'text-gray-800 dark:text-white'
+                                : 'text-slate-800 dark:text-white'
                             )}
                           >
                             {n.title}
                           </p>
-                          <p className="text-xs text-gray-400 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-xs text-slate-400 dark:text-slate-400 truncate mt-0.5">
                             {n.message}
                           </p>
                         </div>

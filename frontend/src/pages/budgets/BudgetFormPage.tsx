@@ -47,20 +47,20 @@ type BudgetFormData = z.output<typeof budgetSchema>;
 function SkeletonForm() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start animate-pulse">
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-        <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+        <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-24" />
         <div className="space-y-2">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+            <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />
           ))}
         </div>
       </div>
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-        <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-32" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-24 bg-gray-100 dark:bg-slate-700 rounded-lg mt-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+        <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-32" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-24 bg-slate-100 dark:bg-slate-700 rounded-lg mt-4" />
       </div>
     </div>
   );
@@ -373,14 +373,14 @@ export default function BudgetFormPage() {
           {/* ── Left column: items + notes ── */}
           <div className="space-y-4 min-w-0">
             {/* Items card */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Ítems</h2>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Ítems</h2>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCatalog(true)}
-                    className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                    className="flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20"
                   >
                     <Search className="w-3.5 h-3.5" />
                     Buscar producto
@@ -391,14 +391,14 @@ export default function BudgetFormPage() {
 
               <div className="px-5 py-3">
                 {/* Column headers */}
-                <div className={`hidden md:grid ${headerGridCols} gap-3 pb-2 mb-1 border-b border-gray-100 dark:border-slate-700`}>
+                <div className={`hidden md:grid ${headerGridCols} gap-3 pb-2 mb-1 border-b border-slate-100 dark:border-slate-700`}>
                   {headerLabels.map((h, i) => (
-                    <span key={`${h}-${i}`} className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
+                    <span key={`${h}-${i}`} className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
                   ))}
                 </div>
 
                 {/* Item rows */}
-                <div className="divide-y divide-gray-100 dark:divide-slate-700">
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
                   {fields.map((field, index) => (
                     <div
                       key={field.id}
@@ -406,7 +406,7 @@ export default function BudgetFormPage() {
                     >
                       {/* Product */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Producto</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Producto</label>
                         <ProductSearchSelect
                           products={products}
                           value={items[index]?.productId || ''}
@@ -416,7 +416,7 @@ export default function BudgetFormPage() {
                         />
                         {items[index]?.productId && (variantsByProduct[items[index].productId!]?.length ?? 0) > 0 && (
                           <select
-                            className="mt-1 w-full border border-violet-200 dark:border-violet-700 rounded-lg px-2 py-1 text-xs bg-violet-50 dark:bg-violet-900/20 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                            className="mt-1 w-full border border-violet-200 dark:border-violet-700 rounded-lg px-2 py-1 text-xs bg-violet-50 dark:bg-violet-900/20 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
                             value={(items[index] as any)?.variantId ?? ''}
                             onChange={(e) => handleVariantChange(index, e.target.value)}
                           >
@@ -432,7 +432,7 @@ export default function BudgetFormPage() {
 
                       {/* Description */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Descripción *</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Descripción *</label>
                         <Input
                           placeholder="Descripción del ítem"
                           {...register(`items.${index}.description`)}
@@ -455,7 +455,7 @@ export default function BudgetFormPage() {
 
                       {/* Quantity */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Cantidad</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Cantidad</label>
                         <Input
                           type="number"
                           step="1"
@@ -474,7 +474,7 @@ export default function BudgetFormPage() {
 
                       {/* Unit price */}
                       <div>
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Precio unit.</label>
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Precio unit.</label>
                         <Input
                           type="number"
                           step="0.01"
@@ -488,7 +488,7 @@ export default function BudgetFormPage() {
                       {/* Tax rate — hidden for Factura C (no IVA) */}
                       {!isTypeC && (
                         <div>
-                          <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">IVA %</label>
+                          <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">IVA %</label>
                           <Input
                             type="number"
                             step="0.01"
@@ -501,8 +501,8 @@ export default function BudgetFormPage() {
 
                       {/* Total */}
                       <div className="text-right md:pt-[9px]">
-                        <label className="block md:hidden text-xs text-gray-400 dark:text-slate-500 mb-1">Total</label>
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                        <label className="block md:hidden text-xs text-slate-400 dark:text-slate-500 mb-1">Total</label>
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                           {formatCurrency(
                             calcItemTotal(items[index] || { quantity: 0, unitPrice: 0, taxRate: 0 }),
                             currency
@@ -516,7 +516,7 @@ export default function BudgetFormPage() {
                           <button
                             type="button"
                             onClick={() => remove(index)}
-                            className="p-1.5 rounded-lg text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-150"
+                            className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-150"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -527,15 +527,15 @@ export default function BudgetFormPage() {
                 </div>
 
                 {/* Add item button */}
-                <div className="pt-3 border-t border-gray-100 dark:border-slate-700 mt-2">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-700 mt-2">
                   <button
                     type="button"
                     onClick={appendItem}
-                    className="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition-colors duration-150 py-1"
+                    className="flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 font-medium transition-colors duration-150 py-1"
                   >
                     <Plus className="w-4 h-4" />
                     Agregar ítem
-                    <kbd className="ml-1 text-[10px] font-mono font-normal text-indigo-400 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 px-1 py-0.5 rounded border border-indigo-100 dark:border-indigo-800 leading-none">Alt+A</kbd>
+                    <kbd className="ml-1 text-[11px] font-mono font-normal text-primary-400 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 px-1 py-0.5 rounded border border-primary-100 dark:border-primary-800 leading-none">Alt+A</kbd>
                   </button>
                   {errors.items?.message && (
                     <p className="text-xs text-red-500 mt-1">{errors.items.message}</p>
@@ -545,7 +545,7 @@ export default function BudgetFormPage() {
             </div>
 
             {/* Notes */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
               <Textarea
                 label="Notas internas"
                 placeholder="Condiciones de pago, aclaraciones, vigencia..."
@@ -558,7 +558,7 @@ export default function BudgetFormPage() {
           {/* ── Right column: sticky metadata + totals + actions ── */}
           <div className="lg:sticky lg:top-6 space-y-4">
             {/* Metadata card */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
               <CustomerSearchSelect
                 customers={customers}
                 value={customerId}
@@ -601,7 +601,7 @@ export default function BudgetFormPage() {
                 onChange={(value) => setValue('currency', value as Currency)}
               />
               {currency === 'USD' && (
-                <p className="text-xs text-indigo-600 dark:text-indigo-400 -mt-1">
+                <p className="text-xs text-primary-600 dark:text-primary-400 -mt-1">
                   La cotización se aplica al momento del pago (Banco Nación).
                 </p>
               )}
@@ -609,29 +609,29 @@ export default function BudgetFormPage() {
             </div>
 
             {/* Totals */}
-            <div className="bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Calculator className="w-4 h-4 text-gray-400 dark:text-slate-500" />
-                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Resumen</span>
+                <Calculator className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Resumen</span>
               </div>
               <div className="space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Subtotal</span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-slate-200 tabular-nums">
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Subtotal</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-slate-200 tabular-nums">
                     {formatCurrency(totals.subtotal, currency)}
                   </span>
                 </div>
                 {!isTypeC && (
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-500 dark:text-slate-400">IVA</span>
-                    <span className="text-sm font-medium text-gray-900 dark:text-slate-200 tabular-nums">
+                    <span className="text-sm text-slate-500 dark:text-slate-400">IVA</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-200 tabular-nums">
                       {formatCurrency(totals.taxAmount, currency)}
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between items-center pt-2.5 border-t border-gray-200 dark:border-slate-700 mt-1">
-                  <span className="text-sm font-semibold text-gray-900 dark:text-white">Total</span>
-                  <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                <div className="flex justify-between items-center pt-2.5 border-t border-slate-200 dark:border-slate-700 mt-1">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">Total</span>
+                  <span className="text-base font-bold text-primary-600 dark:text-primary-400 tabular-nums">
                     {formatCurrency(grandTotal, currency)}
                   </span>
                 </div>
@@ -642,7 +642,7 @@ export default function BudgetFormPage() {
             <div className="flex flex-col gap-2.5">
               <Button type="submit" isLoading={isLoading} className="w-full justify-center">
                 {isEditing ? 'Guardar cambios' : 'Crear presupuesto'}
-                <kbd className="ml-1.5 text-[10px] font-mono font-normal opacity-60 px-1 py-0.5 rounded bg-white/20 border border-white/30 leading-none">Ctrl+↵</kbd>
+                <kbd className="ml-1.5 text-[11px] font-mono font-normal opacity-60 px-1 py-0.5 rounded bg-white/20 border border-white/30 leading-none">Ctrl+↵</kbd>
               </Button>
               <Button
                 type="button"

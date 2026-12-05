@@ -83,9 +83,9 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Existencias" size="full">
       {loading && !data ? (
-        <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">Consultando existencias…</div>
+        <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Consultando existencias…</div>
       ) : error || !data ? (
-        <div className="py-10 flex flex-col items-center gap-3 text-sm text-gray-500 dark:text-slate-400">
+        <div className="py-10 flex flex-col items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
           No se pudieron consultar las existencias.
           <Button type="button" variant="outline" size="sm" onClick={() => setReloadKey((k) => k + 1)}>
             <RefreshCw className="w-4 h-4 mr-1.5" />Reintentar
@@ -95,25 +95,25 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
         <div className={clsx('space-y-5', loading && 'opacity-60')}>
           {/* Producto */}
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
-              <Package className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+              <Package className="w-5 h-5 text-primary-600 dark:text-primary-400" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold text-gray-900 dark:text-white">{productName}</p>
-              <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-gray-600 dark:text-slate-300">
-                {data.product.sku && <span className="rounded-md bg-gray-100 dark:bg-slate-700 px-2 py-0.5">SKU {data.product.sku}</span>}
+              <p className="text-base font-semibold text-slate-900 dark:text-white">{productName}</p>
+              <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                {data.product.sku && <span className="rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-0.5">SKU {data.product.sku}</span>}
                 {data.product.barcode && data.product.barcode !== data.product.sku && (
-                  <span className="rounded-md bg-gray-100 dark:bg-slate-700 px-2 py-0.5">Cód. {data.product.barcode}</span>
+                  <span className="rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-0.5">Cód. {data.product.barcode}</span>
                 )}
                 {(variantId || data.product.hasVariants) && (
-                  <span className="rounded-md bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 px-2 py-0.5">
+                  <span className="rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 px-2 py-0.5">
                     {variantId ? `Variante ${variantName ?? ''}`.trim() : 'Sin variante elegida: stock sin variante'}
                   </span>
                 )}
               </div>
             </div>
             <button type="button" onClick={() => setReloadKey((k) => k + 1)} aria-label="Actualizar existencias" title="Actualizar"
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700">
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700">
               <RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} />
             </button>
           </div>
@@ -127,10 +127,10 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
 
           {/* Resumen */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-gray-200 dark:border-slate-700 px-3.5 py-3">
-              <p className="text-xs text-gray-500 dark:text-slate-400">Stock físico</p>
-              <p className="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{qty(data.totals.quantity)}</p>
-              <p className="text-[11px] text-gray-500 dark:text-slate-400">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-3">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Stock físico</p>
+              <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{qty(data.totals.quantity)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 en {data.warehouses.filter((w) => w.quantity > 0).length} depósito{data.warehouses.filter((w) => w.quantity > 0).length === 1 ? '' : 's'}
               </p>
             </div>
@@ -146,12 +146,12 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
               <p className="text-2xl font-bold tabular-nums">{qty(data.totals.available)}</p>
               <p className="text-[11px]">stock − reservado</p>
             </div>
-            <div className="rounded-xl border border-dashed border-indigo-200 dark:border-indigo-800 px-3.5 py-3">
-              <p className="text-xs text-indigo-700 dark:text-indigo-300">Después de esta venta</p>
-              <p className={clsx('text-2xl font-bold tabular-nums', afterSale < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white')}>
+            <div className="rounded-xl border border-dashed border-primary-200 dark:border-primary-800 px-3.5 py-3">
+              <p className="text-xs text-primary-700 dark:text-primary-300">Después de esta venta</p>
+              <p className={clsx('text-2xl font-bold tabular-nums', afterSale < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white')}>
                 {qty(afterSale)}
               </p>
-              <p className="text-[11px] text-indigo-700 dark:text-indigo-300 truncate">
+              <p className="text-[11px] text-primary-700 dark:text-primary-300 truncate">
                 línea: {qty(requestedQty)} u. en {docWarehouse?.warehouseName ?? 'el depósito'}
               </p>
             </div>
@@ -160,26 +160,26 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
           {/* Por depósito */}
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Por depósito</h3>
-              <span className="hidden sm:flex items-center gap-3 text-[11px] text-gray-500 dark:text-slate-400">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Por depósito</h3>
+              <span className="hidden sm:flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                 <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />Disponible</span>
                 <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500" />Reservado</span>
               </span>
             </div>
-            <div className="rounded-xl border border-gray-200 dark:border-slate-700 overflow-x-auto">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                <thead className="bg-slate-50 dark:bg-slate-800/60">
                   <tr>
-                    <th className="text-left font-semibold px-4 py-2">Depósito</th>
-                    <th className="text-right font-semibold px-3 py-2">Stock</th>
-                    <th className="text-right font-semibold px-3 py-2">Reservado</th>
-                    <th className="text-right font-semibold px-3 py-2">Disponible</th>
+                    <th className="text-left px-4 py-2">Depósito</th>
+                    <th className="text-right px-3 py-2">Stock</th>
+                    <th className="text-right px-3 py-2">Reservado</th>
+                    <th className="text-right px-3 py-2">Disponible</th>
                     <th className="px-4 py-2 w-[28%]"><span className="sr-only">Gráfico</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.warehouses.length === 0 && (
-                    <tr><td colSpan={5} className="px-4 py-4 text-center text-gray-500 dark:text-slate-400">No hay depósitos activos.</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-4 text-center text-slate-500 dark:text-slate-400">No hay depósitos activos.</td></tr>
                   )}
                   {data.warehouses.map((w) => {
                     const isDoc = w.warehouseId === docWarehouseId;
@@ -191,21 +191,21 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
                       low && w.available > 0 && 'bajo mínimo',
                     ].filter(Boolean).join(' · ');
                     return (
-                      <tr key={w.warehouseId} className={clsx('border-t border-gray-100 dark:border-slate-700', isDoc && 'bg-indigo-50/70 dark:bg-indigo-900/20')}>
+                      <tr key={w.warehouseId} className={clsx('border-t border-slate-100 dark:border-slate-700', isDoc && 'bg-primary-50/70 dark:bg-primary-900/20')}>
                         <td className="px-4 py-2.5">
-                          <p className="font-medium text-gray-900 dark:text-white">{w.warehouseName}</p>
+                          <p className="font-medium text-slate-900 dark:text-white">{w.warehouseName}</p>
                           {sub && (
-                            <p className={clsx('text-[11px]', low ? 'text-amber-700 dark:text-amber-400' : isDoc ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-500 dark:text-slate-400')}>{sub}</p>
+                            <p className={clsx('text-[11px]', low ? 'text-amber-700 dark:text-amber-400' : isDoc ? 'text-primary-700 dark:text-primary-300' : 'text-slate-500 dark:text-slate-400')}>{sub}</p>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-gray-700 dark:text-slate-300">{qty(w.quantity)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{qty(w.quantity)}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums text-amber-700 dark:text-amber-400">{qty(w.reserved)}</td>
                         <td className={clsx('px-3 py-2.5 text-right tabular-nums font-semibold',
                           w.available <= 0 ? 'text-red-600 dark:text-red-400' : low ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400')}>
                           {qty(w.available)}
                         </td>
                         <td className="px-4 py-2.5">
-                          <div className="h-2 rounded-full bg-gray-100 dark:bg-slate-700 flex overflow-hidden" aria-hidden="true">
+                          <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 flex overflow-hidden" aria-hidden="true">
                             <div className="bg-emerald-500" style={{ width: `${(Math.max(0, w.available) / maxQty) * 100}%` }} />
                             <div className="bg-amber-500" style={{ width: `${(Math.min(w.reserved, Math.max(0, w.quantity)) / maxQty) * 100}%` }} />
                           </div>
@@ -220,16 +220,16 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
 
           {/* Reservas */}
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Quién tiene reservado</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Quién tiene reservado</h3>
             {data.reservations.length === 0 && data.unattributed.length === 0 ? (
-              <p className="text-sm text-gray-500 dark:text-slate-400 rounded-lg bg-gray-50 dark:bg-slate-800/60 px-3 py-2">
+              <p className="text-sm text-slate-500 dark:text-slate-400 rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
                 No hay reservas activas para este producto.
               </p>
             ) : (
               <ul className="space-y-1.5">
                 {data.reservations.map((r) => (
-                  <li key={`${r.kind}-${r.id}`} className="flex items-center gap-3 rounded-lg bg-gray-50 dark:bg-slate-800/60 px-3 py-2 text-sm">
-                    <span className="shrink-0 rounded-md bg-indigo-50 dark:bg-indigo-900/40 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                  <li key={`${r.kind}-${r.id}`} className="flex items-center gap-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-sm">
+                    <span className="shrink-0 rounded-lg bg-primary-50 dark:bg-primary-900/40 px-2 py-0.5 text-[11px] font-semibold text-primary-700 dark:text-primary-300">
                       {KIND_LABEL[r.kind]}
                     </span>
                     <Link
@@ -237,22 +237,22 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
                       target="_blank"
                       rel="noopener"
                       title="Abrir en otra pestaña"
-                      className="shrink-0 font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
+                      className="shrink-0 font-semibold text-primary-700 dark:text-primary-300 hover:underline"
                     >
                       {r.number}
                     </Link>
-                    <span className="flex-1 min-w-0 truncate text-gray-600 dark:text-slate-300">
+                    <span className="flex-1 min-w-0 truncate text-slate-600 dark:text-slate-300">
                       {[r.customerName, r.warehouseName].filter(Boolean).join(' · ')}
                     </span>
-                    <span className="shrink-0 text-xs text-gray-500 dark:text-slate-400">{formatDate(r.date)}</span>
+                    <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{formatDate(r.date)}</span>
                     <span className="shrink-0 w-16 text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">{qty(r.quantity)} u.</span>
                   </li>
                 ))}
                 {data.unattributed.map((u) => (
-                  <li key={`u-${u.warehouseId}`} className="flex items-center gap-3 rounded-lg border border-dashed border-gray-200 dark:border-slate-700 px-3 py-2 text-sm">
-                    <span className="flex-1 min-w-0 text-gray-600 dark:text-slate-300">
+                  <li key={`u-${u.warehouseId}`} className="flex items-center gap-3 rounded-lg border border-dashed border-slate-200 dark:border-slate-700 px-3 py-2 text-sm">
+                    <span className="flex-1 min-w-0 text-slate-600 dark:text-slate-300">
                       Otras reservas en {u.warehouseName}
-                      <span className="block text-[11px] text-gray-500 dark:text-slate-400">Sin comprobante visible en este modo (o anteriores al registro de reservas).</span>
+                      <span className="block text-[11px] text-slate-500 dark:text-slate-400">Sin comprobante visible en este modo (o anteriores al registro de reservas).</span>
                     </span>
                     <span className="shrink-0 w-16 text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">{qty(u.quantity)} u.</span>
                   </li>
@@ -261,14 +261,14 @@ export default function ProductStockModal({ isOpen, onClose, productId, variantI
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 dark:border-slate-700 pt-4">
-            <span className="text-xs text-gray-500 dark:text-slate-400">Solo consulta: no modifica el comprobante.</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-700 pt-4">
+            <span className="text-xs text-slate-500 dark:text-slate-400">Solo consulta: no modifica el comprobante.</span>
             <div className="flex gap-2">
               <Link
                 to={`/products/${data.product.id}`}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-gray-300 dark:border-slate-600 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 Ver ficha del producto <ExternalLink className="w-3.5 h-3.5" />
               </Link>

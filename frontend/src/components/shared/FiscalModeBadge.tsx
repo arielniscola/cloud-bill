@@ -20,7 +20,7 @@ export default function FiscalModeBadge({ mode, className }: Props) {
 
   return (
     <span className={clsx(
-      'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide',
+      'inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide',
       // `fiscal-badge-inf` además tiñe la fila que lo contiene en la vista "Todo" (index.css).
       isInformal
         ? 'fiscal-badge-inf bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'

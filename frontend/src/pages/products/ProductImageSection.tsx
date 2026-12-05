@@ -70,13 +70,13 @@ export default function ProductImageSection({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
         <ImagePlus className="w-3.5 h-3.5" />
         Imagen
       </div>
 
       {!productId && (
-        <div className="flex items-start gap-2 text-xs text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-800/50 border border-gray-100 dark:border-slate-700 rounded-lg p-3">
+        <div className="flex items-start gap-2 text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 rounded-lg p-3">
           <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
           <span>Guardá el producto para poder cargarle una imagen.</span>
         </div>
@@ -98,8 +98,8 @@ export default function ProductImageSection({
           className={clsx(
             'relative w-40 h-40 rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden transition-colors',
             isDisabled
-              ? 'border-gray-100 dark:border-slate-700 opacity-60 cursor-not-allowed'
-              : 'cursor-pointer border-gray-200 dark:border-slate-600 hover:border-primary-400',
+              ? 'border-slate-100 dark:border-slate-700 opacity-60 cursor-not-allowed'
+              : 'cursor-pointer border-slate-200 dark:border-slate-600 hover:border-primary-400',
             isDragging && 'border-primary-500 bg-primary-50/50 dark:bg-primary-900/10'
           )}
         >
@@ -107,8 +107,8 @@ export default function ProductImageSection({
             <img src={imageUrl} alt="" className="w-full h-full object-contain bg-white dark:bg-slate-900" />
           ) : (
             <div className="text-center px-3">
-              <ImagePlus className="w-6 h-6 mx-auto text-gray-300 dark:text-slate-600" />
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-1.5 leading-tight">
+              <ImagePlus className="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5 leading-tight">
                 Arrastrá una imagen<br />o hacé click
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function ProductImageSection({
           )}
         </div>
 
-        <div className="text-xs text-gray-400 dark:text-slate-500 space-y-2 pt-1">
+        <div className="text-xs text-slate-400 dark:text-slate-500 space-y-2 pt-1">
           <p>JPG, PNG, WebP o AVIF.</p>
           <p>Se redimensiona a 1200 px y se convierte a WebP automáticamente antes de subirla.</p>
           {imageUrl && (

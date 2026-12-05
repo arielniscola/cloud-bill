@@ -77,20 +77,20 @@ function FormSkeleton() {
         {[1, 2].map((s) => (
           <Card key={s}>
             <div className="space-y-4">
-              <div className="h-3 w-32 bg-gray-100 dark:bg-slate-700 rounded" />
-              <div className="h-24 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+              <div className="h-3 w-32 bg-slate-100 dark:bg-slate-700 rounded" />
+              <div className="h-24 bg-slate-100 dark:bg-slate-700 rounded-xl" />
               <div className="grid grid-cols-2 gap-4">
-                <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-                <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+                <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+                <div className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />
               </div>
             </div>
           </Card>
         ))}
       </div>
       <div className="space-y-4">
-        <div className="h-32 bg-gray-100 dark:bg-slate-700 rounded-xl" />
-        <div className="h-20 bg-gray-100 dark:bg-slate-700 rounded-xl" />
-        <div className="h-40 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+        <div className="h-32 bg-slate-100 dark:bg-slate-700 rounded-xl" />
+        <div className="h-20 bg-slate-100 dark:bg-slate-700 rounded-xl" />
+        <div className="h-40 bg-slate-100 dark:bg-slate-700 rounded-xl" />
       </div>
     </div>
   );
@@ -265,8 +265,8 @@ export default function CustomerFormPage() {
               <div className="flex items-baseline justify-between gap-3">
                 <FieldLabel required>Nombre / Razón Social</FieldLabel>
                 {customerCode ? (
-                  <span className="text-xs text-gray-500 dark:text-slate-400">
-                    Código <span className="font-mono font-semibold text-gray-700 dark:text-slate-200">{String(customerCode).padStart(5, '0')}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    Código <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">{String(customerCode).padStart(5, '0')}</span>
                   </span>
                 ) : null}
               </div>
@@ -408,27 +408,27 @@ export default function CustomerFormPage() {
             <SectionHeader icon={<Receipt className="w-3.5 h-3.5" />} label="Qué implica" />
             <div className="mt-3 space-y-2.5">
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Comprobante</span>
-                <span className="text-sm font-semibold text-gray-900 dark:text-white text-right">
+                <span className="text-sm text-slate-500 dark:text-slate-400">Comprobante</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">
                   {COMPROBANTE_BY_TAX[taxCondition]}
                 </span>
               </div>
-              <div className="h-px bg-gray-100 dark:bg-slate-700" />
+              <div className="h-px bg-slate-100 dark:bg-slate-700" />
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Cuenta corriente</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Cuenta corriente</span>
                 <span
                   className={clsx(
                     'text-sm font-semibold text-right',
                     saleCondition === 'CUENTA_CORRIENTE'
                       ? 'text-primary-700 dark:text-primary-300'
-                      : 'text-gray-900 dark:text-white'
+                      : 'text-slate-900 dark:text-white'
                   )}
                 >
                   {saleCondition === 'CUENTA_CORRIENTE' ? 'Sí, genera saldo' : 'No genera saldo'}
                 </span>
               </div>
             </div>
-            <p className="mt-3 pt-2.5 border-t border-gray-100 dark:border-slate-700 text-xs leading-[17px] text-gray-500 dark:text-slate-400">
+            <p className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700 text-xs leading-[17px] text-slate-500 dark:text-slate-400">
               {saleCondition === 'CUENTA_CORRIENTE'
                 ? 'Cada factura emitida suma al saldo del cliente y se cancela con recibos.'
                 : 'Las ventas se cobran en el momento; no se acumula deuda en cuenta corriente.'}

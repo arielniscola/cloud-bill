@@ -187,7 +187,7 @@ function CellNumberInput({ value, onCommit, decimals = 2, className, ...rest }: 
       }}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
       className={clsx(
-        'w-full h-9 rounded-lg border border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 bg-white dark:bg-slate-900 px-2 text-right tabular-nums focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none',
+        'w-full h-9 rounded-lg border border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 bg-white dark:bg-slate-900 px-2 text-right tabular-nums focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none',
         className,
       )}
     />
@@ -197,8 +197,8 @@ function CellNumberInput({ value, onCommit, decimals = 2, className, ...rest }: 
 function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <kbd className={clsx(
-      'inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border border-b-2 font-mono text-[11px] font-semibold',
-      'border-gray-300 bg-white text-gray-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300',
+      'inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-lg border border-b-2 font-mono text-[11px] font-semibold',
+      'border-slate-300 bg-white text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300',
       className,
     )}>
       {children}
@@ -421,7 +421,7 @@ export default function InvoiceCounterLayout(props: Props) {
       ? (withArca ? 'Facturar en ARCA a cuenta' : 'Emitir a cuenta corriente')
       : (withArca ? 'Cobrar y facturar en ARCA' : 'Cobrar y emitir');
 
-  const selectClass = 'h-10 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm text-gray-800 dark:text-slate-200 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500';
+  const selectClass = 'h-10 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 px-3 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500';
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] gap-4 items-start">
@@ -492,7 +492,7 @@ export default function InvoiceCounterLayout(props: Props) {
         {/* Buscador: código de barras, SKU o nombre, con prefijo N* de cantidad. */}
         <div className="relative">
           <label htmlFor="counter-scan" className="sr-only">Escanear o buscar producto</label>
-          <Barcode className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-indigo-500 pointer-events-none" />
+          <Barcode className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-primary-500 pointer-events-none" />
           <input
             id="counter-scan"
             ref={scanRef}
@@ -506,19 +506,19 @@ export default function InvoiceCounterLayout(props: Props) {
             aria-controls="counter-scan-results"
             placeholder="Escaneá o escribí código / nombre  ·  3*código suma 3"
             className={clsx(
-              'block w-full h-16 rounded-xl border-2 pl-14 pr-36 text-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white',
-              'placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 transition-colors',
+              'block w-full h-16 rounded-xl border-2 pl-14 pr-36 text-base bg-white dark:bg-slate-800 text-slate-900 dark:text-white',
+              'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-4 transition-colors',
               scanStatus === 'notfound'
                 ? 'border-red-400 focus:ring-red-500/15'
-                : 'border-indigo-500 focus:ring-indigo-500/15'
+                : 'border-primary-500 focus:ring-primary-500/15'
             )}
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-            {scanStatus === 'searching' && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
+            {scanStatus === 'searching' && <Loader2 className="w-4 h-4 animate-spin text-slate-400" />}
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 px-2.5 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30"
+              className="flex items-center gap-1.5 text-xs font-medium text-primary-600 dark:text-primary-400 px-2.5 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30"
             >
               <Search className="w-3.5 h-3.5" /> Catálogo <Kbd>F3</Kbd>
             </button>
@@ -530,7 +530,7 @@ export default function InvoiceCounterLayout(props: Props) {
             <ul
               id="counter-scan-results"
               role="listbox"
-              className="absolute z-20 left-0 right-0 mt-1 max-h-80 overflow-y-auto rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg py-1"
+              className="absolute z-20 left-0 right-0 mt-1 max-h-80 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg py-1"
             >
               {results.map((p, i) => (
                 <li key={p.id} role="option" aria-selected={i === activeResult}>
@@ -540,14 +540,14 @@ export default function InvoiceCounterLayout(props: Props) {
                     onClick={() => add(p, parseQuantityPrefix(scan.trim()).qty)}
                     className={clsx(
                       'w-full flex items-center gap-3 px-4 py-2.5 text-left',
-                      i === activeResult ? 'bg-indigo-50 dark:bg-indigo-900/30' : ''
+                      i === activeResult ? 'bg-primary-50 dark:bg-primary-900/30' : ''
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-gray-900 dark:text-white truncate">{p.name}</span>
-                      <span className="block text-xs text-gray-500 dark:text-slate-400 font-mono">{p.sku}{p.barcode ? ` · ${p.barcode}` : ''}</span>
+                      <span className="block text-sm font-medium text-slate-900 dark:text-white truncate">{p.name}</span>
+                      <span className="block text-xs text-slate-500 dark:text-slate-400 font-mono">{p.sku}{p.barcode ? ` · ${p.barcode}` : ''}</span>
                     </span>
-                    <span className="text-sm tabular-nums text-gray-700 dark:text-slate-300">{formatCurrency(Number(currency === 'USD' ? (p.salePriceUSD ?? 0) : p.price), currency)}</span>
+                    <span className="text-sm tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(Number(currency === 'USD' ? (p.salePriceUSD ?? 0) : p.price), currency)}</span>
                   </button>
                 </li>
               ))}
@@ -556,8 +556,8 @@ export default function InvoiceCounterLayout(props: Props) {
         </div>
 
         {/* Lista de lo que se lleva */}
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-          <div className={clsx('hidden md:grid gap-3 px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400', rowCols)}>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className={clsx('hidden md:grid gap-3 px-4 py-2.5 border-b border-slate-100 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', rowCols)}>
             <span>Cantidad</span>
             <span>Producto</span>
             <span className="text-right">{netPrices ? 'P. unit. neto' : 'Precio final'}</span>
@@ -568,8 +568,8 @@ export default function InvoiceCounterLayout(props: Props) {
 
           {visibleRows.length === 0 ? (
             <div className="px-4 py-14 text-center">
-              <Barcode className="w-8 h-8 mx-auto text-gray-300 dark:text-slate-600" />
-              <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">Escaneá el primer producto o escribí su nombre.</p>
+              <Barcode className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Escaneá el primer producto o escribí su nombre.</p>
               {itemsError && <p className="mt-1 text-xs text-red-600">{itemsError}</p>}
             </div>
           ) : (
@@ -586,14 +586,14 @@ export default function InvoiceCounterLayout(props: Props) {
                     key={field.id}
                     id={`invoice-item-${index}`}
                     className={clsx(
-                      'grid grid-cols-[150px_minmax(0,1fr)] gap-3 px-4 py-3 items-center border-b border-gray-50 dark:border-slate-700/60 last:border-0',
+                      'grid grid-cols-[150px_minmax(0,1fr)] gap-3 px-4 py-3 items-center border-b border-slate-50 dark:border-slate-700/60 last:border-0',
                       rowCols,
-                      isLast && 'bg-indigo-50/70 dark:bg-indigo-900/20 shadow-[inset_3px_0_0_theme(colors.indigo.500)]'
+                      isLast && 'bg-primary-50/70 dark:bg-primary-900/20 shadow-[inset_3px_0_0_var(--color-primary-500)]'
                     )}
                   >
                     <div className="flex items-center gap-1.5">
                       <button type="button" aria-label="Restar uno" onClick={() => (qty <= 1 ? onRemoveItem(index) : onQuantityChange(index, qty - 1))}
-                        className="w-9 h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-200 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-600">
+                        className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600">
                         <Minus className="w-4 h-4" />
                       </button>
                       <input
@@ -603,17 +603,17 @@ export default function InvoiceCounterLayout(props: Props) {
                         aria-label="Cantidad"
                         value={item.quantity}
                         onChange={(e) => onQuantityChange(index, Number(e.target.value))}
-                        className="w-12 h-9 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-600 bg-transparent text-center text-base font-semibold tabular-nums text-gray-900 dark:text-white focus:outline-none focus:border-indigo-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-12 h-9 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-600 bg-transparent text-center text-base font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-primary-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                       />
                       <button type="button" aria-label="Sumar uno" onClick={() => onQuantityChange(index, qty + 1)}
-                        className="w-9 h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-200 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-600">
+                        className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600">
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold text-gray-900 dark:text-white truncate">{product?.name ?? 'Producto'}</p>
-                      <p className="text-xs font-mono text-gray-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{product?.name ?? 'Producto'}</p>
+                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
                         <span>{product?.barcode || product?.sku}</span>
                         {stock?.state === 'ok' && (
                           <button
@@ -621,7 +621,7 @@ export default function InvoiceCounterLayout(props: Props) {
                             onClick={() => onShowStock?.(index)}
                             disabled={!onShowStock}
                             title="Ver existencias por depósito"
-                            className={clsx('enabled:underline enabled:decoration-dotted enabled:underline-offset-2 enabled:hover:text-indigo-600 dark:enabled:hover:text-indigo-400',
+                            className={clsx('enabled:underline enabled:decoration-dotted enabled:underline-offset-2 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400',
                               stock.available - qty < 0 ? 'text-red-600 dark:text-red-400' : stock.available - qty <= 2 ? 'text-amber-600 dark:text-amber-400' : '')}
                           >
                             · Stock {formatNumber(stock.available, 0)}
@@ -633,7 +633,7 @@ export default function InvoiceCounterLayout(props: Props) {
                           aria-label="Variante"
                           value={item.variantId ?? ''}
                           onChange={(e) => onVariantChange(index, e.target.value)}
-                          className="mt-1 h-8 rounded-md border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs px-2 text-gray-700 dark:text-slate-200"
+                          className="mt-1 h-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs px-2 text-slate-700 dark:text-slate-200"
                         >
                           <option value="">Sin variante</option>
                           {variants.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
@@ -644,50 +644,50 @@ export default function InvoiceCounterLayout(props: Props) {
 
                     {/* Precio: neto en Factura A, final (con IVA) en el resto */}
                     <div className="col-start-2 md:col-start-auto">
-                      <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">{netPrices ? 'P. unit. neto' : 'Precio final'}</span>
+                      <span className="md:hidden block text-[11px] text-slate-400 dark:text-slate-500">{netPrices ? 'P. unit. neto' : 'Precio final'}</span>
                       <CellNumberInput
                         aria-label={netPrices ? 'Precio unitario neto' : 'Precio unitario final'}
                         title={netPrices ? 'Precio unitario sin IVA' : 'Precio unitario final (con IVA)'}
                         decimals={netPrices ? 6 : 2}
                         value={netPrices ? Number(item.unitPrice) || 0 : finalUnitPrice(item)}
                         onCommit={(v) => (netPrices ? onUnitPriceChange!(index, v) : onPriceChange(index, v))}
-                        className="text-sm text-gray-700 dark:text-slate-200"
+                        className="text-sm text-slate-700 dark:text-slate-200"
                       />
                     </div>
                     {showIva && (
                       <div className="col-start-2 md:col-start-auto">
-                        <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">IVA %</span>
+                        <span className="md:hidden block text-[11px] text-slate-400 dark:text-slate-500">IVA %</span>
                         {onTaxRateChange ? (
                           <CellNumberInput
                             aria-label="IVA %"
                             max={100}
                             value={Number(item.taxRate) || 0}
                             onCommit={(v) => onTaxRateChange(index, Math.min(v, 100))}
-                            className="text-sm text-gray-700 dark:text-slate-200"
+                            className="text-sm text-slate-700 dark:text-slate-200"
                           />
                         ) : (
-                          <span className="block text-right text-sm tabular-nums text-gray-600 dark:text-slate-300">{formatNumber(Number(item.taxRate) || 0, 1)} %</span>
+                          <span className="block text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatNumber(Number(item.taxRate) || 0, 1)} %</span>
                         )}
                       </div>
                     )}
                     <div className="col-start-2 md:col-start-auto">
-                      <span className="md:hidden block text-[10px] text-gray-400 dark:text-slate-500">Total</span>
+                      <span className="md:hidden block text-[11px] text-slate-400 dark:text-slate-500">Total</span>
                       {onLineTotalChange ? (
                         <CellNumberInput
                           aria-label="Total de la línea"
                           title="Total de la línea: el precio unitario se ajusta solo"
                           value={calcItemAmounts(index).total}
                           onCommit={(v) => onLineTotalChange(index, v)}
-                          className="text-[15px] font-semibold text-gray-900 dark:text-white"
+                          className="text-sm font-semibold text-slate-900 dark:text-white"
                         />
                       ) : (
-                        <span className="block text-right text-[15px] font-semibold tabular-nums text-gray-900 dark:text-white">
+                        <span className="block text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
                           {formatCurrency(calcItemAmounts(index).total, currency)}
                         </span>
                       )}
                     </div>
                     <button type="button" aria-label="Quitar ítem" onClick={() => onRemoveItem(index)}
-                      className="hidden md:flex w-9 h-9 items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                      className="hidden md:flex w-9 h-9 items-center justify-center rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </li>
@@ -697,7 +697,7 @@ export default function InvoiceCounterLayout(props: Props) {
           )}
         </div>
 
-        <div className="hidden lg:flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-gray-500 dark:text-slate-400">
+        <div className="hidden lg:flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1.5"><Kbd>F1</Kbd> Buscar</span>
           <span className="flex items-center gap-1.5"><Kbd>F2</Kbd> Cliente</span>
           <span className="flex items-center gap-1.5"><Kbd>F3</Kbd> Catálogo</span>
@@ -710,22 +710,22 @@ export default function InvoiceCounterLayout(props: Props) {
       </div>
 
       {/* ── Derecha: total y cobro ───────────────────────────────────────── */}
-      <aside className="xl:sticky xl:top-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-5">
+      <aside className="xl:sticky xl:top-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Total · {formatNumber(unitsCount, 0)} {unitsCount === 1 ? 'unidad' : 'unidades'}
           </p>
-          <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
+          <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {formatCurrency(grandTotal, currency)}
           </p>
           {isTypeC ? (
-            <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400 tabular-nums">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               Factura C: sin IVA discriminado
               {totals.discountAmount > 0 && ` · Descuento −${formatCurrency(totals.discountAmount, currency)}`}
             </p>
           ) : (
             <dl className="mt-3 space-y-1 text-sm tabular-nums">
-              <div className="flex justify-between text-gray-600 dark:text-slate-300">
+              <div className="flex justify-between text-slate-600 dark:text-slate-300">
                 <dt>Subtotal neto</dt><dd>{formatCurrency(totals.subtotal, currency)}</dd>
               </div>
               {totals.discountAmount > 0 && (
@@ -734,11 +734,11 @@ export default function InvoiceCounterLayout(props: Props) {
                 </div>
               )}
               {ivaByRate.length === 0 ? (
-                <div className="flex justify-between text-gray-600 dark:text-slate-300">
+                <div className="flex justify-between text-slate-600 dark:text-slate-300">
                   <dt>IVA</dt><dd>{formatCurrency(totals.taxAmount, currency)}</dd>
                 </div>
               ) : ivaByRate.map(([rate, tax]) => (
-                <div key={rate} className="flex justify-between text-gray-600 dark:text-slate-300">
+                <div key={rate} className="flex justify-between text-slate-600 dark:text-slate-300">
                   <dt>IVA {formatNumber(rate, rate % 1 ? 1 : 0)} %</dt><dd>{formatCurrency(tax, currency)}</dd>
                 </div>
               ))}
@@ -747,7 +747,7 @@ export default function InvoiceCounterLayout(props: Props) {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="counter-discount" className="text-sm text-gray-600 dark:text-slate-300 flex items-center gap-1.5">
+          <label htmlFor="counter-discount" className="text-sm text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
             Descuento <Kbd>F4</Kbd>
           </label>
           <input
@@ -760,12 +760,12 @@ export default function InvoiceCounterLayout(props: Props) {
             placeholder="0"
             onChange={(e) => onDiscountChange(discountType, Math.max(0, Number(e.target.value) || 0))}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); focusScan(); } }}
-            className="w-24 h-9 ml-auto rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 text-right text-sm tabular-nums text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="w-24 h-9 ml-auto rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 text-right text-sm tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30"
           />
-          <div className="flex rounded-lg border border-gray-300 dark:border-slate-600 p-0.5">
+          <div className="flex rounded-lg border border-slate-300 dark:border-slate-600 p-0.5">
             {(['%', '$'] as const).map((t) => (
               <button key={t} type="button" onClick={() => onDiscountChange(t, discountValue)}
-                className={clsx('w-8 h-7 text-xs font-semibold rounded-md', discountType === t ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300' : 'text-gray-500 dark:text-slate-400')}>
+                className={clsx('w-8 h-7 text-xs font-semibold rounded-lg', discountType === t ? 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-500 dark:text-slate-400')}>
                 {t}
               </button>
             ))}
@@ -773,7 +773,7 @@ export default function InvoiceCounterLayout(props: Props) {
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex items-center gap-1.5">
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             Medio de pago <Kbd>F8</Kbd>
           </legend>
           <div className="grid grid-cols-3 gap-2">
@@ -789,12 +789,12 @@ export default function InvoiceCounterLayout(props: Props) {
                   title={disabled ? 'La cuenta corriente requiere elegir un cliente' : undefined}
                   onClick={() => chooseTender(value)}
                   className={clsx(
-                    'h-16 rounded-xl flex flex-col items-center justify-center gap-1 text-[13px] transition-colors',
+                    'h-16 rounded-xl flex flex-col items-center justify-center gap-1 text-sm transition-colors',
                     active
-                      ? 'border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-semibold'
+                      ? 'border-2 border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 font-semibold'
                       : disabled
-                        ? 'border border-dashed border-gray-200 dark:border-slate-700 text-gray-300 dark:text-slate-600 cursor-not-allowed'
-                        : 'border border-gray-200 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 font-medium'
+                        ? 'border border-dashed border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                        : 'border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium'
                   )}
                 >
                   <Icon className="w-5 h-5" />
@@ -809,7 +809,7 @@ export default function InvoiceCounterLayout(props: Props) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="counter-received" className="block mb-1.5 text-xs font-semibold text-gray-600 dark:text-slate-300">Recibido</label>
+                <label htmlFor="counter-received" className="block mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">Recibido</label>
                 <input
                   id="counter-received"
                   type="text"
@@ -818,11 +818,11 @@ export default function InvoiceCounterLayout(props: Props) {
                   placeholder={formatNumber(grandTotal, 2)}
                   onChange={(e) => onPaymentChange({ received: e.target.value })}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }}
-                  className="w-full h-12 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-xl font-semibold tabular-nums text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full h-12 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-xl font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                 />
               </div>
               <div>
-                <p className="mb-1.5 text-xs font-semibold text-gray-600 dark:text-slate-300">Vuelto</p>
+                <p className="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">Vuelto</p>
                 <p className={clsx(
                   'h-12 rounded-xl px-3 flex items-center text-xl font-semibold tabular-nums',
                   change < 0 ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400'
@@ -833,12 +833,12 @@ export default function InvoiceCounterLayout(props: Props) {
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => onPaymentChange({ received: '' })}
-                className="flex-1 h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-sm text-gray-700 dark:text-slate-200 hover:bg-gray-100">
+                className="flex-1 h-9 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100">
                 Justo
               </button>
               {cashSuggestions(grandTotal).map((amount) => (
                 <button key={amount} type="button" onClick={() => onPaymentChange({ received: String(amount) })}
-                  className="flex-1 h-9 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-sm tabular-nums text-gray-700 dark:text-slate-200 hover:bg-gray-100">
+                  className="flex-1 h-9 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm tabular-nums text-slate-700 dark:text-slate-200 hover:bg-slate-100">
                   {formatCurrency(amount, currency).replace(/,00$/, '')}
                 </button>
               ))}
@@ -871,14 +871,14 @@ export default function InvoiceCounterLayout(props: Props) {
         )}
 
         {(tender === 'CARD' || tender === 'CHECK') && (
-          <p className="text-xs text-gray-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Al confirmar se abre el cobro para completar {tender === 'CARD' ? 'la tarjeta, las cuotas y el recargo' : 'los datos del cheque'}.
           </p>
         )}
 
         {tender === 'CC' && (
-          <p className="text-xs text-gray-500 dark:text-slate-400">
-            Queda en la cuenta corriente de <span className="font-semibold text-gray-700 dark:text-slate-200">{selectedCustomer?.name}</span>: no se registra cobro ahora.
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Queda en la cuenta corriente de <span className="font-semibold text-slate-700 dark:text-slate-200">{selectedCustomer?.name}</span>: no se registra cobro ahora.
           </p>
         )}
 
@@ -891,13 +891,13 @@ export default function InvoiceCounterLayout(props: Props) {
 
         <div className="space-y-2.5 pt-1">
           {onWithArcaChange && (
-            <label className={clsx('flex items-center gap-2 text-sm', arcaDisabledReason ? 'text-gray-400 dark:text-slate-500' : 'text-gray-700 dark:text-slate-300')} title={arcaDisabledReason}>
+            <label className={clsx('flex items-center gap-2 text-sm', arcaDisabledReason ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300')} title={arcaDisabledReason}>
               <input
                 type="checkbox"
                 checked={withArca}
                 disabled={!!arcaDisabledReason}
                 onChange={(e) => onWithArcaChange(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600 border-gray-300 dark:border-slate-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-primary-600 border-slate-300 dark:border-slate-600 focus:ring-primary-500"
               />
               Pedir CAE a ARCA{arcaDisabledReason ? ` (${arcaDisabledReason.toLowerCase()})` : ''}
             </label>
@@ -906,7 +906,7 @@ export default function InvoiceCounterLayout(props: Props) {
             type="button"
             onClick={onSubmit}
             disabled={isLoading}
-            className="w-full h-14 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-lg font-semibold flex items-center justify-center gap-3 transition-colors"
+            className="w-full h-14 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white text-base font-semibold flex items-center justify-center gap-3 transition-colors"
           >
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
             {submitLabel}
@@ -914,11 +914,11 @@ export default function InvoiceCounterLayout(props: Props) {
           </button>
           <div className="flex gap-2">
             <button type="button" onClick={onSaveDraft} disabled={isLoading}
-              className="flex-1 h-10 rounded-xl border border-gray-300 dark:border-slate-600 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700">
+              className="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-600 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
               Guardar borrador
             </button>
             <button type="button" onClick={onCancel}
-              className="h-10 px-4 rounded-xl text-sm text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700">
+              className="h-10 px-4 rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700">
               Cancelar
             </button>
           </div>

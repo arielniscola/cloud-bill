@@ -18,13 +18,13 @@ function FilterSelect({ label, value, onChange, options }: {
   return (
     <div className="relative">
       <select value={value} onChange={(e) => onChange(e.target.value)}
-        className={clsx('appearance-none pl-3 pr-7 py-1.5 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/30',
-          value ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-400'
-                : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-gray-300')}>
+        className={clsx('appearance-none pl-3 pr-7 py-1.5 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/30',
+          value ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 text-primary-700 dark:text-primary-400'
+                : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-300')}>
         <option value="">{label}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" />
+      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
     </div>
   );
 }
@@ -58,27 +58,27 @@ function FilterSearchSelect({ placeholder, value, onChange, options }: {
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)}
         className={clsx('flex items-center gap-1.5 pl-3 pr-2 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 min-w-[120px]',
-          value ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-300 text-indigo-700 dark:text-indigo-400'
-                : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-gray-300')}>
+          value ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-300 text-primary-700 dark:text-primary-400'
+                : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-300')}>
         <span className="flex-1 text-left truncate max-w-[140px]">{selected ? selected.label : placeholder}</span>
         {value
           ? <X className="w-3 h-3 shrink-0 opacity-60 hover:opacity-100" onClick={(e) => { e.stopPropagation(); onChange(''); }} />
           : <ChevronDown className="w-3 h-3 shrink-0 opacity-50" />}
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 z-50 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg w-56 overflow-hidden">
-          <div className="p-2 border-b border-gray-100 dark:border-slate-700">
+        <div className="absolute top-full left-0 mt-1 z-50 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg w-56 overflow-hidden">
+          <div className="p-2 border-b border-slate-100 dark:border-slate-700">
             <input autoFocus type="text" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} placeholder="Buscar…"
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-400" />
           </div>
           <div ref={listRef} role="listbox" className="max-h-52 overflow-y-auto py-1">
-            {filtered.length === 0 ? <p className="px-3 py-2 text-xs text-gray-400">Sin resultados</p>
+            {filtered.length === 0 ? <p className="px-3 py-2 text-xs text-slate-400">Sin resultados</p>
               : filtered.map((o, idx) => (
                 <button key={o.value} type="button" {...optionProps(idx)} onClick={() => select(o.value)}
                   className={clsx('w-full text-left px-3 py-2 text-xs transition-colors',
-                    o.value === value ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 font-medium'
-                                      : 'text-gray-700 dark:text-slate-300',
-                    idx === activeIndex && (o.value === value ? 'bg-indigo-100 dark:bg-indigo-900/50' : 'bg-gray-100 dark:bg-slate-700'))}>
+                    o.value === value ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-medium'
+                                      : 'text-slate-700 dark:text-slate-300',
+                    idx === activeIndex && (o.value === value ? 'bg-primary-100 dark:bg-primary-900/50' : 'bg-slate-100 dark:bg-slate-700'))}>
                   {o.label}
                 </button>
               ))}
@@ -96,15 +96,15 @@ function ApplyRow({ enabled, onToggle, label, children }: {
   return (
     <div className="flex items-center gap-3 py-1.5">
       <label className="flex items-center gap-2 w-40 shrink-0 cursor-pointer select-none">
-        <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} className="w-3.5 h-3.5 rounded text-indigo-600" />
-        <span className={clsx('text-xs font-medium', enabled ? 'text-gray-800 dark:text-slate-200' : 'text-gray-400 dark:text-slate-500')}>{label}</span>
+        <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} className="w-3.5 h-3.5 rounded text-primary-600" />
+        <span className={clsx('text-xs font-medium', enabled ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500')}>{label}</span>
       </label>
       <div className={clsx('flex-1', !enabled && 'opacity-40 pointer-events-none')}>{children}</div>
     </div>
   );
 }
 
-const ctrlCls = 'w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+const ctrlCls = 'w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-400';
 
 // ── Main page ─────────────────────────────────────────────────────
 export default function BulkProductUpdatePage() {
@@ -252,7 +252,7 @@ export default function BulkProductUpdatePage() {
       />
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3 mb-4 flex flex-wrap gap-3 items-center">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 mb-4 flex flex-wrap gap-3 items-center">
         <FilterSearchSelect placeholder="Proveedor" value={supplierId} onChange={setSupplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} />
         <FilterSearchSelect placeholder="Rubro" value={rubroId} onChange={(id) => { setRubroId(id); setSubrubroId(''); }} options={rootRubros.map((c) => ({ value: c.id, label: c.name }))} />
         {subrubros.length > 0 && (
@@ -260,7 +260,7 @@ export default function BulkProductUpdatePage() {
         )}
         <FilterSelect label="Marca" value={brandId} onChange={setBrandId} options={brands.map((b) => ({ value: b.id, label: b.name }))} />
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar nombre o SKU…" className="w-56" />
-        <button onClick={loadProducts} className="ml-auto p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20" title="Recargar">
+        <button onClick={loadProducts} className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20" title="Recargar">
           <RefreshCw className={clsx('w-4 h-4', isLoading && 'animate-spin')} />
         </button>
       </div>
@@ -268,7 +268,7 @@ export default function BulkProductUpdatePage() {
       {/* Banner: hay más productos que los cargados — ofrece aplicar por filtro */}
       {!isLoading && total > products.length && (
         <div className={clsx('rounded-xl px-4 py-3 mb-4 flex items-center gap-3 border',
-          selectAllByFilter ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300')}>
+          selectAllByFilter ? 'bg-primary-600 border-primary-600 text-white' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300')}>
           <Layers className="w-4 h-4 shrink-0" />
           <p className="text-xs flex-1">
             {selectAllByFilter
@@ -278,7 +278,7 @@ export default function BulkProductUpdatePage() {
           <button
             onClick={() => { setSelected(new Set()); setSelectAllByFilter((v) => !v); }}
             className={clsx('shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors',
-              selectAllByFilter ? 'bg-white text-indigo-700 hover:bg-indigo-50' : 'bg-amber-600 text-white hover:bg-amber-700')}
+              selectAllByFilter ? 'bg-white text-primary-700 hover:bg-primary-50' : 'bg-amber-600 text-white hover:bg-amber-700')}
           >
             {selectAllByFilter ? 'Cancelar' : `Aplicar a los ${total} del filtro`}
           </button>
@@ -286,8 +286,8 @@ export default function BulkProductUpdatePage() {
       )}
 
       {/* Changes to apply */}
-      <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700 rounded-xl px-4 py-3 mb-4">
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
+      <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 rounded-xl px-4 py-3 mb-4">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-primary-700 dark:text-primary-300 mb-1">
           <Wand2 className="w-3.5 h-3.5" /> Cambios a aplicar a los seleccionados
         </p>
         <ApplyRow enabled={changeBrand} onToggle={setChangeBrand} label="Marca">
@@ -333,10 +333,10 @@ export default function BulkProductUpdatePage() {
       </div>
 
       {/* Products table */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className="grid grid-cols-[32px_1fr_140px_140px_140px_70px_80px] gap-3 px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
-          <button onClick={toggleAll} className="flex items-center justify-center hover:text-indigo-600">
-            {allSelected ? <CheckSquare className="w-4 h-4 text-indigo-600" /> : <Square className="w-4 h-4" />}
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="grid grid-cols-[32px_1fr_140px_140px_140px_70px_80px] gap-3 px-4 py-2.5 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+          <button onClick={toggleAll} className="flex items-center justify-center hover:text-primary-600">
+            {allSelected ? <CheckSquare className="w-4 h-4 text-primary-600" /> : <Square className="w-4 h-4" />}
           </button>
           <span>Producto</span>
           <span>Marca</span>
@@ -347,35 +347,35 @@ export default function BulkProductUpdatePage() {
         </div>
 
         {isLoading ? (
-          <div className="py-16 text-center text-sm text-gray-400">Cargando…</div>
+          <div className="py-16 text-center text-sm text-slate-400">Cargando…</div>
         ) : products.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Sin productos</p>
-            <p className="text-xs text-gray-400">Ajustá los filtros para cargar productos</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Sin productos</p>
+            <p className="text-xs text-slate-400">Ajustá los filtros para cargar productos</p>
           </div>
         ) : (
-          <div className={clsx('divide-y divide-gray-50 dark:divide-slate-700/50 max-h-[55vh] overflow-y-auto', selectAllByFilter && 'opacity-40 pointer-events-none')}>
+          <div className={clsx('divide-y divide-slate-50 dark:divide-slate-700/50 max-h-[55vh] overflow-y-auto', selectAllByFilter && 'opacity-40 pointer-events-none')}>
             {products.map((p) => {
               const sel = selected.has(p.id);
               return (
                 <div key={p.id} onClick={() => toggle(p.id)}
                   className={clsx('grid grid-cols-[32px_1fr_140px_140px_140px_70px_80px] gap-3 px-4 py-2.5 items-center cursor-pointer transition-colors',
-                    sel ? 'bg-indigo-50/60 dark:bg-indigo-900/10' : 'hover:bg-gray-50 dark:hover:bg-slate-700/30')}>
-                  <button className="flex items-center justify-center text-gray-400 hover:text-indigo-600">
-                    {sel ? <CheckSquare className="w-4 h-4 text-indigo-600" /> : <Square className="w-4 h-4" />}
+                    sel ? 'bg-primary-50/60 dark:bg-primary-900/10' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30')}>
+                  <button className="flex items-center justify-center text-slate-400 hover:text-primary-600">
+                    {sel ? <CheckSquare className="w-4 h-4 text-primary-600" /> : <Square className="w-4 h-4" />}
                   </button>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate leading-tight">{p.name}</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500 font-mono">{p.sku}</p>
+                    <p className="text-sm font-medium text-slate-900 dark:text-white truncate leading-tight">{p.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 font-mono">{p.sku}</p>
                   </div>
-                  <span className="text-xs text-gray-600 dark:text-slate-400 truncate">{brandName(p)}</span>
-                  <span className="text-xs text-gray-600 dark:text-slate-400 truncate">{rubroName(p)}</span>
-                  <span className="text-xs text-gray-600 dark:text-slate-400 truncate">{p.supplier?.name ?? '—'}</span>
-                  <span className="text-xs text-right tabular-nums text-gray-600 dark:text-slate-400">{Number(p.taxRate)}%</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 truncate">{brandName(p)}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 truncate">{rubroName(p)}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 truncate">{p.supplier?.name ?? '—'}</span>
+                  <span className="text-xs text-right tabular-nums text-slate-600 dark:text-slate-400">{Number(p.taxRate)}%</span>
                   <span className="text-center">
-                    <span className={clsx('text-[10px] font-semibold px-2 py-0.5 rounded-full',
+                    <span className={clsx('text-[11px] font-semibold px-2 py-0.5 rounded-full',
                       p.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                 : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-slate-400')}>
+                                 : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400')}>
                       {p.isActive ? 'Activo' : 'Inactivo'}
                     </span>
                   </span>
@@ -386,8 +386,8 @@ export default function BulkProductUpdatePage() {
         )}
 
         {!isLoading && products.length > 0 && (
-          <div className="px-4 py-3 border-t border-gray-100 dark:border-slate-700 flex items-center justify-between">
-            <span className="text-xs text-gray-400 dark:text-slate-500">
+          <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <span className="text-xs text-slate-400 dark:text-slate-500">
               {selectAllByFilter
                 ? `Los ${total} del filtro seleccionados (ignora la tilde por fila)`
                 : `${products.length} producto${products.length !== 1 ? 's' : ''} · ${selected.size} seleccionado${selected.size !== 1 ? 's' : ''}`}

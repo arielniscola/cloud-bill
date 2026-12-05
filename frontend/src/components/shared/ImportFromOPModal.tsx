@@ -7,6 +7,7 @@ import { Button } from '../ui';
 import { ordenPedidosService } from '../../services';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import type { OrdenPedido } from '../../types';
+import { statusClassMap } from '../../utils/statusStyles';
 
 export interface ImportedItem {
   productId: string;
@@ -26,10 +27,7 @@ const STATUS_LABEL: Record<string, string> = {
   CONFIRMED:      'Confirmada',
   PARTIALLY_PAID: 'Pago parcial',
 };
-const STATUS_CLASS: Record<string, string> = {
-  CONFIRMED:      'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800',
-  PARTIALLY_PAID: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800',
-};
+const STATUS_CLASS: Record<string, string> = statusClassMap(['CONFIRMED', 'PARTIALLY_PAID']);
 
 export default function ImportFromOPModal({ isOpen, onClose, customerId, onImport }: Props) {
   const [ops, setOps]               = useState<OrdenPedido[]>([]);
@@ -94,14 +92,14 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
         {isLoading ? (
           <div className="space-y-2 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+              <div key={i} className="h-14 bg-slate-100 dark:bg-slate-700 rounded-xl" />
             ))}
           </div>
         ) : ops.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <Package className="w-8 h-8 text-gray-300 dark:text-slate-600 mb-2" />
-            <p className="text-sm font-medium text-gray-600 dark:text-slate-400">Sin órdenes disponibles</p>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">
+            <Package className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" />
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Sin órdenes disponibles</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
               No hay órdenes confirmadas o con pago parcial para este cliente.
             </p>
           </div>
@@ -111,16 +109,16 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
             <div className="flex items-center justify-between">
               <button
                 onClick={toggleAll}
-                className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400 hover:text-indigo-600 transition-colors"
+                className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary-600 transition-colors"
               >
                 {selected.size === ops.length
-                  ? <CheckSquare className="w-4 h-4 text-indigo-600" />
+                  ? <CheckSquare className="w-4 h-4 text-primary-600" />
                   : <Square className="w-4 h-4" />
                 }
                 Seleccionar todas ({ops.length})
               </button>
               {selectedCount > 0 && (
-                <span className="text-xs text-gray-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   {selectedCount} OP{selectedCount !== 1 ? 's' : ''} · {validItems} ítem{validItems !== 1 ? 's' : ''}
                 </span>
               )}
@@ -139,8 +137,8 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
                     className={clsx(
                       'rounded-xl border transition-all duration-150 overflow-hidden',
                       isSelected
-                        ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-900/10'
-                        : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800'
+                        ? 'border-primary-300 dark:border-primary-700 bg-primary-50/50 dark:bg-primary-900/10'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'
                     )}
                   >
                     {/* Row */}
@@ -149,20 +147,20 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
                       onClick={() => toggleOp(op.id)}
                     >
                       {isSelected
-                        ? <CheckSquare className="w-4 h-4 text-indigo-600 flex-shrink-0" />
-                        : <Square className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        ? <CheckSquare className="w-4 h-4 text-primary-600 flex-shrink-0" />
+                        : <Square className="w-4 h-4 text-slate-400 flex-shrink-0" />
                       }
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-mono font-semibold text-gray-900 dark:text-white">{op.number}</span>
-                          <span className={clsx('text-[10px] font-semibold px-1.5 py-0.5 rounded-full border', STATUS_CLASS[op.status])}>
+                          <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white">{op.number}</span>
+                          <span className={clsx('text-[11px] font-semibold px-1.5 py-0.5 rounded-full', STATUS_CLASS[op.status])}>
                             {STATUS_LABEL[op.status]}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 mt-0.5">
-                          <span className="text-xs text-gray-400 dark:text-slate-500">{formatDate(op.date)}</span>
-                          <span className="text-xs text-gray-400 dark:text-slate-500">
+                          <span className="text-xs text-slate-400 dark:text-slate-500">{formatDate(op.date)}</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500">
                             {(op.items ?? []).length} ítem{(op.items ?? []).length !== 1 ? 's' : ''}
                           </span>
                           {opSkipped > 0 && (
@@ -173,13 +171,13 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
                         </div>
                       </div>
 
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums flex-shrink-0">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums flex-shrink-0">
                         {formatCurrency(Number(op.total), op.currency)}
                       </span>
 
                       <button
                         onClick={(e) => toggleExpand(op.id, e)}
-                        className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors flex-shrink-0"
+                        className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex-shrink-0"
                       >
                         {isExpanded
                           ? <ChevronDown className="w-3.5 h-3.5" />
@@ -190,7 +188,7 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
 
                     {/* Expanded items */}
                     {isExpanded && (
-                      <div className="border-t border-gray-100 dark:border-slate-700 divide-y divide-gray-50 dark:divide-slate-700/50">
+                      <div className="border-t border-slate-100 dark:border-slate-700 divide-y divide-slate-50 dark:divide-slate-700/50">
                         {(op.items ?? []).map((item) => (
                           <div key={item.id} className="flex items-center justify-between px-4 py-2.5 gap-3">
                             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -198,11 +196,11 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
                                 ? <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
                                 : <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" title="Sin producto vinculado — será omitido" />
                               }
-                              <span className={clsx('text-xs truncate', item.productId ? 'text-gray-700 dark:text-slate-300' : 'text-amber-600 dark:text-amber-400')}>
+                              <span className={clsx('text-xs truncate', item.productId ? 'text-slate-700 dark:text-slate-300' : 'text-amber-600 dark:text-amber-400')}>
                                 {item.description}
                               </span>
                             </div>
-                            <span className="text-xs text-gray-400 dark:text-slate-500 tabular-nums flex-shrink-0">
+                            <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums flex-shrink-0">
                               {item.quantity} × {formatCurrency(Number(item.unitPrice), op.currency)}
                             </span>
                           </div>
@@ -228,7 +226,7 @@ export default function ImportFromOPModal({ isOpen, onClose, customerId, onImpor
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 pt-1 border-t border-gray-100 dark:border-slate-700">
+        <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-700">
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
           <Button
             onClick={handleImport}

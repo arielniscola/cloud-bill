@@ -24,7 +24,7 @@ export function ExchangeRateBadge({ er, className = '' }: { er: UseExchangeRate;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-xs ${isStale ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-slate-400'} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs ${isStale ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'} ${className}`}
       title={`${info?.source ?? ''}${fetched ? ` · ${fetched.toLocaleString('es-AR')}` : ''}`}
     >
       {isStale && <AlertTriangle className="w-3.5 h-3.5" />}
@@ -33,7 +33,7 @@ export function ExchangeRateBadge({ er, className = '' }: { er: UseExchangeRate;
       <button
         onClick={refresh}
         disabled={isLoading}
-        className="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-50"
+        className="text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 disabled:opacity-50"
         title="Actualizar cotización"
       >
         <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />

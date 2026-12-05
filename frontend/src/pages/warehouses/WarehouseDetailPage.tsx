@@ -30,7 +30,7 @@ function StockBar({ stock }: { stock: Stock }) {
   const pct = Math.min(100, Math.max(0, (available / (min * 2)) * 100));
   const color = available < min ? 'bg-red-400' : available < min * 1.5 ? 'bg-amber-400' : 'bg-emerald-400';
   return (
-    <div className="w-16 h-1.5 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+    <div className="w-16 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
       <div className={`h-full rounded-full transition-all duration-300 ${color}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -52,9 +52,9 @@ function StatCard({
       <div className="flex items-start gap-3">
         <div className={`p-2.5 rounded-xl flex-shrink-0 ${colorClass}`}>{icon}</div>
         <div className="min-w-0">
-          <p className="text-xs text-gray-500 dark:text-slate-400 leading-none mb-1">{label}</p>
-          <p className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{value}</p>
-          {sub && <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5 leading-none">{sub}</p>}
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-none mb-1">{label}</p>
+          <p className="text-base font-bold text-slate-900 dark:text-white leading-tight">{value}</p>
+          {sub && <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 leading-none">{sub}</p>}
         </div>
       </div>
     </Card>
@@ -65,10 +65,10 @@ function StatSkeleton() {
   return (
     <Card>
       <div className="flex items-start gap-3 animate-pulse">
-        <div className="w-10 h-10 bg-gray-100 dark:bg-slate-700 rounded-xl flex-shrink-0" />
+        <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-xl flex-shrink-0" />
         <div className="flex-1">
-          <div className="h-3 w-20 bg-gray-100 dark:bg-slate-700 rounded mb-2" />
-          <div className="h-5 w-14 bg-gray-100 dark:bg-slate-700 rounded" />
+          <div className="h-3 w-20 bg-slate-100 dark:bg-slate-700 rounded mb-2" />
+          <div className="h-5 w-14 bg-slate-100 dark:bg-slate-700 rounded" />
         </div>
       </div>
     </Card>
@@ -100,7 +100,7 @@ function LowStockPanel({ items }: { items: Stock[] }) {
           const deficit = min - available;
           return (
             <div key={s.id} className="flex items-center gap-3 px-4 py-2.5">
-              <span className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded flex-shrink-0">
+              <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded flex-shrink-0">
                 {s.product?.sku ?? '—'}
               </span>
               <span className="text-sm text-amber-900 dark:text-amber-200 flex-1 truncate">{s.product?.name}</span>
@@ -110,7 +110,7 @@ function LowStockPanel({ items }: { items: Stock[] }) {
                     {formatNumber(available, 0)}
                     <span className="text-amber-500 dark:text-amber-400 font-normal"> / {formatNumber(min, 0)}</span>
                   </p>
-                  <p className="text-[10px] text-amber-500 dark:text-amber-400 mt-0.5 leading-none">disp. / mín.</p>
+                  <p className="text-[11px] text-amber-500 dark:text-amber-400 mt-0.5 leading-none">disp. / mín.</p>
                 </div>
                 <span className="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 px-2 py-0.5 rounded-full whitespace-nowrap">
                   −{formatNumber(deficit, 0)} ud.
@@ -129,18 +129,18 @@ function HeaderSkeleton() {
   return (
     <div className="mb-6 animate-pulse">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-7 h-7 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-        <div className="h-6 w-48 bg-gray-100 dark:bg-slate-700 rounded" />
+        <div className="w-7 h-7 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+        <div className="h-6 w-48 bg-slate-100 dark:bg-slate-700 rounded" />
       </div>
-      <div className="flex items-center gap-3 p-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl">
-        <div className="w-10 h-10 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+      <div className="flex items-center gap-3 p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+        <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-xl" />
         <div className="flex-1">
-          <div className="h-4 w-32 bg-gray-100 dark:bg-slate-700 rounded mb-2" />
-          <div className="h-3 w-24 bg-gray-100 dark:bg-slate-700 rounded" />
+          <div className="h-4 w-32 bg-slate-100 dark:bg-slate-700 rounded mb-2" />
+          <div className="h-3 w-24 bg-slate-100 dark:bg-slate-700 rounded" />
         </div>
         <div className="flex gap-2">
-          <div className="h-8 w-28 bg-gray-100 dark:bg-slate-700 rounded-lg" />
-          <div className="h-8 w-20 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-8 w-28 bg-slate-100 dark:bg-slate-700 rounded-lg" />
+          <div className="h-8 w-20 bg-slate-100 dark:bg-slate-700 rounded-lg" />
         </div>
       </div>
     </div>
@@ -234,7 +234,7 @@ export default function WarehouseDetailPage() {
       key: 'product.sku',
       header: 'SKU',
       render: (s) => (
-        <span className="font-mono text-[11px] font-semibold text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
+        <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
           {s.variant?.sku ?? s.product?.sku ?? '—'}
         </span>
       ),
@@ -244,7 +244,7 @@ export default function WarehouseDetailPage() {
       header: 'Producto',
       render: (s) => (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-gray-800 dark:text-slate-200">{s.product?.name}</span>
+          <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{s.product?.name}</span>
           {s.variant && (
             <span className="text-[11px] text-violet-600 dark:text-violet-400 font-medium">
               {s.variant.name}
@@ -258,14 +258,14 @@ export default function WarehouseDetailPage() {
       header: 'Rubro',
       render: (s) =>
         s.product?.rubro?.name
-          ? <span className="text-xs text-gray-500 dark:text-slate-400">{s.product.rubro.name}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="text-xs text-slate-500 dark:text-slate-400">{s.product.rubro.name}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'quantity',
       header: 'Stock',
       render: (s) => (
-        <span className="font-medium text-gray-700 dark:text-slate-300">{formatNumber(s.quantity, 0)}</span>
+        <span className="font-medium text-slate-700 dark:text-slate-300">{formatNumber(s.quantity, 0)}</span>
       ),
     },
     {
@@ -276,7 +276,7 @@ export default function WarehouseDetailPage() {
         const low = isLowStock(s);
         return (
           <div className="flex flex-col gap-1">
-            <span className={`font-semibold text-sm ${low ? 'text-red-600 dark:text-red-400' : available === 0 ? 'text-gray-400 dark:text-slate-500' : 'text-emerald-700 dark:text-emerald-400'}`}>
+            <span className={`font-semibold text-sm ${low ? 'text-red-600 dark:text-red-400' : available === 0 ? 'text-slate-400 dark:text-slate-500' : 'text-emerald-700 dark:text-emerald-400'}`}>
               {formatNumber(available, 0)}
             </span>
             <StockBar stock={s} />
@@ -289,24 +289,24 @@ export default function WarehouseDetailPage() {
       header: 'Mínimo',
       render: (s) =>
         s.minQuantity !== null
-          ? <span className="text-sm text-gray-600 dark:text-slate-400">{formatNumber(Number(s.minQuantity), 0)}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="text-sm text-slate-600 dark:text-slate-400">{formatNumber(Number(s.minQuantity), 0)}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'cost',
       header: 'Costo unit.',
       render: (s) =>
         s.product?.cost !== undefined
-          ? <span className="text-sm text-gray-600 dark:text-slate-400">{formatCurrency(Number(s.product.cost), 'ARS')}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="text-sm text-slate-600 dark:text-slate-400">{formatCurrency(Number(s.product.cost), 'ARS')}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'value',
       header: 'Valor total',
       render: (s) =>
         s.product?.cost !== undefined
-          ? <span className="text-sm font-semibold text-gray-700 dark:text-slate-300">{formatCurrency(Number(s.quantity) * Number(s.product.cost), 'ARS')}</span>
-          : <span className="text-gray-300 dark:text-slate-600">—</span>,
+          ? <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">{formatCurrency(Number(s.quantity) * Number(s.product.cost), 'ARS')}</span>
+          : <span className="text-slate-300 dark:text-slate-600">—</span>,
     },
     {
       key: 'status',
@@ -334,7 +334,7 @@ export default function WarehouseDetailPage() {
           {Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)}
         </div>
         <Card padding="none">
-          <div className="h-64 animate-pulse bg-gray-50 dark:bg-slate-700/50 rounded-xl" />
+          <div className="h-64 animate-pulse bg-slate-50 dark:bg-slate-700/50 rounded-xl" />
         </Card>
       </div>
     );
@@ -362,28 +362,28 @@ export default function WarehouseDetailPage() {
 
       {/* ── Warehouse identity bar ── */}
       {warehouse && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-500 dark:text-slate-400">
           {warehouse.address ? (
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 flex-shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />
               {warehouse.address}
             </span>
           ) : (
-            <span className="text-gray-300 dark:text-slate-600 italic text-xs">Sin dirección registrada</span>
+            <span className="text-slate-300 dark:text-slate-600 italic text-xs">Sin dirección registrada</span>
           )}
-          <span className="hidden sm:block w-px h-4 bg-gray-200 dark:bg-slate-600" />
+          <span className="hidden sm:block w-px h-4 bg-slate-200 dark:bg-slate-600" />
           <span className="flex items-center gap-1.5">
             {warehouse.isActive
               ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              : <span className="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-600 inline-block" />}
-            <span className={warehouse.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'}>
+              : <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-300 dark:border-slate-600 inline-block" />}
+            <span className={warehouse.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}>
               {warehouse.isActive ? 'Activo' : 'Inactivo'}
             </span>
           </span>
           {warehouse.isDefault && (
             <>
-              <span className="hidden sm:block w-px h-4 bg-gray-200 dark:bg-slate-600" />
-              <span className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
+              <span className="hidden sm:block w-px h-4 bg-slate-200 dark:bg-slate-600" />
+              <span className="flex items-center gap-1.5 text-primary-600 dark:text-primary-400">
                 <Star className="w-3.5 h-3.5 fill-current text-yellow-500" />
                 Almacén predeterminado
               </span>
@@ -399,7 +399,7 @@ export default function WarehouseDetailPage() {
           value={formatNumber(stocks.length, 0)}
           sub="productos distintos"
           icon={<Tags className="w-4.5 h-4.5" />}
-          colorClass="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30"
+          colorClass="text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30"
         />
         <StatCard
           label="Unidades en stock"
@@ -420,7 +420,7 @@ export default function WarehouseDetailPage() {
           value={formatNumber(lowStockItems.length, 0)}
           sub={lowStockItems.length > 0 ? 'requieren reposición' : 'todo en orden'}
           icon={<AlertTriangle className="w-4.5 h-4.5" />}
-          colorClass={lowStockItems.length > 0 ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-slate-700'}
+          colorClass={lowStockItems.length > 0 ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700'}
           highlight={lowStockItems.length > 0}
         />
       </div>
@@ -431,29 +431,29 @@ export default function WarehouseDetailPage() {
       {/* ── Inventory table ── */}
       <Card padding="none">
         {/* Card header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3 border-b border-slate-100 dark:border-slate-700">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400 dark:text-slate-500" />
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">Inventario</h3>
-            <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">
+            <Filter className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Inventario</h3>
+            <span className="text-xs text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">
               {filteredStocks.length}
             </span>
           </div>
           {/* Search */}
           <div className="relative w-56">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 dark:text-slate-500 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar producto o SKU..."
-              className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg placeholder-gray-400 dark:placeholder:text-slate-500 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
+              className="w-full pl-8 pr-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg placeholder-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-[border-color,box-shadow] duration-150"
             />
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 px-4 py-2 border-b border-gray-100 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-700/30">
+        <div className="flex items-center gap-1 px-4 py-2 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-700/30">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -463,18 +463,18 @@ export default function WarehouseDetailPage() {
                   ? tab.id === 'low'
                     ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 shadow-sm'
                     : tab.id === 'reserved'
-                    ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 shadow-sm'
-                    : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 shadow-sm border border-gray-200 dark:border-slate-600'
-                  : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-700'
+                    ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 shadow-sm'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm border border-slate-200 dark:border-slate-600'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-700'
               }`}
             >
               {tab.icon}
               {tab.label}
               {tab.count > 0 && (
-                <span className={`text-[10px] font-bold px-1 py-0.5 rounded-full min-w-[18px] text-center leading-none ${
+                <span className={`text-[11px] font-bold px-1 py-0.5 rounded-full min-w-[18px] text-center leading-none ${
                   activeTab === tab.id
-                    ? tab.id === 'low' ? 'bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-300' : tab.id === 'reserved' ? 'bg-indigo-200 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-300' : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400'
-                    : 'bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400'
+                    ? tab.id === 'low' ? 'bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-300' : tab.id === 'reserved' ? 'bg-primary-200 dark:bg-primary-800 text-primary-800 dark:text-primary-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                 }`}>
                   {tab.count}
                 </span>
@@ -502,8 +502,8 @@ export default function WarehouseDetailPage() {
 
         {/* Footer totals */}
         {stocks.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 border-t border-gray-100 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-700/30">
-            <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 border-t border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-700/30">
+            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
               {lowStockItems.length > 0 && (
                 <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                   <AlertTriangle className="w-3 h-3" />
@@ -511,18 +511,18 @@ export default function WarehouseDetailPage() {
                 </span>
               )}
               {reservedItems.length > 0 && (
-                <span className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
+                <span className="flex items-center gap-1 text-primary-600 dark:text-primary-400">
                   <BookLock className="w-3 h-3" />
                   {reservedItems.length} con reservas
                 </span>
               )}
             </div>
             <div className="flex items-center gap-5 text-sm">
-              <span className="text-gray-500 dark:text-slate-400">
+              <span className="text-slate-500 dark:text-slate-400">
                 Total:{' '}
-                <span className="font-semibold text-gray-800 dark:text-slate-200">{formatNumber(totalQuantity, 0)} ud.</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">{formatNumber(totalQuantity, 0)} ud.</span>
               </span>
-              <span className="text-gray-500 dark:text-slate-400">
+              <span className="text-slate-500 dark:text-slate-400">
                 Valor:{' '}
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(totalValue, 'ARS')}</span>
               </span>

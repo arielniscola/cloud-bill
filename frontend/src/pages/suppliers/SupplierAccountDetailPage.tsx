@@ -5,7 +5,7 @@ import {
   TrendingDown, TrendingUp, Minus, Truck, Search, X, FileDown, Plus, Banknote,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button } from '../../components/ui';
+import { Button, Modal } from '../../components/ui';
 import { PageHeader, ArsAmount, ExchangeRateBadge, formatChequeNumber, CcImputationsPanel, type ImputationRow } from '../../components/shared';
 import { usePermissions } from '../../hooks/usePermissions';
 import { suppliersService, ordenPagosService, chequesService, internalNotesService } from '../../services';
@@ -48,7 +48,7 @@ function toImputationRow(a: SupplierCcAdjustment): ImputationRow {
 
 // ── Avatar helper ────────────────────────────────────────────────
 const AVATAR_COLORS = [
-  { bg: 'bg-indigo-100', text: 'text-indigo-700' },
+  { bg: 'bg-primary-100', text: 'text-primary-700' },
   { bg: 'bg-emerald-100', text: 'text-emerald-700' },
   { bg: 'bg-amber-100', text: 'text-amber-700' },
   { bg: 'bg-rose-100', text: 'text-rose-700' },
@@ -73,11 +73,11 @@ const KIND_CFG: Record<SupplierMovementKind, { label: string; className: string 
   ND:        { label: 'Nota Débito',  className: 'text-red-600 bg-red-50 border-red-200' },
   NC:        { label: 'Nota Crédito', className: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
   OP:        { label: 'Pago',         className: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  NOTE:      { label: 'Nota interna', className: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+  NOTE:      { label: 'Nota interna', className: 'text-primary-700 bg-primary-50 border-primary-200' },
   RETENTION: { label: 'Retención',    className: 'text-amber-700 bg-amber-50 border-amber-200' },
   PURCHASE:  { label: 'Compra',       className: 'text-slate-600 bg-slate-100 border-slate-200' },
   ADJUSTMENT:{ label: 'Ajuste',       className: 'text-violet-700 bg-violet-50 border-violet-200' },
-  OTHER:     { label: 'Otro',         className: 'text-gray-500 bg-gray-50 border-gray-200' },
+  OTHER:     { label: 'Otro',         className: 'text-slate-500 bg-slate-50 border-slate-200' },
 };
 const KIND_ORDER: SupplierMovementKind[] = ['FC', 'NC', 'ND', 'OP', 'NOTE', 'RETENTION', 'PURCHASE', 'ADJUSTMENT', 'OTHER'];
 
@@ -89,7 +89,7 @@ type BalanceStatus = 'weOwe' | 'favor' | 'settled';
 const BALANCE_STATUS_CFG: Record<BalanceStatus, { label: string; icon: typeof TrendingDown; valueClass: string; badgeClass: string }> = {
   weOwe:   { label: 'Debemos al proveedor',   icon: TrendingDown, valueClass: 'text-red-600 dark:text-red-400',         badgeClass: 'text-red-600 bg-red-50 border-red-200'            },
   favor:   { label: 'A favor nuestro',         icon: TrendingUp,   valueClass: 'text-emerald-600 dark:text-emerald-400', badgeClass: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  settled: { label: 'Sin saldo pendiente',     icon: Minus,        valueClass: 'text-gray-400 dark:text-slate-500',      badgeClass: 'text-gray-500 bg-gray-100 border-gray-200'        },
+  settled: { label: 'Sin saldo pendiente',     icon: Minus,        valueClass: 'text-slate-400 dark:text-slate-500',      badgeClass: 'text-slate-500 bg-slate-100 border-slate-200'        },
 };
 
 function BalanceCard({
@@ -97,10 +97,10 @@ function BalanceCard({
 }: { balances: Record<string, number>; isLoading: boolean; er: ReturnType<typeof useExchangeRate> }) {
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3 animate-pulse">
-        <div className="h-4 w-20 bg-gray-100 dark:bg-slate-700 rounded" />
-        <div className="h-8 w-36 bg-gray-100 dark:bg-slate-700 rounded" />
-        <div className="h-5 w-24 bg-gray-100 dark:bg-slate-700 rounded-full" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3 animate-pulse">
+        <div className="h-4 w-20 bg-slate-100 dark:bg-slate-700 rounded" />
+        <div className="h-8 w-36 bg-slate-100 dark:bg-slate-700 rounded" />
+        <div className="h-5 w-24 bg-slate-100 dark:bg-slate-700 rounded-full" />
       </div>
     );
   }
@@ -117,9 +117,9 @@ function BalanceCard({
   const foreignEntries = entries.filter(([c]) => isForeign(c));
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
-        <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           Saldo total en pesos
         </span>
         <div className="flex items-center gap-3">
@@ -131,18 +131,18 @@ function BalanceCard({
         </div>
       </div>
 
-      <p className={`text-3xl font-bold tabular-nums ${statusCfg.valueClass}`}>
+      <p className={`text-2xl font-bold tabular-nums ${statusCfg.valueClass}`}>
         {formatCurrency(Math.abs(totalArs), 'ARS')}
       </p>
 
       {/* Referencia: composición del saldo en su moneda de origen */}
       {foreignEntries.length > 0 && (
-        <p className="mt-2 text-xs text-gray-400 dark:text-slate-500">
+        <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
           Incluye{' '}
           {foreignEntries.map(([c, v], i) => (
             <span key={c}>
               {i > 0 && ' · '}
-              <span className="tabular-nums font-medium text-gray-500 dark:text-slate-400">{formatCurrency(v, c)}</span>
+              <span className="tabular-nums font-medium text-slate-500 dark:text-slate-400">{formatCurrency(v, c)}</span>
             </span>
           ))}
           {' '}convertido a la cotización del día
@@ -161,9 +161,9 @@ function BalanceCard({
 function PageSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
-      <div className="h-16 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
-      <div className="h-36 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
-      <div className="h-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl" />
+      <div className="h-16 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+      <div className="h-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+      <div className="h-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
     </div>
   );
 }
@@ -643,30 +643,30 @@ export default function SupplierAccountDetailPage() {
       />
 
       {/* ── Supplier info bar ── */}
-      <div className="flex flex-wrap items-center gap-4 px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl">
+      <div className="flex flex-wrap items-center gap-4 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
         <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-base font-bold ${color.bg} ${color.text}`}>
           {supplier.name.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">{supplier.name}</p>
-          <p className="text-xs text-gray-400 dark:text-slate-500">{TAX_LABEL[supplier.taxCondition]}</p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">{supplier.name}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{TAX_LABEL[supplier.taxCondition]}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
           {supplier.cuit && (
             <span className="flex items-center gap-1.5">
-              <Hash className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
-              <span className="font-mono text-xs text-gray-600 dark:text-slate-400">{formatCuit(supplier.cuit)}</span>
+              <Hash className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-400">{formatCuit(supplier.cuit)}</span>
             </span>
           )}
           {supplier.email && (
             <span className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+              <Mail className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
               <span className="text-xs">{supplier.email}</span>
             </span>
           )}
           {supplier.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-gray-300 dark:text-slate-600" />
+              <Phone className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
               <span className="text-xs">{supplier.phone}</span>
             </span>
           )}
@@ -677,11 +677,11 @@ export default function SupplierAccountDetailPage() {
       <BalanceCard balances={balance} isLoading={isLoading} er={er} />
 
       {/* ── Tabs ── */}
-      <div className="flex gap-1 bg-gray-100 dark:bg-slate-700/50 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 rounded-lg w-fit">
         {([['movimientos', 'Movimientos'], ['cuentaCorriente', 'Cuenta Corriente'], ['cheques', 'Cheques']] as const).map(([val, label]) => (
           <button key={val} onClick={() => setTab(val)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
-              tab === val ? 'bg-white dark:bg-slate-600 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white'
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              tab === val ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
             }`}>
             {label}
           </button>
@@ -691,26 +691,26 @@ export default function SupplierAccountDetailPage() {
       {tab === 'movimientos' && (
       <>
       {/* ── Filters ── */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 space-y-3">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por Nº o descripción…"
-              className="w-60 text-sm pl-8 pr-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300"
+              className="w-60 text-sm pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
             />
           </div>
 
           {/* Type segmented */}
-          <div className="flex rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
+          <div className="flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
             {([['', 'Todos'], ['DEBIT', 'Débito'], ['CREDIT', 'Crédito']] as const).map(([val, label]) => (
               <button key={val}
                 onClick={() => setTypeFilter(val as '' | SupplierMovementType)}
                 className={`px-3 py-1.5 text-sm font-medium transition-colors ${
-                  typeFilter === val ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300'
+                  typeFilter === val ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}>
                 {label}
               </button>
@@ -719,15 +719,15 @@ export default function SupplierAccountDetailPage() {
 
           <div className="flex items-center gap-1.5">
             <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} title="Desde"
-              className="text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300" />
-            <span className="text-gray-400 text-sm">–</span>
+              className="text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300" />
+            <span className="text-slate-400 text-sm">–</span>
             <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} title="Hasta"
-              className="text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300" />
+              className="text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300" />
           </div>
 
           {hasActiveFilters && (
             <button onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">
+              className="inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
               <X className="w-3.5 h-3.5" /> Limpiar
             </button>
           )}
@@ -740,7 +740,7 @@ export default function SupplierAccountDetailPage() {
             return (
               <button key={k} onClick={() => toggleKind(k)}
                 className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${
-                  active ? KIND_CFG[k].className + ' ring-1 ring-offset-1 ring-current' : 'text-gray-400 bg-gray-50 dark:bg-slate-700/40 border-gray-200 dark:border-slate-700'
+                  active ? KIND_CFG[k].className + ' ring-1 ring-offset-1 ring-current' : 'text-slate-400 bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-700'
                 }`}>
                 {KIND_CFG[k].label}
               </button>
@@ -750,15 +750,15 @@ export default function SupplierAccountDetailPage() {
       </div>
 
       {/* ── Movements table ── */}
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
             Movimientos
-            <span className="ml-1.5 text-xs font-normal text-gray-400 dark:text-slate-500">· {movements.length}</span>
+            <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-slate-500">· {movements.length}</span>
           </h3>
           {selected.size > 0 && (
             <button onClick={() => setSelected(new Set())}
-              className="text-xs text-indigo-500 dark:text-indigo-400 hover:underline">
+              className="text-xs text-primary-500 dark:text-primary-400 hover:underline">
               Deseleccionar ({selected.size})
             </button>
           )}
@@ -766,11 +766,11 @@ export default function SupplierAccountDetailPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
-              <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
+              <tr className="text-left">
                 <th className="px-4 py-3 w-10">
                   <input type="checkbox" checked={allSelected} onChange={toggleAll}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                    className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
                 </th>
                 <th className="px-4 py-3">F. Imputable</th>
                 <th className="px-4 py-3">F. Comprobante</th>
@@ -783,19 +783,19 @@ export default function SupplierAccountDetailPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {/* Saldo al inicio: solo al filtrar por fecha desde, una fila por moneda */}
               {!isLoading && dateFrom && Object.keys(openingBalance).length > 0 && (
-                <tr className="bg-gray-50/70 dark:bg-slate-800/40">
+                <tr className="bg-slate-50/70 dark:bg-slate-800/40">
                   <td className="px-4 py-2.5" />
-                  <td className="px-4 py-2.5 whitespace-nowrap text-xs text-gray-500 dark:text-slate-400">
+                  <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                     {new Date(dateFrom).toLocaleDateString('es-AR')}
                   </td>
                   <td className="px-4 py-2.5" colSpan={4}>
-                    <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Saldo al inicio</span>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Saldo al inicio</span>
                     {/* Referencia: composición del saldo inicial en su moneda de origen */}
                     {Object.entries(openingBalance).filter(([c, v]) => isForeign(c) && Math.abs(v) > 0.005).map(([c, v]) => (
-                      <span key={c} className="ml-2 text-[10px] text-gray-400 dark:text-slate-500 tabular-nums">
+                      <span key={c} className="ml-2 text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                         {formatCurrency(v, c)}
                       </span>
                     ))}
@@ -803,7 +803,7 @@ export default function SupplierAccountDetailPage() {
                   <td className="px-4 py-2.5" />
                   <td className="px-4 py-2.5 text-right">
                     <span className={`text-sm tabular-nums font-mono ${
-                      openingBalanceArs > 0 ? 'text-red-500 dark:text-red-400' : openingBalanceArs < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'
+                      openingBalanceArs > 0 ? 'text-red-500 dark:text-red-400' : openingBalanceArs < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
                     }`}>
                       {formatCurrency(openingBalanceArs, 'ARS')}
                     </span>
@@ -811,9 +811,9 @@ export default function SupplierAccountDetailPage() {
                 </tr>
               )}
               {isLoading ? (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+                <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
               ) : movements.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Sin movimientos</td></tr>
+                <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">Sin movimientos</td></tr>
               ) : (
                 movements.map((mov) => {
                   const isCredit = mov.type === 'CREDIT';
@@ -824,17 +824,17 @@ export default function SupplierAccountDetailPage() {
                   const docD = mov.docDate ? new Date(mov.docDate) : null;
                   return (
                     <tr key={mov.id} onClick={() => toggleRow(mov.id)}
-                      className={`cursor-pointer transition-colors ${isSel ? 'bg-indigo-50/50 dark:bg-indigo-900/10' : 'hover:bg-gray-50/60 dark:hover:bg-slate-700/40'}`}>
+                      className={`cursor-pointer transition-colors ${isSel ? 'bg-primary-50/50 dark:bg-primary-900/10' : 'hover:bg-slate-50/60 dark:hover:bg-slate-700/40'}`}>
                       <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <input type="checkbox" checked={isSel} onChange={() => toggleRow(mov.id)}
-                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                          className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="text-sm text-gray-800 dark:text-slate-200">{d.toLocaleDateString('es-AR')}</p>
-                        <p className="text-xs text-gray-400 dark:text-slate-500">{d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</p>
+                        <p className="text-sm text-slate-800 dark:text-slate-200">{d.toLocaleDateString('es-AR')}</p>
+                        <p className="text-xs text-slate-400 dark:text-slate-500">{d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</p>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="text-sm text-gray-700 dark:text-slate-300">{docD ? docD.toLocaleDateString('es-AR') : '—'}</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300">{docD ? docD.toLocaleDateString('es-AR') : '—'}</p>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border ${cfg.className}`}>
@@ -842,22 +842,22 @@ export default function SupplierAccountDetailPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="font-mono text-xs text-gray-600 dark:text-slate-400">{mov.docNumber || '—'}</span>
+                        <span className="font-mono text-xs text-slate-600 dark:text-slate-400">{mov.docNumber || '—'}</span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="min-w-0">
-                          <p className="text-sm text-gray-700 dark:text-slate-300 truncate max-w-[280px]">{mov.description || '—'}</p>
+                          <p className="text-sm text-slate-700 dark:text-slate-300 truncate max-w-[280px]">{mov.description || '—'}</p>
                           {mov.purchaseId && (
                             <button type="button"
                               onClick={(e) => { e.stopPropagation(); navigate(`/purchases/${mov.purchaseId}`); }}
-                              className="text-xs text-indigo-500 dark:text-indigo-400 flex items-center gap-1 mt-0.5 hover:underline">
+                              className="text-xs text-primary-500 dark:text-primary-400 flex items-center gap-1 mt-0.5 hover:underline">
                               <FileText className="w-3 h-3" /> Ver compra
                             </button>
                           )}
                           {mov.ordenPagoId && (
                             <button type="button"
                               onClick={(e) => { e.stopPropagation(); navigate(`/orden-pagos/${mov.ordenPagoId}`); }}
-                              className="text-xs text-indigo-500 dark:text-indigo-400 flex items-center gap-1 mt-0.5 hover:underline">
+                              className="text-xs text-primary-500 dark:text-primary-400 flex items-center gap-1 mt-0.5 hover:underline">
                               <FileText className="w-3 h-3" /> Ver orden de pago
                             </button>
                           )}
@@ -877,7 +877,7 @@ export default function SupplierAccountDetailPage() {
                           const run = runningArs.get(mov.id) ?? 0;
                           return (
                             <span className={`text-sm tabular-nums font-mono ${
-                              run > 0 ? 'text-red-500 dark:text-red-400' : run < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'
+                              run > 0 ? 'text-red-500 dark:text-red-400' : run < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
                             }`}>
                               {formatCurrency(run, 'ARS')}
                             </span>
@@ -890,9 +890,9 @@ export default function SupplierAccountDetailPage() {
               )}
             </tbody>
             {!isLoading && movements.length > 0 && (
-              <tfoot className="border-t-2 border-gray-200 dark:border-slate-600 bg-gray-50/70 dark:bg-slate-800/60">
+              <tfoot className="border-t-2 border-slate-200 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-800/60">
                 <tr>
-                  <td colSpan={6} className="px-4 py-3 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                  <td colSpan={6} className="px-4 py-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Totales en pesos · {movements.length}
                     {totalsAll.skipped > 0 && (
                       <span className="ml-2 normal-case font-normal text-amber-600 dark:text-amber-400">
@@ -908,7 +908,7 @@ export default function SupplierAccountDetailPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span className={`text-sm font-bold tabular-nums font-mono ${
-                      balanceArs > 0 ? 'text-red-600 dark:text-red-400' : balanceArs < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'
+                      balanceArs > 0 ? 'text-red-600 dark:text-red-400' : balanceArs < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
                     }`}>
                       {formatCurrency(balanceArs, 'ARS')}
                     </span>
@@ -922,9 +922,9 @@ export default function SupplierAccountDetailPage() {
 
       {/* ── Selection totals bar (solo al seleccionar filas; los totales generales van en el pie de la tabla) ── */}
       {summary.isSelection && (
-        <div className="sticky bottom-4 z-20 rounded-xl border border-gray-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg px-5 py-3">
+        <div className="sticky bottom-4 z-20 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg px-5 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {`Seleccionados · ${summary.count}`}
             </span>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -933,21 +933,21 @@ export default function SupplierAccountDetailPage() {
                 return (
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                     <span className="flex items-center gap-1.5">
-                      <span className="text-gray-400">Débitos:</span>
+                      <span className="text-slate-400">Débitos:</span>
                       <span className="font-semibold tabular-nums text-red-600 dark:text-red-400">{formatCurrency(summary.debit, 'ARS')}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="text-gray-400">Créditos:</span>
+                      <span className="text-slate-400">Créditos:</span>
                       <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{formatCurrency(summary.credit, 'ARS')}</span>
                     </span>
-                    <span className="flex items-center gap-2 pl-3 border-l border-gray-200 dark:border-slate-700">
-                      <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Neto</span>
+                    <span className="flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-slate-700">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Neto</span>
                       <span className={`text-base font-bold tabular-nums ${
-                        net > 0 ? 'text-red-600 dark:text-red-400' : net < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-slate-400'
+                        net > 0 ? 'text-red-600 dark:text-red-400' : net < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                       }`}>
                         {formatCurrency(Math.abs(net), 'ARS')}
                       </span>
-                      <span className="text-[11px] text-gray-400">
+                      <span className="text-[11px] text-slate-400">
                         {net > 0 ? '(debemos)' : net < 0 ? '(a favor)' : ''}
                       </span>
                     </span>
@@ -976,7 +976,7 @@ export default function SupplierAccountDetailPage() {
       {tab === 'cuentaCorriente' && (
         <div className="space-y-4 pb-24">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-gray-400 dark:text-slate-500 max-w-2xl">
+            <p className="text-xs text-slate-400 dark:text-slate-500 max-w-2xl">
               Seleccioná facturas/ND pendientes y los créditos (NC / pagos a cuenta) que las cubren. Todos los
               importes se manejan <strong className="font-semibold">en pesos</strong>: los comprobantes en moneda
               extranjera se convierten con la cotización del día y se imputan en su moneda original. Si queda una
@@ -987,18 +987,18 @@ export default function SupplierAccountDetailPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Débitos abiertos */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   Facturas / ND pendientes
-                  <span className="ml-1.5 text-xs font-normal text-gray-400 dark:text-slate-500">· {visibleDebits.length}</span>
+                  <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-slate-500">· {visibleDebits.length}</span>
                 </h3>
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-slate-700 max-h-96 overflow-y-auto">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700 max-h-96 overflow-y-auto">
                 {openItemsLoading ? (
-                  <p className="px-4 py-8 text-center text-sm text-gray-400">Cargando…</p>
+                  <p className="px-4 py-8 text-center text-sm text-slate-400">Cargando…</p>
                 ) : visibleDebits.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-sm text-gray-400">Sin débitos pendientes</p>
+                  <p className="px-4 py-8 text-center text-sm text-slate-400">Sin débitos pendientes</p>
                 ) : visibleDebits.map((item) => {
                   const balArs = balanceInArs(item);
                   const disabled = balArs === null; // sin cotización no se puede imputar en pesos
@@ -1006,23 +1006,23 @@ export default function SupplierAccountDetailPage() {
                   const checked = selectedDebits.has(key);
                   return (
                     <div key={key}
-                      className={`px-4 py-3 flex items-center gap-3 ${disabled ? 'opacity-40' : 'cursor-pointer hover:bg-gray-50/60 dark:hover:bg-slate-700/40'}`}
+                      className={`px-4 py-3 flex items-center gap-3 ${disabled ? 'opacity-40' : 'cursor-pointer hover:bg-slate-50/60 dark:hover:bg-slate-700/40'}`}
                       onClick={() => !disabled && toggleDebit(item)}>
                       <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleDebit(item)}
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                        className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-800 dark:text-slate-200">
+                        <p className="text-sm text-slate-800 dark:text-slate-200">
                           {item.number}
                           {item.source === 'MOVEMENT' && (
-                            <span className="ml-1.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">ND interna</span>
+                            <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">ND interna</span>
                           )}
                         </p>
-                        <p className="text-xs text-gray-400 dark:text-slate-500">
+                        <p className="text-xs text-slate-400 dark:text-slate-500">
                           Saldo {formatCurrency(balArs ?? item.balance, balArs === null ? item.currency : 'ARS')}
                           {' de '}{formatCurrency(toArs(item.amount, item.currency, er.rate) ?? item.amount, balArs === null ? item.currency : 'ARS')}
                           {isForeign(item.currency) && balArs !== null && (
-                            <span className="ml-1.5 text-[10px] text-gray-400 dark:text-slate-500">
+                            <span className="ml-1.5 text-[11px] text-slate-400 dark:text-slate-500">
                               ({formatCurrency(item.balance, item.currency)} pendientes)
                             </span>
                           )}
@@ -1030,12 +1030,12 @@ export default function SupplierAccountDetailPage() {
                       </div>
                       {checked && (
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-gray-400">ARS</span>
+                          <span className="text-[11px] text-slate-400">ARS</span>
                           <input type="number" min={0} max={balArs ?? undefined} step="0.01"
                             value={selectedDebits.get(key) ?? ''}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => setSelectedDebits((prev) => new Map(prev).set(key, e.target.value))}
-                            className="w-32 text-sm text-right px-2 py-1 rounded-md border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
+                            className="w-32 text-sm text-right px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white" />
                         </div>
                       )}
                     </div>
@@ -1045,18 +1045,18 @@ export default function SupplierAccountDetailPage() {
             </div>
 
             {/* Créditos disponibles */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   Créditos disponibles (NC / pagos a cuenta)
-                  <span className="ml-1.5 text-xs font-normal text-gray-400 dark:text-slate-500">· {visibleCredits.length}</span>
+                  <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-slate-500">· {visibleCredits.length}</span>
                 </h3>
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-slate-700 max-h-96 overflow-y-auto">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700 max-h-96 overflow-y-auto">
                 {openItemsLoading ? (
-                  <p className="px-4 py-8 text-center text-sm text-gray-400">Cargando…</p>
+                  <p className="px-4 py-8 text-center text-sm text-slate-400">Cargando…</p>
                 ) : visibleCredits.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-sm text-gray-400">Sin créditos disponibles</p>
+                  <p className="px-4 py-8 text-center text-sm text-slate-400">Sin créditos disponibles</p>
                 ) : visibleCredits.map((item) => {
                   const key = item.source === 'INVOICE' ? item.purchaseInvoiceId! : item.movementId!;
                   const balArs = balanceInArs(item);
@@ -1064,20 +1064,20 @@ export default function SupplierAccountDetailPage() {
                   const checked = selectedCredits.has(key);
                   return (
                     <div key={key}
-                      className={`px-4 py-3 flex items-center gap-3 ${disabled ? 'opacity-40' : 'cursor-pointer hover:bg-gray-50/60 dark:hover:bg-slate-700/40'}`}
+                      className={`px-4 py-3 flex items-center gap-3 ${disabled ? 'opacity-40' : 'cursor-pointer hover:bg-slate-50/60 dark:hover:bg-slate-700/40'}`}
                       onClick={() => !disabled && toggleCredit(item)}>
                       <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleCredit(item)}
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                        className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-800 dark:text-slate-200">
+                        <p className="text-sm text-slate-800 dark:text-slate-200">
                           {item.source === 'INVOICE' ? item.number : (item.number || 'Pago a cuenta')}
                         </p>
-                        <p className="text-xs text-gray-400 dark:text-slate-500">
+                        <p className="text-xs text-slate-400 dark:text-slate-500">
                           Disponible {formatCurrency(balArs ?? item.balance, balArs === null ? item.currency : 'ARS')}
                           {' de '}{formatCurrency(toArs(item.amount, item.currency, er.rate) ?? item.amount, balArs === null ? item.currency : 'ARS')}
                           {isForeign(item.currency) && balArs !== null && (
-                            <span className="ml-1.5 text-[10px] text-gray-400 dark:text-slate-500">
+                            <span className="ml-1.5 text-[11px] text-slate-400 dark:text-slate-500">
                               ({formatCurrency(item.balance, item.currency)} disponibles)
                             </span>
                           )}
@@ -1085,12 +1085,12 @@ export default function SupplierAccountDetailPage() {
                       </div>
                       {checked && (
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-gray-400">ARS</span>
+                          <span className="text-[11px] text-slate-400">ARS</span>
                           <input type="number" min={0} max={balArs ?? undefined} step="0.01"
                             value={selectedCredits.get(key) ?? ''}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => setSelectedCredits((prev) => new Map(prev).set(key, e.target.value))}
-                            className="w-32 text-sm text-right px-2 py-1 rounded-md border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
+                            className="w-32 text-sm text-right px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white" />
                         </div>
                       )}
                     </div>
@@ -1102,21 +1102,21 @@ export default function SupplierAccountDetailPage() {
 
           {/* Resumen + ajuste manual */}
           {ccHasSelection && (
-            <div className="sticky bottom-4 z-20 rounded-xl border border-gray-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg px-5 py-4 space-y-3">
+            <div className="sticky bottom-4 z-20 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg px-5 py-4 space-y-3">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                <span className="text-[11px] font-semibold text-gray-400 uppercase">En pesos</span>
+                <span className="text-[11px] font-semibold text-slate-400 uppercase">En pesos</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-gray-400">Débitos:</span>
+                  <span className="text-slate-400">Débitos:</span>
                   <span className="font-semibold tabular-nums text-red-600 dark:text-red-400">{formatCurrency(ccSumDebits, 'ARS')}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-gray-400">Créditos:</span>
+                  <span className="text-slate-400">Créditos:</span>
                   <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{formatCurrency(ccSumCredits, 'ARS')}</span>
                 </span>
-                <span className="flex items-center gap-2 pl-3 border-l border-gray-200 dark:border-slate-700">
-                  <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Diferencia</span>
+                <span className="flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-slate-700">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Diferencia</span>
                   <span className={`text-base font-bold tabular-nums ${
-                    ccDiff > 0 ? 'text-red-600 dark:text-red-400' : ccDiff < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-slate-400'
+                    ccDiff > 0 ? 'text-red-600 dark:text-red-400' : ccDiff < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                   }`}>
                     {formatCurrency(Math.abs(ccDiff), 'ARS')}
                   </span>
@@ -1129,7 +1129,7 @@ export default function SupplierAccountDetailPage() {
               </div>
 
               {ccDiff > 0.01 && ccSumCredits + (parseFloat(manualAmount) || 0) < ccSumDebits - 0.01 && (
-                <p className="text-xs text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg px-3 py-2">
+                <p className="text-xs text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
                   {ccSumCredits + (parseFloat(manualAmount) || 0) > 0.005 ? (
                     <>Se aplican <b className="tabular-nums">{formatCurrency(ccSumCredits + (parseFloat(manualAmount) || 0), 'ARS')}</b>.{' '}
                     Lo que no se cubre (<b className="tabular-nums">{formatCurrency(ccSumDebits - ccSumCredits - (parseFloat(manualAmount) || 0), 'ARS')}</b>)
@@ -1141,32 +1141,32 @@ export default function SupplierAccountDetailPage() {
               )}
 
               {ccDiff > 0.01 && (
-                <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-700">
+                <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-700">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
                       {ccMixesCurrencies ? 'Diferencia de cambio a registrar (ARS)' : 'Ajuste manual en ARS (opcional)'}
                     </label>
                     <input type="number" min={0} max={ccDiff} step="0.01" placeholder="0.00"
                       value={manualAmount}
                       onChange={(e) => setManualAmount(e.target.value)}
-                      className="w-32 text-sm text-right px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
+                      className="w-32 text-sm text-right px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white" />
                     {ccMixesCurrencies && (
                       <button type="button"
                         onClick={() => setManualAmount(ccDiff.toFixed(2))}
-                        className="mt-1 block text-[11px] text-indigo-500 hover:underline">
+                        className="mt-1 block text-[11px] text-primary-500 hover:underline">
                         Usar la diferencia completa
                       </button>
                     )}
                   </div>
                   <div className="flex-1 min-w-[180px]">
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Motivo</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Motivo</label>
                     <input type="text"
                       placeholder={ccMixesCurrencies ? 'Ej: diferencia de cambio' : 'Ej: diferencia de redondeo, descuento otorgado…'}
                       value={adjDescription}
                       onChange={(e) => setAdjDescription(e.target.value)}
-                      className="w-full text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
+                      className="w-full text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white" />
                   </div>
-                  <p className="text-[11px] text-gray-400 basis-full">
+                  <p className="text-[11px] text-slate-400 basis-full">
                     Genera un movimiento nuevo en "Movimientos" por la diferencia que decidas cerrar a mano.
                   </p>
                 </div>
@@ -1175,7 +1175,7 @@ export default function SupplierAccountDetailPage() {
               {ccCreditsExceed && (
                 <div className="flex flex-wrap items-center gap-3 text-xs text-amber-600 dark:text-amber-400">
                   <span>Los créditos superan lo que se cancela. Podés editar el importe de cada crédito para usar solo una parte.</span>
-                  <button type="button" onClick={fitCreditsToDebits} className="text-indigo-500 hover:underline">
+                  <button type="button" onClick={fitCreditsToDebits} className="text-primary-500 hover:underline">
                     Ajustar créditos a las facturas
                   </button>
                 </div>
@@ -1202,17 +1202,17 @@ export default function SupplierAccountDetailPage() {
 
       {/* ── Cheques tab ── */}
       {tab === 'cheques' && (
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Cheques del proveedor
-              <span className="ml-1.5 text-xs font-normal text-gray-400 dark:text-slate-500">· {cheques.length}</span>
+              <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-slate-500">· {cheques.length}</span>
             </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
-                <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
+                <tr className="text-left">
                   <th className="px-4 py-3">N° cheque</th>
                   <th className="px-4 py-3">Tipo</th>
                   <th className="px-4 py-3">Banco</th>
@@ -1221,16 +1221,16 @@ export default function SupplierAccountDetailPage() {
                   <th className="px-4 py-3 text-right">Importe</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {chequesLoading ? (
-                  <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400">Cargando…</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">Cargando…</td></tr>
                 ) : cheques.length === 0 ? (
-                  <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400">Sin cheques para este proveedor</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">Sin cheques para este proveedor</td></tr>
                 ) : (
                   cheques.map((c) => (
-                    <tr key={c.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/40 transition-colors">
+                    <tr key={c.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors">
                       <td className="px-4 py-3">
-                        <span className="font-mono text-xs text-gray-700 dark:text-slate-300">{c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}</span>
+                        <span className="font-mono text-xs text-slate-700 dark:text-slate-300">{c.checkNumber ? formatChequeNumber(c.checkNumber) : c.number}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
@@ -1240,16 +1240,16 @@ export default function SupplierAccountDetailPage() {
                           {c.type === 'INGRESO' ? 'Ingreso' : 'Egreso'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600 dark:text-slate-400">{c.bank || '—'}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">{c.bank || '—'}</td>
+                      <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {c.dueDate ? new Date(c.dueDate).toLocaleDateString('es-AR') : '—'}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-gray-600 bg-gray-50 border-gray-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-slate-600 bg-slate-50 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
                           {CHEQUE_STATUS_LABELS[c.status] ?? c.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums text-gray-800 dark:text-slate-200">
+                      <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-200">
                         {formatCurrency(Number(c.amount), (c.currency as 'ARS' | 'USD') || 'ARS')}
                       </td>
                     </tr>
@@ -1263,57 +1263,52 @@ export default function SupplierAccountDetailPage() {
 
       {/* ── Adjustment modal ── */}
       {showAdjust && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => !savingAdjust && setShowAdjust(false)} />
-          <div className="relative w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-slate-700">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-slate-700">
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Ajuste de cuenta corriente</h3>
-              <button onClick={() => !savingAdjust && setShowAdjust(false)} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-400">
-                <X className="w-4 h-4" />
+        <Modal
+          isOpen
+          onClose={() => !savingAdjust && setShowAdjust(false)}
+          title="Ajuste de cuenta corriente"
+        >
+          <div className="space-y-4">
+            {/* Tipo */}
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setAdjustType('DEBIT')}
+                className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                  adjustType === 'DEBIT' ? 'border-red-300 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400' : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400'
+                }`}>
+                Débito (nos deben más)
+              </button>
+              <button type="button" onClick={() => setAdjustType('CREDIT')}
+                className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                  adjustType === 'CREDIT' ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400'
+                }`}>
+                Crédito (a favor)
               </button>
             </div>
-            <div className="px-6 py-5 space-y-4">
-              {/* Tipo */}
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => setAdjustType('DEBIT')}
-                  className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
-                    adjustType === 'DEBIT' ? 'border-red-300 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400' : 'border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400'
-                  }`}>
-                  Débito (nos deben más)
-                </button>
-                <button type="button" onClick={() => setAdjustType('CREDIT')}
-                  className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
-                    adjustType === 'CREDIT' ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : 'border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400'
-                  }`}>
-                  Crédito (a favor)
-                </button>
-              </div>
-              <p className="text-[11px] text-gray-400 dark:text-slate-500 -mt-2">
-                {adjustType === 'DEBIT'
-                  ? 'Aumenta lo que le debemos al proveedor (ND interna).'
-                  : 'Reduce lo que le debemos al proveedor (NC interna).'}
-              </p>
-              {/* Importe */}
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Importe (ARS)</label>
-                <input type="number" min="0" step="0.01" value={adjustAmount}
-                  onChange={(e) => setAdjustAmount(e.target.value)} placeholder="0,00"
-                  className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              {/* Motivo */}
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Motivo</label>
-                <input type="text" value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)}
-                  placeholder="Ej: diferencia de cambio, ajuste de saldo…"
-                  className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 -mt-2">
+              {adjustType === 'DEBIT'
+                ? 'Aumenta lo que le debemos al proveedor (ND interna).'
+                : 'Reduce lo que le debemos al proveedor (NC interna).'}
+            </p>
+            {/* Importe */}
+            <div>
+              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Importe (ARS)</label>
+              <input type="number" min="0" step="0.01" value={adjustAmount}
+                onChange={(e) => setAdjustAmount(e.target.value)} placeholder="0,00"
+                className="w-full text-sm px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 text-right focus:outline-none focus:ring-2 focus:ring-primary-500" />
             </div>
-            <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-100 dark:border-slate-700">
-              <Button size="sm" variant="outline" onClick={() => setShowAdjust(false)} disabled={savingAdjust}>Cancelar</Button>
-              <Button size="sm" onClick={handleCreateAdjust} isLoading={savingAdjust}>Registrar ajuste</Button>
+            {/* Motivo */}
+            <div>
+              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Motivo</label>
+              <input type="text" value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)}
+                placeholder="Ej: diferencia de cambio, ajuste de saldo…"
+                className="w-full text-sm px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500" />
             </div>
           </div>
-        </div>
+          <div className="flex justify-end gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-700">
+            <Button size="sm" variant="outline" onClick={() => setShowAdjust(false)} disabled={savingAdjust}>Cancelar</Button>
+            <Button size="sm" onClick={handleCreateAdjust} isLoading={savingAdjust}>Registrar ajuste</Button>
+          </div>
+        </Modal>
       )}
     </div>
   );

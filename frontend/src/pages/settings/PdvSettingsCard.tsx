@@ -124,14 +124,14 @@ function AssignUserModal({ isOpen, onClose, onSave, pdv, allUsers }: AssignModal
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Asignar usuario a ${pdv.name}`}>
       <div className="space-y-4">
-        <p className="text-sm text-gray-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Cada usuario asignado funciona como una terminal independiente en este punto de venta.
         </p>
         {available.length === 0 ? (
-          <p className="text-sm text-gray-400 italic">Todos los usuarios ya están asignados.</p>
+          <p className="text-sm text-slate-400 italic">Todos los usuarios ya están asignados.</p>
         ) : (
           <select
-            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             value={selectedUserId}
             onChange={e => setSelectedUserId(e.target.value)}
           >
@@ -206,11 +206,11 @@ export default function PdvSettingsCard() {
     <Card>
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-            <Monitor className="w-4 h-4 text-indigo-500" />
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <Monitor className="w-4 h-4 text-primary-500" />
             Terminales / Puntos de Venta
           </h3>
-          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
             Cada punto de venta representa una terminal ante AFIP. Asigná usuarios como operadores.
           </p>
         </div>
@@ -224,9 +224,9 @@ export default function PdvSettingsCard() {
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-gray-400 py-4 text-center">Cargando...</div>
+        <div className="text-sm text-slate-400 py-4 text-center">Cargando...</div>
       ) : pdvs.length === 0 ? (
-        <div className="text-sm text-gray-400 dark:text-slate-500 italic text-center py-6">
+        <div className="text-sm text-slate-400 dark:text-slate-500 italic text-center py-6">
           No hay puntos de venta configurados aún.
         </div>
       ) : (
@@ -237,19 +237,19 @@ export default function PdvSettingsCard() {
               className={clsx(
                 'border rounded-xl p-4 transition-all',
                 pdv.isActive
-                  ? 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800'
-                  : 'border-gray-100 dark:border-slate-700/50 bg-gray-50 dark:bg-slate-800/50 opacity-70'
+                  ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'
+                  : 'border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 opacity-70'
               )}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded">
+                    <span className="text-xs font-mono font-semibold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-0.5 rounded">
                       PdV {String(pdv.number).padStart(4, '0')}
                     </span>
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">{pdv.name}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-white">{pdv.name}</span>
                     {!pdv.isActive && (
-                      <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                      <span className="text-xs text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">
                         Inactivo
                       </span>
                     )}
@@ -258,7 +258,7 @@ export default function PdvSettingsCard() {
                   {/* Assigned users */}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {(pdv.assignedUsers ?? []).length === 0 ? (
-                      <span className="text-xs text-gray-400 dark:text-slate-500 italic">Sin terminales asignadas</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500 italic">Sin terminales asignadas</span>
                     ) : (
                       (pdv.assignedUsers ?? []).map(u => (
                         <span
@@ -283,14 +283,14 @@ export default function PdvSettingsCard() {
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     onClick={() => setAssignModal(pdv)}
-                    className="p-1.5 text-gray-400 hover:text-indigo-500 transition-colors"
+                    className="p-1.5 text-slate-400 hover:text-primary-500 transition-colors"
                     title="Asignar usuario"
                   >
                     <UserPlus className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => { setEditing(pdv); setModalOpen(true); }}
-                    className="p-1.5 text-gray-400 hover:text-indigo-500 transition-colors"
+                    className="p-1.5 text-slate-400 hover:text-primary-500 transition-colors"
                     title="Editar"
                   >
                     <Pencil className="w-4 h-4" />
@@ -301,8 +301,8 @@ export default function PdvSettingsCard() {
                     className={clsx(
                       'p-1.5 transition-colors',
                       pdv.isActive
-                        ? 'text-emerald-500 hover:text-gray-400'
-                        : 'text-gray-300 hover:text-emerald-500'
+                        ? 'text-emerald-500 hover:text-slate-400'
+                        : 'text-slate-300 hover:text-emerald-500'
                     )}
                     title={pdv.isActive ? 'Desactivar' : 'Activar'}
                   >

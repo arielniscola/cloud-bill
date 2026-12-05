@@ -26,12 +26,12 @@ export function FieldLabel({
   hint?: ReactNode;
 }) {
   return (
-    <label className="flex items-baseline gap-1.5 text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+    <label className="flex items-baseline gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
       <span>
         {children}
         {required && <span className="text-red-600 dark:text-red-400 font-semibold ml-0.5">*</span>}
       </span>
-      {hint && <span className="text-xs font-normal text-gray-400 dark:text-slate-500">{hint}</span>}
+      {hint && <span className="text-xs font-normal text-slate-400 dark:text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -57,11 +57,11 @@ export function SectionHeader({
   suffix?: string;
 }) {
   return (
-    <div className="flex items-center gap-2 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+    <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
       {icon}
       {label}
       {suffix && (
-        <span className="normal-case tracking-normal font-normal text-gray-400 dark:text-slate-500">
+        <span className="normal-case tracking-normal font-normal text-slate-400 dark:text-slate-500">
           · {suffix}
         </span>
       )}
@@ -95,13 +95,13 @@ export function OptionCards<T extends string>({
               'flex items-start gap-2 p-2.5 rounded-xl border text-left transition-colors duration-150',
               isSelected
                 ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/20 dark:border-primary-500'
-                : 'border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 hover:border-primary-300 dark:hover:border-primary-500'
+                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 hover:border-primary-300 dark:hover:border-primary-500'
             )}
           >
             <span
               className={clsx(
                 'mt-0.5 w-[15px] h-[15px] rounded-full border-2 flex items-center justify-center flex-shrink-0 text-white transition-colors duration-150',
-                isSelected ? 'border-primary-600 bg-primary-600' : 'border-gray-300 dark:border-slate-500'
+                isSelected ? 'border-primary-600 bg-primary-600' : 'border-slate-300 dark:border-slate-500'
               )}
             >
               {isSelected && <Check className="w-2.5 h-2.5" strokeWidth={4} />}
@@ -112,7 +112,7 @@ export function OptionCards<T extends string>({
                   'block text-xs font-semibold leading-4',
                   isSelected
                     ? 'text-primary-800 dark:text-primary-100'
-                    : 'text-gray-700 dark:text-slate-200'
+                    : 'text-slate-700 dark:text-slate-200'
                 )}
               >
                 {opt.label}
@@ -122,7 +122,7 @@ export function OptionCards<T extends string>({
                   'block text-[11px] leading-[15px] mt-0.5',
                   isSelected
                     ? 'text-primary-600 dark:text-primary-300'
-                    : 'text-gray-500 dark:text-slate-400'
+                    : 'text-slate-500 dark:text-slate-400'
                 )}
               >
                 {opt.desc}
@@ -153,25 +153,25 @@ export function ActiveToggle({
         'flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors duration-150 select-none',
         checked
           ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-800'
-          : 'bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
+          : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
       )}
     >
       <span className="flex-1">
         <span
           className={clsx(
             'flex items-center gap-1.5 text-sm font-medium',
-            checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-gray-600 dark:text-slate-300'
+            checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'
           )}
         >
           <Power className="w-3.5 h-3.5" />
           {label}
         </span>
-        <span className="block text-xs text-gray-500 dark:text-slate-400 mt-1 leading-4">{hint}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1 leading-4">{hint}</span>
       </span>
       <span
         className={clsx(
           'relative flex-shrink-0 rounded-full transition-colors duration-200',
-          checked ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-slate-600'
+          checked ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
         )}
         style={{ width: 40, height: 22 }}
       >

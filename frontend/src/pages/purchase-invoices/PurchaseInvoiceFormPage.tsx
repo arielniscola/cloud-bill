@@ -77,7 +77,7 @@ export default function PurchaseInvoiceFormPage() {
   const handleClose = () => navigate(isEditing ? `/purchase-invoices/${id}` : '/purchase-invoices');
 
   if (isEditing && !existing) {
-    return <Card><p className="py-10 text-center text-sm text-gray-400">Cargando…</p></Card>;
+    return <Card><p className="py-10 text-center text-sm text-slate-400">Cargando…</p></Card>;
   }
 
   return (

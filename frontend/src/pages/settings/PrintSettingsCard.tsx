@@ -142,11 +142,11 @@ export default function PrintSettingsCard() {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-        <div className="h-5 w-48 bg-gray-100 dark:bg-slate-700 rounded mb-4" />
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
+        <div className="h-5 w-48 bg-slate-100 dark:bg-slate-700 rounded mb-4" />
         <div className="space-y-2">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 bg-gray-100 dark:bg-slate-700 rounded-xl" />
+            <div key={i} className="h-14 bg-slate-100 dark:bg-slate-700 rounded-xl" />
           ))}
         </div>
       </div>
@@ -154,10 +154,10 @@ export default function PrintSettingsCard() {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
       <div className="mb-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Formato de impresión por comprobante</h3>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Formato de impresión por comprobante</h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
           Elegí el tamaño preferido para cada tipo de comprobante. Si el formato seleccionado no tiene plantilla disponible, se usa el otro como fallback.
         </p>
       </div>
@@ -169,19 +169,19 @@ export default function PrintSettingsCard() {
           return (
             <div
               key={row.key}
-              className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-700/30"
+              className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-700/30"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-4 h-4 text-gray-500 dark:text-slate-400" />
+                <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-700 dark:text-slate-300 leading-tight truncate">{row.label}</p>
-                  <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 truncate">{row.description}</p>
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-tight truncate">{row.label}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">{row.description}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-lg flex-shrink-0">
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-lg flex-shrink-0">
                 {(['A4', 'THERMAL_80MM'] as const).map((f) => {
                   const active = value === f;
                   const isAvailable = row.available[f];
@@ -192,14 +192,14 @@ export default function PrintSettingsCard() {
                       onClick={() => setFormats((prev) => ({ ...prev, [row.key]: f }))}
                       title={!isAvailable ? `Plantilla ${FORMAT_LABEL[f]} aún no implementada — fallback al otro formato` : ''}
                       className={clsx(
-                        'px-2.5 py-1 rounded-md text-xs font-medium transition-all duration-150 flex items-center gap-1',
+                        'px-2.5 py-1 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1',
                         active
-                          ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                          : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white',
+                          ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white',
                       )}
                     >
                       {FORMAT_LABEL[f]}
-                      {!isAvailable && <span className="text-[9px] text-amber-600 dark:text-amber-400" aria-hidden>·</span>}
+                      {!isAvailable && <span className="text-[11px] text-amber-600 dark:text-amber-400" aria-hidden>·</span>}
                     </button>
                   );
                 })}
@@ -209,9 +209,9 @@ export default function PrintSettingsCard() {
         })}
       </div>
 
-      <div className="mb-5 pt-4 border-t border-gray-100 dark:border-slate-700">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Copias del remito</h4>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 mb-3">
+      <div className="mb-5 pt-4 border-t border-slate-100 dark:border-slate-700">
+        <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Copias del remito</h4>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 mb-3">
           Cómo se imprimen el original y el duplicado del remito A4.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -225,21 +225,21 @@ export default function PrintSettingsCard() {
                 className={clsx(
                   'text-left p-3 rounded-xl border transition-all duration-150',
                   active
-                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10'
-                    : 'border-gray-200 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-700/30 hover:border-gray-300 dark:hover:border-slate-600',
+                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-700/30 hover:border-slate-300 dark:hover:border-slate-600',
                 )}
               >
-                <p className="text-sm font-medium text-gray-700 dark:text-slate-300 leading-tight">{opt.label}</p>
-                <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{opt.description}</p>
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-tight">{opt.label}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{opt.description}</p>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="mb-5 pt-4 border-t border-gray-100 dark:border-slate-700">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Datos en los comprobantes</h4>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 mb-3">
+      <div className="mb-5 pt-4 border-t border-slate-100 dark:border-slate-700">
+        <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Datos en los comprobantes</h4>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 mb-3">
           Se imprimen en el encabezado. Logo, teléfono y email salen de los datos de la empresa; CUIT, IIBB e inicio de
           actividades, de la configuración de ARCA.
         </p>
@@ -276,7 +276,7 @@ export default function PrintSettingsCard() {
           <Save className="w-3.5 h-3.5 mr-1.5" />
           Guardar
         </Button>
-        <p className="text-[11px] text-gray-400 dark:text-slate-500">
+        <p className="text-[11px] text-slate-400 dark:text-slate-500">
           <span className="text-amber-600 dark:text-amber-400">·</span> indica que la plantilla aún no está implementada en ese formato.
         </p>
       </div>

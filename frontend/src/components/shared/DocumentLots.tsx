@@ -7,10 +7,10 @@ const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toLocaleStrin
 export function DocumentLotsLine({ lots, showQuantity = true }: { lots: DocumentLot[]; showQuantity?: boolean }) {
   if (lots.length === 0) return null;
   return (
-    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500 dark:text-slate-400">
+    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
       {lots.map((l) => (
         <span key={`${l.lotNumber}|${l.expiresAt ?? ''}`}>
-          Lote <span className="font-mono text-gray-700 dark:text-slate-300">{l.lotNumber}</span>
+          Lote <span className="font-mono text-slate-700 dark:text-slate-300">{l.lotNumber}</span>
           {l.expiresAt && <> · vto {fmtDate(l.expiresAt)}</>}
           {showQuantity && <> ×{fmtQty(l.quantity)}</>}
         </span>

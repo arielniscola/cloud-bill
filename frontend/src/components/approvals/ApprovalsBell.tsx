@@ -43,12 +43,12 @@ export default function ApprovalsBell({ triggerClassName, iconClassName }: Appro
       onClick={() => navigate('/approvals')}
       title={title}
       aria-label={title}
-      className={triggerClassName ?? 'relative p-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-white transition-colors'}
+      className={triggerClassName ?? 'relative p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition-colors'}
     >
       <span className="relative inline-flex">
         <ShieldCheck className={iconClassName ?? 'w-4 h-4'} />
         {count > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+          <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center leading-none">
             {count > 9 ? '9+' : count}
           </span>
         )}

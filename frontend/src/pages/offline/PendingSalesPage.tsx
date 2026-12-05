@@ -96,12 +96,12 @@ export default function PendingSalesPage() {
       />
 
       {!loading && pending.length === 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
+        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
-          <p className="mt-3 text-sm font-medium text-gray-900 dark:text-slate-100">
+          <p className="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">
             No hay ventas pendientes
           </p>
-          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Todo lo cargado en esta terminal ya está en el servidor.
           </p>
         </div>
@@ -127,31 +127,31 @@ export default function PendingSalesPage() {
       )}
 
       {pending.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
           <table className="w-full text-sm">
-            <thead className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500 dark:border-slate-700 dark:text-slate-400">
+            <thead className="border-b border-slate-200 text-left dark:border-slate-700">
               <tr>
-                <th className="px-4 py-3 font-medium">Número provisional</th>
-                <th className="px-4 py-3 font-medium">Cliente</th>
-                <th className="px-4 py-3 font-medium">Cargada</th>
-                <th className="px-4 py-3 text-right font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
+                <th className="px-4 py-3">Número provisional</th>
+                <th className="px-4 py-3">Cliente</th>
+                <th className="px-4 py-3">Cargada</th>
+                <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3">Estado</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {pending.map((s) => (
                 <tr key={s.clientUuid}>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-900 dark:text-slate-100">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-900 dark:text-slate-100">
                     {s.provisionalNumber}
                   </td>
-                  <td className="px-4 py-3 text-gray-700 dark:text-slate-300">
-                    {s.customerName ?? <span className="text-gray-400">Sin cliente</span>}
+                  <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                    {s.customerName ?? <span className="text-slate-400">Sin cliente</span>}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-gray-500 dark:text-slate-400">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-500 dark:text-slate-400">
                     {new Date(s.createdAt).toLocaleString('es-AR')}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-gray-900 dark:text-slate-100">
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900 dark:text-slate-100">
                     {formatCurrency(Number(s.total), 'ARS')}
                   </td>
                   <td className="px-4 py-3">
@@ -165,7 +165,7 @@ export default function PendingSalesPage() {
                           onClick={() => void handleRetry(s.clientUuid)}
                           disabled={uploading}
                           title="Subir esta venta"
-                          className="rounded-md p-1.5 text-gray-400 hover:bg-primary-50 hover:text-primary-600 disabled:opacity-40 dark:hover:bg-primary-950/40"
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-primary-50 hover:text-primary-600 disabled:opacity-40 dark:hover:bg-primary-950/40"
                         >
                           <CloudUpload size={16} />
                         </button>
@@ -174,7 +174,7 @@ export default function PendingSalesPage() {
                         type="button"
                         onClick={() => setToDiscard(s)}
                         title="Descartar y devolver el stock"
-                        className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -188,8 +188,8 @@ export default function PendingSalesPage() {
       )}
 
       {sent.length > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800">
-          <span className="text-gray-600 dark:text-slate-400">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800">
+          <span className="text-slate-600 dark:text-slate-400">
             {sent.length} venta{sent.length === 1 ? '' : 's'} ya subida
             {sent.length === 1 ? '' : 's'} al servidor.
           </span>
@@ -200,7 +200,7 @@ export default function PendingSalesPage() {
       )}
 
       {connection === 'offline' && (
-        <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400">
+        <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <CloudOff size={15} />
           Sin conexión: las ventas suben solas cuando vuelva.
         </p>

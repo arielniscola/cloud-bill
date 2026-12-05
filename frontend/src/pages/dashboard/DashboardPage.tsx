@@ -47,7 +47,7 @@ import {
 } from '../../utils/constants';
 
 const Skeleton = ({ className }: { className?: string }) => (
-  <span className={`inline-block bg-gray-100 dark:bg-slate-700 rounded animate-pulse ${className}`} />
+  <span className={`inline-block bg-slate-100 dark:bg-slate-700 rounded animate-pulse ${className}`} />
 );
 
 function CurrencyTooltip({ active, payload, label }: {
@@ -57,13 +57,13 @@ function CurrencyTooltip({ active, payload, label }: {
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg px-4 py-3 text-sm">
-      <p className="font-semibold text-gray-700 dark:text-slate-300 mb-2">{label}</p>
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg px-4 py-3 text-sm">
+      <p className="font-semibold text-slate-700 dark:text-slate-300 mb-2">{label}</p>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center justify-between gap-6">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: p.color }} />
-            <span className="text-gray-500 dark:text-slate-400">{p.name}</span>
+            <span className="text-slate-500 dark:text-slate-400">{p.name}</span>
           </span>
           <span className="font-semibold tabular-nums" style={{ color: p.color }}>
             {formatCurrency(p.value)}
@@ -243,15 +243,15 @@ export default function DashboardPage() {
       <div className="flex items-center gap-2 mb-4">
         <button
           onClick={() => shiftMonth(-1)}
-          className="p-1.5 rounded-lg border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
           title="Mes anterior"
         >
-          <ChevronLeft className="w-4 h-4 text-gray-500 dark:text-slate-400" />
+          <ChevronLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
         </button>
         <select
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(Number(e.target.value))}
-          className="text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="text-sm border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           {MONTH_NAMES.map((name, i) => (
             <option key={i} value={i + 1}>{name}</option>
@@ -260,7 +260,7 @@ export default function DashboardPage() {
         <select
           value={selectedYear}
           onChange={(e) => setSelectedYear(Number(e.target.value))}
-          className="text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="text-sm border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y}>{y}</option>
@@ -269,16 +269,16 @@ export default function DashboardPage() {
         <button
           onClick={() => shiftMonth(1)}
           disabled={isCurrentMonth}
-          className="p-1.5 rounded-lg border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           title="Mes siguiente"
         >
-          <ChevronRight className="w-4 h-4 text-gray-500 dark:text-slate-400" />
+          <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400" />
         </button>
         {!isCurrentMonth && (
           <button
             onClick={() => { setSelectedMonth(now.getMonth() + 1); setSelectedYear(now.getFullYear()); }}
             title="Volver al mes actual"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors ml-1"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors ml-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Mes actual
@@ -329,18 +329,18 @@ export default function DashboardPage() {
           <Link key={card.title} to={card.href}>
             <Card className={`border ${card.border} hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 group h-full`}>
               <div className="flex items-start justify-between mb-3">
-                <p className="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wide">{card.title}</p>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">{card.title}</p>
                 <div className={`p-2 rounded-lg ${card.bg}`}>
                   <card.icon className={`w-4 h-4 ${card.color}`} />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-2xl font-bold text-slate-900 dark:text-white">
                 {isLoading ? <Skeleton className="w-32 h-7" /> : formatCurrency(card.value as number)}
               </p>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                 {isLoading ? <Skeleton className="w-20 h-3" /> : card.subtitle}
               </p>
-              <div className="mt-3 flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              <div className="mt-3 flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                 <span>Ver detalle</span>
                 <ChevronRight className="w-3 h-3" />
               </div>
@@ -359,12 +359,12 @@ export default function DashboardPage() {
                   <card.icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{card.title}</p>
-                  <p className="text-xl font-bold text-gray-900 dark:text-white">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{card.title}</p>
+                  <p className="text-xl font-bold text-slate-900 dark:text-white">
                     {isLoading ? <Skeleton className="w-10 h-5" /> : (card.value ?? 0).toLocaleString('es-AR')}
                   </p>
                   {card.subtitle && !isLoading && (
-                    <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{card.subtitle}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{card.subtitle}</p>
                   )}
                 </div>
               </div>
@@ -380,10 +380,10 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Órdenes de Pedido</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Últimas OP activas</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Órdenes de Pedido</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Últimas OP activas</p>
             </div>
-            <Link to="/orden-pedidos" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+            <Link to="/orden-pedidos" className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
               Ver todas <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -398,8 +398,8 @@ export default function DashboardPage() {
             </div>
           ) : !stats?.recentOrdenPedidos?.length ? (
             <div className="py-8 text-center">
-              <ShoppingBag className="w-8 h-8 text-gray-200 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-sm text-gray-400 dark:text-slate-500">Sin órdenes de pedido recientes</p>
+              <ShoppingBag className="w-8 h-8 text-slate-200 dark:text-slate-600 mx-auto mb-2" />
+              <p className="text-sm text-slate-400 dark:text-slate-500">Sin órdenes de pedido recientes</p>
             </div>
           ) : (
             <div className="space-y-0.5">
@@ -407,11 +407,11 @@ export default function DashboardPage() {
                 <Link
                   key={op.id}
                   to={`/orden-pedidos/${op.id}`}
-                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors group"
+                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{op.customer.name}</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500">
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{op.customer.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
                       {op.number} · {formatDate(op.date)}
                       {op.status === 'CONVERTED' && op.invoiceNumber && (
                         <span className="ml-1 text-purple-500">→ {op.invoiceNumber}</span>
@@ -419,10 +419,10 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1 ml-2 flex-shrink-0">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ORDEN_PEDIDO_STATUS_COLORS[op.status] ?? 'bg-gray-100 text-gray-800'}`}>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ORDEN_PEDIDO_STATUS_COLORS[op.status] ?? 'bg-slate-100 text-slate-800'}`}>
                       {ORDEN_PEDIDO_STATUSES[op.status as keyof typeof ORDEN_PEDIDO_STATUSES] ?? op.status}
                     </span>
-                    <span className="text-xs font-semibold text-gray-700 dark:text-slate-300">{formatCurrency(op.total)}</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{formatCurrency(op.total)}</span>
                   </div>
                 </Link>
               ))}
@@ -434,10 +434,10 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Órdenes de Pago</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Últimos pagos a proveedores</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Órdenes de Pago</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Últimos pagos a proveedores</p>
             </div>
-            <Link to="/orden-pagos" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+            <Link to="/orden-pagos" className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
               Ver todos <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -452,8 +452,8 @@ export default function DashboardPage() {
             </div>
           ) : !stats?.recentOrdenPagos.length ? (
             <div className="py-8 text-center">
-              <CreditCard className="w-8 h-8 text-gray-200 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-sm text-gray-400 dark:text-slate-500">Sin órdenes de pago recientes</p>
+              <CreditCard className="w-8 h-8 text-slate-200 dark:text-slate-600 mx-auto mb-2" />
+              <p className="text-sm text-slate-400 dark:text-slate-500">Sin órdenes de pago recientes</p>
             </div>
           ) : (
             <div className="space-y-0.5">
@@ -461,11 +461,11 @@ export default function DashboardPage() {
                 <Link
                   key={op.id}
                   to={`/orden-pagos/${op.id}`}
-                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors group"
+                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{op.supplier.name}</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500">{op.number} · {formatDate(op.date)}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{op.supplier.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">{op.number} · {formatDate(op.date)}</p>
                   </div>
                   <span className="text-xs font-semibold text-violet-600 dark:text-violet-400 ml-2 flex-shrink-0 tabular-nums">
                     {formatCurrency(op.amount, op.currency)}
@@ -480,10 +480,10 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Remitos Pendientes</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Entregas por realizar</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Remitos Pendientes</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Entregas por realizar</p>
             </div>
-            <Link to="/remitos" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+            <Link to="/remitos" className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
               Ver todos <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -501,7 +501,7 @@ export default function DashboardPage() {
               <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-2">
                 <CheckCircle className="w-5 h-5 text-emerald-500" />
               </div>
-              <p className="text-sm text-gray-500 dark:text-slate-400">Sin entregas pendientes</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Sin entregas pendientes</p>
             </div>
           ) : (
             <div className="space-y-0.5">
@@ -509,13 +509,13 @@ export default function DashboardPage() {
                 <Link
                   key={r.id}
                   to={`/remitos/${r.id}`}
-                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors group"
+                  className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{r.customer.name}</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500">{r.number} · {formatDate(r.date)}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{r.customer.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">{r.number} · {formatDate(r.date)}</p>
                   </div>
-                  <span className={`ml-2 flex-shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${REMITO_STATUS_COLORS[r.status] ?? 'bg-gray-100 text-gray-800'}`}>
+                  <span className={`ml-2 flex-shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${REMITO_STATUS_COLORS[r.status] ?? 'bg-slate-100 text-slate-800'}`}>
                     {REMITO_STATUSES[r.status as keyof typeof REMITO_STATUSES] ?? r.status}
                   </span>
                 </Link>
@@ -532,10 +532,10 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Alertas de Stock Bajo</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Productos que requieren reposición</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Alertas de Stock Bajo</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Productos que requieren reposición</p>
             </div>
-            <Link to="/stock" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+            <Link to="/stock" className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
               Ver todo <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -553,7 +553,7 @@ export default function DashboardPage() {
               <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-2">
                 <Package className="w-5 h-5 text-emerald-500" />
               </div>
-              <p className="text-sm text-gray-500 dark:text-slate-400">Sin alertas de stock</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Sin alertas de stock</p>
             </div>
           ) : (
             <div className="space-y-1">
@@ -561,11 +561,11 @@ export default function DashboardPage() {
                 <Link
                   key={item.id}
                   to="/stock"
-                  className="flex items-center justify-between py-2.5 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                  className="flex items-center justify-between py-2.5 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{item.product.name}</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{item.warehouse.name} · SKU: {item.product.sku}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{item.product.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{item.warehouse.name} · SKU: {item.product.sku}</p>
                   </div>
                   <Badge variant="warning" dot>
                     {item.quantity} / {item.minQuantity}
@@ -580,10 +580,10 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Clientes con Deuda</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Mayores saldos en cuenta corriente</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Clientes con Deuda</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Mayores saldos en cuenta corriente</p>
             </div>
-            <Link to="/current-accounts" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+            <Link to="/current-accounts" className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
               Ver todas <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -601,7 +601,7 @@ export default function DashboardPage() {
               <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-2">
                 <Users className="w-5 h-5 text-emerald-500" />
               </div>
-              <p className="text-sm text-gray-500 dark:text-slate-400">Sin clientes con deuda en CC</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Sin clientes con deuda en CC</p>
             </div>
           ) : (
             <div className="space-y-1">
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                 <Link
                   key={ca.id}
                   to="/current-accounts"
-                  className="flex items-center justify-between py-2.5 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                  className="flex items-center justify-between py-2.5 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-7 h-7 rounded-full bg-red-50 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
@@ -617,7 +617,7 @@ export default function DashboardPage() {
                         {ca.customer.name.charAt(0).toUpperCase()}
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{ca.customer.name}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{ca.customer.name}</p>
                   </div>
                   <span className="text-sm font-semibold text-red-600 dark:text-red-400 ml-2 flex-shrink-0 tabular-nums">
                     {/* La cuenta corriente es por moneda: el saldo se muestra en la suya */}
@@ -639,8 +639,8 @@ export default function DashboardPage() {
                 <Package className="w-5 h-5 text-emerald-500" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 dark:text-slate-400">Productos activos</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Productos activos</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">
                   {isLoading ? <Skeleton className="w-10 h-5" /> : stats?.totalProductos.toLocaleString('es-AR')}
                 </p>
               </div>
@@ -650,12 +650,12 @@ export default function DashboardPage() {
         <Link to="/suppliers">
           <Card className="hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 group">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 flex-shrink-0">
-                <Building2 className="w-5 h-5 text-indigo-500" />
+              <div className="p-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex-shrink-0">
+                <Building2 className="w-5 h-5 text-primary-500" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 dark:text-slate-400">Proveedores activos</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Proveedores activos</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">
                   {isLoading ? <Skeleton className="w-10 h-5" /> : stats?.totalProveedores.toLocaleString('es-AR')}
                 </p>
               </div>
@@ -669,8 +669,8 @@ export default function DashboardPage() {
                 <Truck className="w-5 h-5 text-amber-500" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 dark:text-slate-400">Remitos pendientes</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Remitos pendientes</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">
                   {isLoading ? <Skeleton className="w-10 h-5" /> : (stats?.remitosPendientes ?? 0).toLocaleString('es-AR')}
                 </p>
               </div>
@@ -684,12 +684,12 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Ventas · Compras · Cobros · Pagos — últimos 12 meses</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Facturas emitidas, compras, cobros de clientes y pagos a proveedores en ARS</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Ventas · Compras · Cobros · Pagos — últimos 12 meses</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Facturas emitidas, compras, cobros de clientes y pagos a proveedores en ARS</p>
             </div>
           </div>
           {isLoadingCharts ? (
-            <div className="h-64 bg-gray-50 dark:bg-slate-700/50 rounded-xl animate-pulse" />
+            <div className="h-64 bg-slate-50 dark:bg-slate-700/50 rounded-xl animate-pulse" />
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={charts} barGap={2} barCategoryGap="28%">
@@ -730,21 +730,21 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Rentabilidad bruta — últimos 12 meses</h3>
-              <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Ganancia = Ventas − Compras · Margen sobre ventas</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Rentabilidad bruta — últimos 12 meses</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Ganancia = Ventas − Compras · Margen sobre ventas</p>
             </div>
             {charts.length > 0 && (() => {
               const last = charts[charts.length - 1];
               return (
                 <div className="flex items-center gap-4 text-right">
                   <div>
-                    <p className="text-xs text-gray-400 dark:text-slate-500">Ganancia este mes</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Ganancia este mes</p>
                     <p className={`text-base font-bold tabular-nums ${last.ganancia >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                       {formatCurrency(last.ganancia)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400 dark:text-slate-500">Margen</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Margen</p>
                     <p className={`text-base font-bold tabular-nums ${last.margen >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                       {last.margen}%
                     </p>
@@ -754,7 +754,7 @@ export default function DashboardPage() {
             })()}
           </div>
           {isLoadingCharts ? (
-            <div className="h-64 bg-gray-50 dark:bg-slate-700/50 rounded-xl animate-pulse" />
+            <div className="h-64 bg-slate-50 dark:bg-slate-700/50 rounded-xl animate-pulse" />
           ) : (
             <ResponsiveContainer width="100%" height={260}>
               <AreaChart data={charts}>

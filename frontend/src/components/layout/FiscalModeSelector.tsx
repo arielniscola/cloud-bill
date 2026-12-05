@@ -33,7 +33,7 @@ export default function FiscalModeSelector() {
             onClick={() => setViewMode(opt.value)}
             title={opt.label}
             className={clsx(
-              'flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-all duration-150',
+              'flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-all duration-150',
               active
                 ? opt.value === 'INFORMAL'
                   ? 'bg-rose-600 text-white shadow-sm'

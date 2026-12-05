@@ -44,7 +44,7 @@ export default function CashRegisterCloseDetailPage() {
     return (
       <div>
         <PageHeader title="Cierre de caja" backTo={`/cash-registers/${id}`} />
-        <p className="text-sm text-gray-500 dark:text-slate-400">Cargando...</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Cargando...</p>
       </div>
     );
   }
@@ -52,7 +52,7 @@ export default function CashRegisterCloseDetailPage() {
     return (
       <div>
         <PageHeader title="Cierre de caja" backTo={`/cash-registers/${id}`} />
-        <p className="text-sm text-gray-500 dark:text-slate-400">Cierre no encontrado.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Cierre no encontrado.</p>
       </div>
     );
   }
@@ -76,14 +76,14 @@ export default function CashRegisterCloseDetailPage() {
         }
       />
 
-      <div id="close-print" className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
+      <div id="close-print" className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
         <div className="mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Cierre de caja — {cashRegister.name}</h2>
-          <p className="text-xs text-gray-500 dark:text-slate-400">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Cierre de caja — {cashRegister.name}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Período: {close.fromDate ? formatDateTime(close.fromDate) : 'Inicio'} → {formatDateTime(close.closedAt)}
             {close.user?.name ? ` · Realizado por ${close.user.name}` : ''}
           </p>
-          {close.notes && <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">Observaciones: {close.notes}</p>}
+          {close.notes && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Observaciones: {close.notes}</p>}
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
@@ -93,9 +93,9 @@ export default function CashRegisterCloseDetailPage() {
             ['Egresos', formatCurrency(close.totalOut)],
             ['Neto', formatCurrency(close.netTotal)],
           ].map(([label, value]) => (
-            <div key={label} className="border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2">
-              <p className="text-xs text-gray-500 dark:text-slate-400">{label}</p>
-              <p className="text-base font-bold tabular-nums text-gray-900 dark:text-white">{value}</p>
+            <div key={label} className="border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
+              <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+              <p className="text-base font-bold tabular-nums text-slate-900 dark:text-white">{value}</p>
             </div>
           ))}
         </div>
@@ -103,7 +103,7 @@ export default function CashRegisterCloseDetailPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-gray-500 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700">
+              <tr className="text-left border-b border-slate-200 dark:border-slate-700">
                 <th className="py-2 pr-3">Fecha</th>
                 <th className="py-2 pr-3">Descripción</th>
                 <th className="py-2 pr-3">Comprobante</th>
@@ -113,10 +113,10 @@ export default function CashRegisterCloseDetailPage() {
             </thead>
             <tbody>
               {movements.length === 0 && (
-                <tr><td colSpan={5} className="py-6 text-center text-gray-400">Sin movimientos en este cierre</td></tr>
+                <tr><td colSpan={5} className="py-6 text-center text-slate-400">Sin movimientos en este cierre</td></tr>
               )}
               {movements.map((m) => (
-                <tr key={`${m.id}-${m.type}`} className="border-b border-gray-100 dark:border-slate-700/60">
+                <tr key={`${m.id}-${m.type}`} className="border-b border-slate-100 dark:border-slate-700/60">
                   <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{formatDateTime(m.createdAt)}</td>
                   <td className="py-2 pr-3">
                     {m.currentAccount?.customer?.name && <span className="font-medium">{m.currentAccount.customer.name} · </span>}
@@ -125,7 +125,7 @@ export default function CashRegisterCloseDetailPage() {
                   <td className="py-2 pr-3 font-mono text-xs">{m.invoice?.number ?? m.cashMovement?.number ?? '—'}</td>
                   <td className="py-2 pr-3">{cancelled(m) ? 'Anulado' : m.type === 'CREDIT' ? 'Ingreso' : 'Egreso'}</td>
                   <td className={`py-2 text-right font-semibold tabular-nums whitespace-nowrap ${
-                    cancelled(m) ? 'line-through text-gray-400' : m.type === 'CREDIT' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                    cancelled(m) ? 'line-through text-slate-400' : m.type === 'CREDIT' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                   }`}>
                     {m.type === 'CREDIT' ? '+' : '−'}{formatCurrency(m.amount, currencyOf(m))}
                   </td>

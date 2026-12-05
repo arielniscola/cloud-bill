@@ -20,6 +20,7 @@ import RemitoPDF, { type RemitoPrintMode } from '../../components/pdf/RemitoPDF'
 import BillRemitosModal from './BillRemitosModal';
 import { approvalOutcome } from '../../utils/approvalActions';
 import PendingApprovalBanner from '../../components/approvals/PendingApprovalBanner';
+import { statusVariant } from '../../utils/statusStyles';
 
 const PRINT_MODES: { value: RemitoPrintMode; label: string; description: string }[] = [
   { value: 'REMITO', label: 'Remito', description: 'Con las copias de la configuración de impresión' },
@@ -28,29 +29,20 @@ const PRINT_MODES: { value: RemitoPrintMode; label: string; description: string 
   { value: 'BOTH_TWO_PAGES', label: 'Remito + Orden de carga en 2 hojas', description: 'Una hoja para cada uno' },
 ];
 
-type StatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
-
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  PENDING: 'warning',
-  PARTIALLY_DELIVERED: 'info',
-  DELIVERED: 'success',
-  CANCELLED: 'error',
-};
-
 function SkeletonDetail() {
   return (
     <div className="animate-pulse space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-          <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
-          {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-16" />
+          {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex justify-between">
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20" />
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-24" />
               </div>
             ))}
           </div>
@@ -248,15 +240,15 @@ export default function RemitoDetailPage() {
             return (
               <div key={step} className="flex items-center gap-2">
                 <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 ${
-                  isCurrent ? 'bg-indigo-600 text-white' :
+                  isCurrent ? 'bg-primary-600 text-white' :
                   isDone ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' :
-                  'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
+                  'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
                 }`}>
                   {isDone && <CheckCircle className="w-3.5 h-3.5" />}
                   {labels[step]}
                 </div>
                 {i < arr.length - 1 && (
-                  <ArrowRight className={`w-3 h-3 flex-shrink-0 ${stepIdx < currentIdx ? 'text-emerald-400' : 'text-gray-300 dark:text-slate-600'}`} />
+                  <ArrowRight className={`w-3 h-3 flex-shrink-0 ${stepIdx < currentIdx ? 'text-emerald-400' : 'text-slate-300 dark:text-slate-600'}`} />
                 )}
               </div>
             );
@@ -298,10 +290,10 @@ export default function RemitoDetailPage() {
 
       {/* Source document banner */}
       {(remito.invoiceId || remito.budgetId) && (
-        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700 rounded-xl text-sm text-indigo-800 dark:text-indigo-300">
+        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-700 rounded-xl text-sm text-primary-800 dark:text-primary-300">
           {remito.invoiceId
-            ? <FileText className="w-4 h-4 text-indigo-500 dark:text-indigo-400 flex-shrink-0" />
-            : <Calculator className="w-4 h-4 text-indigo-500 dark:text-indigo-400 flex-shrink-0" />
+            ? <FileText className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0" />
+            : <Calculator className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0" />
           }
           <span>
             Generado desde{' '}
@@ -336,38 +328,38 @@ export default function RemitoDetailPage() {
 
         {/* ── Left: items table + notes ── */}
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Ítems</h3>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Ítems</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full">
-                <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Producto</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Cantidad</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Entregado</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Pendiente</th>
+                    <th className="px-5 py-3 text-left">Producto</th>
+                    <th className="px-5 py-3 text-right">Cantidad</th>
+                    <th className="px-5 py-3 text-right">Entregado</th>
+                    <th className="px-5 py-3 text-right">Pendiente</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {remito.items.map((item) => {
                     const pending = Number(item.quantity) - Number(item.deliveredQuantity);
                     return (
-                      <tr key={item.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700 transition-colors duration-100">
+                      <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700 transition-colors duration-100">
                         <td className="px-5 py-3.5">
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">
-                            {item.product?.name ?? <span className="text-gray-400 dark:text-slate-500 italic text-xs">Producto eliminado</span>}
+                          <p className="text-sm font-medium text-slate-900 dark:text-white">
+                            {item.product?.name ?? <span className="text-slate-400 dark:text-slate-500 italic text-xs">Producto eliminado</span>}
                           </p>
                           {item.variant && (
                             <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium mt-0.5">{item.variant.name}</p>
                           )}
                           {(item.variant?.sku ?? item.product?.sku) && (
-                            <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
                           )}
                           <DocumentLotsLine lots={lotsFor(docLots, item.productId, item.variantId)} />
                         </td>
-                        <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 text-right tabular-nums">
+                        <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 text-right tabular-nums">
                           {Number(item.quantity)}
                         </td>
                         <td className="px-5 py-3.5 text-right tabular-nums">
@@ -389,9 +381,9 @@ export default function RemitoDetailPage() {
           </div>
 
           {remito.notes && (
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-5 py-4">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
-              <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">{remito.notes}</p>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-5 py-4">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{remito.notes}</p>
             </div>
           )}
         </div>
@@ -399,24 +391,24 @@ export default function RemitoDetailPage() {
         {/* ── Right: info sidebar ── */}
         <div className="space-y-4">
           {/* Main info */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Estado</span>
-                <Badge variant={STATUS_VARIANT[remito.status] ?? 'default'} dot>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Estado</span>
+                <Badge variant={statusVariant(remito.status)} dot>
                   {REMITO_STATUSES[remito.status]}
                 </Badge>
               </div>
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Fecha</span>
-                <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(remito.date)}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Fecha</span>
+                <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(remito.date)}</span>
               </div>
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Stock</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-white">
+                <span className="text-sm text-slate-500 dark:text-slate-400">Stock</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">
                   {remito.stockBehavior === 'DISCOUNT' ? 'Descontado' : 'Reservado'}
                 </span>
               </div>
@@ -424,20 +416,20 @@ export default function RemitoDetailPage() {
           </div>
 
           {/* Client */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
             </div>
             <div className="px-5 py-4 space-y-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">{remito.customer?.name ?? '—'}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{remito.customer?.name ?? '—'}</p>
               {remito.customer?.taxId && (
-                <p className="text-xs text-gray-500 dark:text-slate-400">CUIT: {formatCuit(remito.customer.taxId)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">CUIT: {formatCuit(remito.customer.taxId)}</p>
               )}
               {remito.customer?.email && (
-                <p className="text-xs text-gray-500 dark:text-slate-400">{remito.customer.email}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{remito.customer.email}</p>
               )}
               {remito.customer?.address && (
-                <p className="text-xs text-gray-400 dark:text-slate-500">{remito.customer.address}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">{remito.customer.address}</p>
               )}
             </div>
           </div>
@@ -466,7 +458,7 @@ export default function RemitoDetailPage() {
         size="md"
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Ingresá la cantidad a entregar para cada ítem. Dejá en 0 los que no se entregan ahora.
           </p>
           <div className="space-y-2">
@@ -475,14 +467,14 @@ export default function RemitoDetailPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex items-center gap-4 px-4 py-3 bg-gray-50 dark:bg-slate-700/50 rounded-xl border border-gray-100 dark:border-slate-700"
+                  className="flex items-center gap-4 px-4 py-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-100 dark:border-slate-700"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                    <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
                       {item.product?.name}
                       {item.variant && <span className="text-violet-600 dark:text-violet-400 font-medium ml-1">· {item.variant.name}</span>}
                     </p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Pendiente: {pending}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Pendiente: {pending}</p>
                   </div>
                   <div className="w-28 flex-shrink-0">
                     <Input
@@ -532,12 +524,12 @@ export default function RemitoDetailPage() {
                   onClick={() => setPrintMode(opt.value)}
                   className={`w-full text-left px-4 py-3 rounded-xl border transition-colors duration-150 ${
                     active
-                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 dark:border-indigo-400'
-                      : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50'
+                      ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 dark:border-primary-400'
+                      : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                   }`}
                 >
-                  <p className={`text-sm font-medium ${active ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-900 dark:text-white'}`}>{opt.label}</p>
-                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{opt.description}</p>
+                  <p className={`text-sm font-medium ${active ? 'text-primary-700 dark:text-primary-300' : 'text-slate-900 dark:text-white'}`}>{opt.label}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{opt.description}</p>
                 </button>
               );
             })}

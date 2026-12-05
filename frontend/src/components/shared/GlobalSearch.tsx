@@ -4,6 +4,7 @@ import { Search, FileText, Users, Package, ClipboardList, ShoppingCart, X, Loade
 import { searchService, type SearchResult } from '../../services/search.service';
 import { formatCurrency } from '../../utils/formatters';
 import { INVOICE_STATUS_COLORS, INVOICE_STATUSES } from '../../utils/constants';
+import { statusClassMap } from '../../utils/statusStyles';
 
 type ResultItem = {
   id: string;
@@ -20,23 +21,14 @@ const OP_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Borrador', CONFIRMED: 'Confirmada', PARTIALLY_PAID: 'Pago parcial',
   PAID: 'Pagada', CONVERTED: 'Facturada',
 };
-const OP_STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-700', CONFIRMED: 'bg-blue-100 text-blue-700',
-  PARTIALLY_PAID: 'bg-amber-100 text-amber-700', PAID: 'bg-emerald-100 text-emerald-700',
-  CONVERTED: 'bg-violet-100 text-violet-700',
-};
+const OP_STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'PARTIALLY_PAID', 'CONVERTED']);
 
 const BUDGET_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Borrador', SENT: 'Enviado', ACCEPTED: 'Aceptado',
   REJECTED: 'Rechazado', CONVERTED: 'Convertido', EXPIRED: 'Vencido',
   PARTIALLY_PAID: 'Pago parcial', PAID: 'Pagado',
 };
-const BUDGET_STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-700', SENT: 'bg-blue-100 text-blue-700',
-  ACCEPTED: 'bg-emerald-100 text-emerald-700', REJECTED: 'bg-red-100 text-red-700',
-  CONVERTED: 'bg-violet-100 text-violet-700', EXPIRED: 'bg-amber-100 text-amber-700',
-  PARTIALLY_PAID: 'bg-amber-100 text-amber-700', PAID: 'bg-emerald-100 text-emerald-700',
-};
+const BUDGET_STATUS_COLORS: Record<string, string> = statusClassMap(['DRAFT', 'ACCEPTED', 'CONVERTED', 'PARTIALLY_PAID']);
 
 function buildItems(data: SearchResult): ResultItem[] {
   const items: ResultItem[] = [];
@@ -49,7 +41,7 @@ function buildItems(data: SearchResult): ResultItem[] {
       badge: INVOICE_STATUSES[inv.status as keyof typeof INVOICE_STATUSES] ?? inv.status,
       badgeColor: INVOICE_STATUS_COLORS[inv.status as keyof typeof INVOICE_STATUS_COLORS] ?? '',
       href: `/invoices/${inv.id}`,
-      icon: <FileText className="w-4 h-4 text-indigo-500" />,
+      icon: <FileText className="w-4 h-4 text-primary-500" />,
       rubro: 'Facturas',
     });
   });
@@ -71,7 +63,7 @@ function buildItems(data: SearchResult): ResultItem[] {
       label: p.name,
       sublabel: p.sku ? `SKU: ${p.sku}` : undefined,
       badge: formatCurrency(p.price, 'ARS'),
-      badgeColor: 'bg-gray-100 text-gray-700',
+      badgeColor: 'bg-slate-100 text-slate-700',
       href: `/products`,
       icon: <Package className="w-4 h-4 text-amber-500" />,
       rubro: 'Productos',
@@ -203,13 +195,13 @@ export function GlobalSearch() {
 
       {/* Modal */}
       <div className="fixed inset-x-0 top-[12vh] z-50 mx-auto w-full max-w-xl px-4">
-        <div className="rounded-2xl bg-white dark:bg-slate-800 shadow-2xl ring-1 ring-gray-200 dark:ring-slate-700 overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-slate-800 shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden">
 
           {/* Search input */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-slate-700">
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
             {loading
-              ? <Loader2 className="w-5 h-5 text-gray-400 animate-spin flex-shrink-0" />
-              : <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+              ? <Loader2 className="w-5 h-5 text-slate-400 animate-spin flex-shrink-0" />
+              : <Search className="w-5 h-5 text-slate-400 flex-shrink-0" />
             }
             <input
               ref={inputRef}
@@ -217,14 +209,14 @@ export function GlobalSearch() {
               onChange={(e) => handleQueryChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Buscar facturas, clientes, productos, presupuestos, pedidos..."
-              className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 outline-none"
+              className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none"
             />
             {query && (
               <button onClick={() => { setQuery(''); setResults([]); inputRef.current?.focus(); }}>
-                <X className="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-slate-300" />
+                <X className="w-4 h-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" />
               </button>
             )}
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 border border-gray-200 dark:border-slate-600">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600">
               Esc
             </kbd>
           </div>
@@ -232,11 +224,11 @@ export function GlobalSearch() {
           {/* Results */}
           <div ref={resultsRef} className="max-h-[60vh] overflow-y-auto">
             {query.length >= 2 && !loading && results.length === 0 ? (
-              <div className="py-12 text-center text-sm text-gray-400 dark:text-slate-500">
-                Sin resultados para <strong className="text-gray-600 dark:text-slate-300">"{query}"</strong>
+              <div className="py-12 text-center text-sm text-slate-400 dark:text-slate-500">
+                Sin resultados para <strong className="text-slate-600 dark:text-slate-300">"{query}"</strong>
               </div>
             ) : query.length < 2 ? (
-              <div className="py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+              <div className="py-10 text-center text-sm text-slate-400 dark:text-slate-500">
                 Escribí al menos 2 caracteres para buscar
               </div>
             ) : (
@@ -244,7 +236,7 @@ export function GlobalSearch() {
                 {rubros.map((cat) => (
                   <div key={cat}>
                     <div className="px-4 pt-3 pb-1">
-                      <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+                      <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                         {cat}
                       </span>
                     </div>
@@ -259,19 +251,19 @@ export function GlobalSearch() {
                           onMouseEnter={() => setActiveIdx(idx)}
                           className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                             isActive
-                              ? 'bg-indigo-50 dark:bg-indigo-900/30'
-                              : 'hover:bg-gray-50 dark:hover:bg-slate-700/50'
+                              ? 'bg-primary-50 dark:bg-primary-900/30'
+                              : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'
                           }`}
                         >
-                          <span className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-slate-700">
+                          <span className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-700">
                             {item.icon}
                           </span>
                           <span className="flex-1 min-w-0">
-                            <span className={`block text-sm font-medium truncate ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-900 dark:text-white'}`}>
+                            <span className={`block text-sm font-medium truncate ${isActive ? 'text-primary-700 dark:text-primary-300' : 'text-slate-900 dark:text-white'}`}>
                               {item.label}
                             </span>
                             {item.sublabel && (
-                              <span className="block text-xs text-gray-400 dark:text-slate-500 truncate">
+                              <span className="block text-xs text-slate-400 dark:text-slate-500 truncate">
                                 {item.sublabel}
                               </span>
                             )}
@@ -291,7 +283,7 @@ export function GlobalSearch() {
           </div>
 
           {/* Footer hint */}
-          <div className="flex items-center gap-4 px-4 py-2.5 border-t border-gray-100 dark:border-slate-700 text-xs text-gray-400 dark:text-slate-500">
+          <div className="flex items-center gap-4 px-4 py-2.5 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
             <span className="flex items-center gap-1"><kbd className="kbd">↑↓</kbd> navegar</span>
             <span className="flex items-center gap-1"><kbd className="kbd">↵</kbd> abrir</span>
             <span className="flex items-center gap-1"><kbd className="kbd">Esc</kbd> cerrar</span>

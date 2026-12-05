@@ -46,21 +46,21 @@ export function ReceiveOrdenCompraModal({ oc, isOpen, onClose, onConfirm, isLoad
 
       <div className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
               <PackageCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 Revisión de recepción
               </h2>
-              <p className="text-xs text-gray-400 dark:text-slate-500">{oc.number}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{oc.number}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-400 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,14 +84,14 @@ export function ReceiveOrdenCompraModal({ oc, isOpen, onClose, onConfirm, isLoad
 
         {/* Table */}
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          <div className="hidden md:grid grid-cols-[3fr_80px_80px_80px] gap-3 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-1">
+          <div className="hidden md:grid grid-cols-[3fr_80px_80px_80px] gap-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-1">
             <span>Producto</span>
             <span className="text-right">Pedido</span>
             <span className="text-right">Recibido</span>
             <span className="text-right">Diferencia</span>
           </div>
 
-          <div className="divide-y divide-gray-50 dark:divide-slate-700 border border-gray-100 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="divide-y divide-slate-50 dark:divide-slate-700 border border-slate-100 dark:border-slate-700 rounded-xl overflow-hidden">
             {items.map((item) => {
               const ordered = Number(item.quantity);
               const received = quantities[item.id] ?? ordered;
@@ -107,22 +107,22 @@ export function ReceiveOrdenCompraModal({ oc, isOpen, onClose, onConfirm, isLoad
                 >
                   {/* Description */}
                   <div>
-                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 leading-tight">
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-tight">
                       {item.description}
                     </p>
                     {item.product && (
-                      <span className="text-[10px] font-semibold text-indigo-500 dark:text-indigo-400">
+                      <span className="text-[11px] font-semibold text-primary-500 dark:text-primary-400">
                         {item.product.name}
                       </span>
                     )}
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       {formatCurrency(Number(item.unitPrice), oc.currency)} c/u
                     </p>
                   </div>
 
                   {/* Ordered */}
                   <div className="flex items-center justify-end">
-                    <span className="text-sm text-gray-500 dark:text-slate-400 tabular-nums">
+                    <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
                       {ordered}
                     </span>
                   </div>
@@ -138,7 +138,7 @@ export function ReceiveOrdenCompraModal({ oc, isOpen, onClose, onConfirm, isLoad
                       className={`w-20 text-right text-sm font-semibold px-2 py-1.5 rounded-lg border outline-none transition-colors tabular-nums
                         ${isDiff
                           ? 'border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 focus:ring-2 focus:ring-amber-300'
-                          : 'border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-700'
+                          : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-300 dark:focus:ring-primary-700'
                         }`}
                     />
                   </div>
@@ -162,7 +162,7 @@ export function ReceiveOrdenCompraModal({ oc, isOpen, onClose, onConfirm, isLoad
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 dark:border-slate-700">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-700">
           <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>
             Cancelar
           </Button>

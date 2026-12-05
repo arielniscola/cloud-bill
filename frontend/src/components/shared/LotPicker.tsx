@@ -11,18 +11,18 @@ const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toLocaleStrin
 
 export function ExpiryBadge({ lot }: { lot: Pick<StockLot, 'expiresAt' | 'daysToExpiry'> }) {
   if (!lot.expiresAt) {
-    return <span className="text-xs text-gray-400 dark:text-slate-500">Sin vencimiento</span>;
+    return <span className="text-xs text-slate-400 dark:text-slate-500">Sin vencimiento</span>;
   }
   const d = lot.daysToExpiry ?? 0;
   const tone = d < 0
     ? 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300'
     : d <= 30
       ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
-      : 'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300';
+      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
   const label = d < 0 ? `Vencido hace ${-d} d` : d === 0 ? 'Vence hoy' : `Vence en ${d} d`;
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="text-sm text-gray-700 dark:text-slate-300 tabular-nums">{formatDate(lot.expiresAt)}</span>
+      <span className="text-sm text-slate-700 dark:text-slate-300 tabular-nums">{formatDate(lot.expiresAt)}</span>
       <span className={clsx('text-[11px] font-semibold px-1.5 py-0.5 rounded', tone)}>{label}</span>
     </span>
   );
@@ -63,7 +63,7 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
 
   if (!productId || !warehouseId) return null;
   if (error) return <p className="mt-1 text-xs text-red-500">No se pudieron cargar los lotes</p>;
-  if (!lots || !plan) return <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">Cargando lotes…</p>;
+  if (!lots || !plan) return <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Cargando lotes…</p>;
 
   const hasExpired = plan.lines.some((l) => isExpired(l.lot));
   const isAuto = !value?.length;
@@ -93,7 +93,7 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
   return (
     <>
       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-        <Layers className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" aria-hidden="true" />
+        <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
         {lots.length === 0 ? (
           <span className="text-red-600 dark:text-red-400">Sin lotes con stock en el depósito</span>
         ) : (
@@ -105,7 +105,7 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
                 'px-1.5 py-0.5 rounded font-medium tabular-nums',
                 isExpired(l.lot)
                   ? 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300'
-                  : 'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200',
+                  : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
               )}
             >
               {l.lot.lotNumber} ×{fmtQty(l.quantity)}
@@ -113,13 +113,13 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
           ))
         )}
         {lots.length > 0 && (
-          <span className="text-gray-400 dark:text-slate-500">{isAuto ? '(automático)' : plan.lines.some((l) => l.auto) ? '(resto automático)' : ''}</span>
+          <span className="text-slate-400 dark:text-slate-500">{isAuto ? '(automático)' : plan.lines.some((l) => l.auto) ? '(resto automático)' : ''}</span>
         )}
         {!disabled && lots.length > 0 && (
           <button
             type="button"
             onClick={openModal}
-            className="font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+            className="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
           >
             {isAuto ? 'Elegir lote' : 'Cambiar'}
           </button>
@@ -136,26 +136,26 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
       </div>
 
       <Modal isOpen={open} onClose={() => setOpen(false)} title="Elegir lote" size="lg">
-        <p className="text-sm text-gray-500 dark:text-slate-400 mb-3">
-          La línea es de <strong className="text-gray-900 dark:text-white">{fmtQty(quantity)}</strong>. Lo que no asignes se toma
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
+          La línea es de <strong className="text-slate-900 dark:text-white">{fmtQty(quantity)}</strong>. Lo que no asignes se toma
           automáticamente del lote que vence antes.
         </p>
-        <div className="overflow-x-auto border border-gray-200 dark:border-slate-700 rounded-lg">
+        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 dark:bg-slate-800 text-xs uppercase text-gray-500 dark:text-slate-400">
+            <thead className="bg-slate-50 dark:bg-slate-800">
               <tr>
-                <th className="px-3 py-2 text-left font-semibold">Lote</th>
-                <th className="px-3 py-2 text-left font-semibold">Vencimiento</th>
-                <th className="px-3 py-2 text-right font-semibold">Disponible</th>
-                <th className="px-3 py-2 text-right font-semibold w-32">Cantidad</th>
+                <th className="px-3 py-2 text-left">Lote</th>
+                <th className="px-3 py-2 text-left">Vencimiento</th>
+                <th className="px-3 py-2 text-right">Disponible</th>
+                <th className="px-3 py-2 text-right w-32">Cantidad</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
               {fefo(lots).map((l) => (
                 <tr key={l.id} className={isExpired(l) ? 'bg-red-50/40 dark:bg-red-900/10' : undefined}>
-                  <td className="px-3 py-2 font-mono text-gray-900 dark:text-white">{l.lotNumber}</td>
+                  <td className="px-3 py-2 font-mono text-slate-900 dark:text-white">{l.lotNumber}</td>
                   <td className="px-3 py-2"><ExpiryBadge lot={l} /></td>
-                  <td className="px-3 py-2 text-right tabular-nums text-gray-700 dark:text-slate-300">{fmtQty(l.quantity)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtQty(l.quantity)}</td>
                   <td className="px-3 py-2 text-right">
                     <label className="sr-only" htmlFor={`lot-q-${l.id}`}>Cantidad del lote {l.lotNumber}</label>
                     <input
@@ -167,7 +167,7 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
                       value={draft[l.id] ?? ''}
                       onChange={(e) => setDraft((d) => ({ ...d, [l.id]: e.target.value }))}
                       placeholder="0"
-                      className="w-24 px-2 py-1 text-right text-sm rounded-md border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-24 px-2 py-1 text-right text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                     />
                   </td>
                 </tr>
@@ -175,9 +175,9 @@ export default function LotPicker({ productId, variantId, warehouseId, quantity,
             </tbody>
           </table>
         </div>
-        <div className="mt-3 text-sm text-gray-600 dark:text-slate-300">
+        <div className="mt-3 text-sm text-slate-600 dark:text-slate-300">
           Asignado <strong className="tabular-nums">{fmtQty(draftTotal)}</strong> de {fmtQty(quantity)}
-          {draftTotal < quantity && <span className="text-gray-400 dark:text-slate-500"> · el resto automático</span>}
+          {draftTotal < quantity && <span className="text-slate-400 dark:text-slate-500"> · el resto automático</span>}
         </div>
         {draftExpired && (
           <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400">

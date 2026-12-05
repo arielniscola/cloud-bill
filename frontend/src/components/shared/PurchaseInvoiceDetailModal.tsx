@@ -7,6 +7,7 @@ import ExchangeRateBadge from './ExchangeRateBadge';
 import { INVOICE_TYPES, SALE_CONDITIONS } from '../../utils/constants';
 import type { PurchaseInvoice } from '../../types';
 import { DocumentHistory } from './DocumentHistory';
+import { statusClassMap, statusDotMap, STATUS_NEUTRAL_CLASSES } from '../../utils/statusStyles';
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING:        'Pendiente',
@@ -14,17 +15,9 @@ const STATUS_LABELS: Record<string, string> = {
   PAID:           'Pagada',
 };
 
-const STATUS_DOT: Record<string, string> = {
-  PENDING:        'bg-amber-500',
-  PARTIALLY_PAID: 'bg-blue-500',
-  PAID:           'bg-emerald-500',
-};
+const STATUS_DOT: Record<string, string> = statusDotMap(['PENDING', 'PARTIALLY_PAID', 'PAID'], { RECEIVED: 'info' });
 
-const STATUS_CLASS: Record<string, string> = {
-  PENDING:        'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800',
-  PARTIALLY_PAID: 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800',
-  PAID:           'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800',
-};
+const STATUS_CLASS: Record<string, string> = statusClassMap(['PENDING', 'PARTIALLY_PAID', 'PAID'], { RECEIVED: 'info' });
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   BANK_TRANSFER: 'Transferencia bancaria',
@@ -93,14 +86,14 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
 
       {/* Status + type strip */}
       <div className="flex items-center gap-2.5 flex-wrap">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${STATUS_CLASS[invoice.status] ?? 'bg-zinc-100 text-zinc-600'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[invoice.status] ?? 'bg-zinc-400'}`} />
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_CLASS[invoice.status] ?? STATUS_NEUTRAL_CLASSES}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[invoice.status] ?? 'bg-slate-400'}`} />
           {STATUS_LABELS[invoice.status] ?? invoice.status}
         </span>
         <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800">
           {INVOICE_TYPES[invoice.type as keyof typeof INVOICE_TYPES] || invoice.type}
         </span>
-        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-50 text-zinc-600 border border-zinc-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
           {SALE_CONDITIONS[invoice.saleCondition as keyof typeof SALE_CONDITIONS] ?? invoice.saleCondition}
         </span>
       </div>
@@ -135,7 +128,7 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
         <>
           <div className="border-t border-dashed border-slate-200 dark:border-slate-700/60" />
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
               Ítems del comprobante
               {/* Las líneas van tal como las emitió el proveedor; la conversión a pesos está en los totales. */}
               {foreignDoc && <span className="ml-2 normal-case tracking-normal font-normal">(importes en {currency})</span>}
@@ -144,31 +137,31 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
               <table className="min-w-full text-sm">
                 <thead>
                   <tr className="bg-slate-50/80 dark:bg-slate-700/30">
-                    <th className="px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Descripción</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Cant.</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">P. Unit.</th>
+                    <th className="px-4 py-2.5 text-left">Descripción</th>
+                    <th className="px-4 py-2.5 text-right">Cant.</th>
+                    <th className="px-4 py-2.5 text-right">P. Unit.</th>
                     {hasItemDiscount && (
-                      <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Desc.</th>
+                      <th className="px-4 py-2.5 text-right">Desc.</th>
                     )}
-                    <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">IVA</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500">Total</th>
+                    <th className="px-4 py-2.5 text-right">IVA</th>
+                    <th className="px-4 py-2.5 text-right">Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
                   {items.map((item) => (
                     <tr key={item.id} className="group">
-                      <td className="px-4 py-2.5 text-zinc-800 dark:text-slate-200">{item.description}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{Number(item.quantity)}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-zinc-500 dark:text-slate-400 tabular-nums">{formatCurrency(Number(item.unitPrice), currency)}</td>
+                      <td className="px-4 py-2.5 text-slate-800 dark:text-slate-200">{item.description}</td>
+                      <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{Number(item.quantity)}</td>
+                      <td className="px-4 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400 tabular-nums">{formatCurrency(Number(item.unitPrice), currency)}</td>
                       {hasItemDiscount && (
                         <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                           {Number(item.discountPct ?? 0) > 0
                             ? `${Number(item.discountPct).toFixed(2).replace(/\.00$/, '')}%`
-                            : <span className="text-zinc-300 dark:text-slate-600">—</span>}
+                            : <span className="text-slate-300 dark:text-slate-600">—</span>}
                         </td>
                       )}
-                      <td className="px-4 py-2.5 text-right font-mono text-zinc-400 dark:text-slate-500 tabular-nums">{Number(item.taxRate)}%</td>
-                      <td className="px-4 py-2.5 text-right font-mono font-medium text-zinc-800 dark:text-slate-200 tabular-nums">{formatCurrency(Number(item.total), currency)}</td>
+                      <td className="px-4 py-2.5 text-right font-mono text-slate-400 dark:text-slate-500 tabular-nums">{Number(item.taxRate)}%</td>
+                      <td className="px-4 py-2.5 text-right font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">{formatCurrency(Number(item.total), currency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -181,16 +174,16 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
       {/* Otros tributos */}
       {tributos.length > 0 && (
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-2">Otros tributos</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Otros tributos</p>
           <div className="space-y-1.5">
             {tributos.map((t) => (
               <div key={t.id} className="flex items-center justify-between text-sm">
-                <span className="text-zinc-600 dark:text-slate-400">
+                <span className="text-slate-600 dark:text-slate-400">
                   {TRIBUTO_LABELS[t.type] ?? t.type}
                   {t.jurisdiction ? ` (${t.jurisdiction})` : ''}
                   {t.description ? ` — ${t.description}` : ''}
                 </span>
-                <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(Number(t.amount), currency)}</span>
+                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(Number(t.amount), currency)}</span>
               </div>
             ))}
           </div>
@@ -200,7 +193,7 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
       {/* Remitos vinculados */}
       {remitos.length > 0 && (
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-2">Remitos vinculados</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Remitos vinculados</p>
           <div className="flex flex-wrap gap-2">
             {remitos.map((r) => (
               <span key={r.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">
@@ -218,11 +211,11 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
           {discountAmount > 0 && (
             <>
               <div className="flex justify-between text-sm">
-                <span className="text-zinc-500 dark:text-slate-400">Subtotal ítems</span>
-                <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(grossSubtotal, currency)}</span>
+                <span className="text-slate-500 dark:text-slate-400">Subtotal ítems</span>
+                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(grossSubtotal, currency)}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-zinc-500 dark:text-slate-400">
+                <span className="text-slate-500 dark:text-slate-400">
                   Descuento global{discountPct > 0 ? ` (${discountPct.toFixed(2)}%)` : ''}
                 </span>
                 <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">− {formatCurrency(discountAmount, currency)}</span>
@@ -230,27 +223,27 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
             </>
           )}
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-slate-400">Neto Gravado</span>
-            <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(Number(invoice.subtotal), currency)}</span>
+            <span className="text-slate-500 dark:text-slate-400">Neto Gravado</span>
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(Number(invoice.subtotal), currency)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-slate-400">IVA</span>
-            <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(Number(invoice.taxAmount), currency)}</span>
+            <span className="text-slate-500 dark:text-slate-400">IVA</span>
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(Number(invoice.taxAmount), currency)}</span>
           </div>
           {totalTributos > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500 dark:text-slate-400">Otros tributos</span>
-              <span className="font-mono tabular-nums text-zinc-700 dark:text-slate-300">{formatCurrency(totalTributos, currency)}</span>
+              <span className="text-slate-500 dark:text-slate-400">Otros tributos</span>
+              <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(totalTributos, currency)}</span>
             </div>
           )}
           <div className="flex justify-between items-baseline pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
-            <span className="text-sm font-semibold text-zinc-700 dark:text-slate-200">Total comprobante</span>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Total comprobante</span>
             <span className="flex flex-col items-end">
-              <span className="text-lg font-bold font-mono tabular-nums tracking-tight text-zinc-900 dark:text-white">
+              <span className="text-base font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-white">
                 {formatCurrency(totalArs ?? Number(invoice.amount), totalArs === null ? currency : 'ARS')}
               </span>
               {foreignDoc && totalArs !== null && (
-                <span className="text-[11px] font-mono tabular-nums text-zinc-400 dark:text-slate-500">
+                <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                   {formatCurrency(Number(invoice.amount), currency)}
                 </span>
               )}
@@ -258,13 +251,13 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
           </div>
           {hasPaid && (
             <div className="flex justify-between text-sm pt-2.5 mt-1 border-t border-slate-200 dark:border-slate-600/50">
-              <span className="text-zinc-500 dark:text-slate-400">Pagado</span>
+              <span className="text-slate-500 dark:text-slate-400">Pagado</span>
               <span className="flex flex-col items-end">
                 <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatCurrency(paidArs ?? paid, paidArs === null ? currency : 'ARS')}
                 </span>
                 {foreignDoc && paidArs !== null && (
-                  <span className="text-[11px] font-mono tabular-nums text-zinc-400 dark:text-slate-500">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                     {formatCurrency(paid, currency)}
                   </span>
                 )}
@@ -273,13 +266,13 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
           )}
           {hasPaid && saldo > 0.005 && (
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500 dark:text-slate-400">Saldo pendiente</span>
+              <span className="text-slate-500 dark:text-slate-400">Saldo pendiente</span>
               <span className="flex flex-col items-end">
                 <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
                   {formatCurrency(saldoArs ?? saldo, saldoArs === null ? currency : 'ARS')}
                 </span>
                 {foreignDoc && saldoArs !== null && (
-                  <span className="text-[11px] font-mono tabular-nums text-zinc-400 dark:text-slate-500">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                     {formatCurrency(saldo, currency)}
                   </span>
                 )}
@@ -296,8 +289,8 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
 
       {/* Notes */}
       {invoice.notes && (
-        <div className="flex items-start gap-2 text-sm text-zinc-600 dark:text-slate-400">
-          <FileText className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-zinc-400" strokeWidth={1.5} />
+        <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <FileText className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-400" strokeWidth={1.5} />
           <p className="leading-relaxed">{invoice.notes}</p>
         </div>
       )}
@@ -342,10 +335,10 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
             onClick={() => onGenerateRemito(invoice)}
             className="w-full flex items-center justify-center gap-2 px-4 py-2.5
               rounded-xl text-sm font-medium
-              text-indigo-600 dark:text-indigo-400
-              bg-indigo-50/60 dark:bg-indigo-500/10
-              border border-indigo-200/60 dark:border-indigo-500/20
-              hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20
+              text-primary-600 dark:text-primary-400
+              bg-primary-50/60 dark:bg-primary-500/10
+              border border-primary-200/60 dark:border-primary-500/20
+              hover:bg-primary-100/80 dark:hover:bg-primary-500/20
               active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
           >
             {invoice.reception?.status === 'PARTIAL'
@@ -364,7 +357,7 @@ export function PurchaseInvoiceDetailModal({ invoice, onClose, onGenerateRemito 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm transition-opacity duration-300"
+        className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity duration-300"
         onClick={onClose}
       />
 
@@ -385,10 +378,10 @@ export function PurchaseInvoiceDetailModal({ invoice, onClose, onGenerateRemito 
                 <Receipt className="w-5 h-5" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
+                <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
                   Detalle de factura de compra
                 </h3>
-                <p className="text-sm text-zinc-500 dark:text-slate-400 mt-0.5 font-mono tracking-wide">
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 font-mono tracking-wide">
                   {invoice.number}
                 </p>
               </div>
@@ -396,14 +389,14 @@ export function PurchaseInvoiceDetailModal({ invoice, onClose, onGenerateRemito 
             <div className="flex items-center gap-3">
             <Link
               to={`/purchase-invoices/${invoice.id}`}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
+              className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
             >
               Abrir página
             </Link>
             <button
               onClick={onClose}
-              className="p-2 -m-1 rounded-xl text-zinc-400 hover:text-zinc-600 dark:hover:text-slate-200
-                hover:bg-zinc-100 dark:hover:bg-slate-700/50 transition-all duration-200 active:scale-95"
+              className="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200
+                hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-all duration-200 active:scale-95"
             >
               <X className="w-4.5 h-4.5" strokeWidth={1.5} />
             </button>
@@ -431,11 +424,11 @@ export function PurchaseInvoiceDetailModal({ invoice, onClose, onGenerateRemito 
 function InfoField({ label, value, mono, icon }: { label: string; value: React.ReactNode; mono?: boolean; icon?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-slate-500 mb-1">
+      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
         {icon}
         {label}
       </p>
-      <p className={`text-sm text-zinc-800 dark:text-slate-200 truncate ${mono ? 'font-mono tracking-wide' : ''}`}>{value}</p>
+      <p className={`text-sm text-slate-800 dark:text-slate-200 truncate ${mono ? 'font-mono tracking-wide' : ''}`}>{value}</p>
     </div>
   );
 }

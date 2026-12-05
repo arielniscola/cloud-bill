@@ -1,3 +1,5 @@
+import { statusClassMap } from '../utils/statusStyles';
+
 export type ChequeType   = 'INGRESO' | 'EGRESO';
 export type ChequeStatus = 'PENDING' | 'DEPOSITED' | 'CLEARED' | 'BOUNCED' | 'RETURNED' | 'ENDOSADO' | 'EGRESADO';
 
@@ -60,15 +62,7 @@ export const CHEQUE_STATUS_LABELS: Record<ChequeStatus, string> = {
   EGRESADO:  'Egresado',
 };
 
-export const CHEQUE_STATUS_COLORS: Record<ChequeStatus, string> = {
-  PENDING:   'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  DEPOSITED: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  CLEARED:   'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  BOUNCED:   'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-  RETURNED:  'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-300',
-  ENDOSADO:  'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  EGRESADO:  'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-};
+export const CHEQUE_STATUS_COLORS: Record<ChequeStatus, string> = statusClassMap(['PENDING', 'DEPOSITED', 'CLEARED', 'BOUNCED', 'RETURNED', 'ENDOSADO', 'EGRESADO'], { PENDING: 'info' });
 
 // Allowed transitions per status
 export const CHEQUE_NEXT_STATUSES: Record<ChequeStatus, Array<{ value: ChequeStatus; label: string }>> = {

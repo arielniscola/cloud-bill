@@ -223,28 +223,28 @@ export default function PurchaseRemitoFormPage() {
           <div className="space-y-4 min-w-0">
             {/* Remitos ya generados para esta factura */}
             {fromInvoice && priorRemitos.length > 0 && (
-              <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                <div className="px-5 py-3 border-b border-gray-100 dark:border-slate-700 flex items-center gap-2">
-                  <Package className="w-4 h-4 text-indigo-500" />
-                  <h2 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">
+              <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                  <Package className="w-4 h-4 text-primary-500" />
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
                     Remitos ya generados ({priorRemitos.length})
                   </h2>
                 </div>
-                <div className="divide-y divide-gray-100 dark:divide-slate-700">
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
                   {priorRemitos.map((r) => (
                     <button
                       key={r.id}
                       type="button"
                       onClick={() => navigate(`/purchase-remitos/${r.id}`)}
-                      className="w-full flex items-center justify-between px-5 py-2.5 text-left hover:bg-indigo-50/40 dark:hover:bg-slate-700/40 transition-colors"
+                      className="w-full flex items-center justify-between px-5 py-2.5 text-left hover:bg-primary-50/40 dark:hover:bg-slate-700/40 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="font-mono text-sm text-gray-800 dark:text-slate-200">{r.number}</span>
-                        <span className="text-xs text-gray-400 dark:text-slate-500">
+                        <span className="font-mono text-sm text-slate-800 dark:text-slate-200">{r.number}</span>
+                        <span className="text-xs text-slate-400 dark:text-slate-500">
                           {new Date(r.date).toLocaleDateString('es-AR')}
                         </span>
                       </div>
-                      <span className="text-xs text-gray-500 dark:text-slate-400 shrink-0">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
                         {(r.items ?? []).reduce((s, it) => s + Number(it.quantity), 0)} u. · {(r.items?.length ?? 0)} ít.
                       </span>
                     </button>
@@ -253,17 +253,17 @@ export default function PurchaseRemitoFormPage() {
               </div>
             )}
 
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Mercadería recibida</h2>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">Mercadería recibida</h2>
               </div>
               <div className="px-5 py-3">
-                <div className="hidden md:grid grid-cols-[2fr_3fr_96px_32px] gap-3 pb-2 mb-1 border-b border-gray-100 dark:border-slate-700">
+                <div className="hidden md:grid grid-cols-[2fr_3fr_96px_32px] gap-3 pb-2 mb-1 border-b border-slate-100 dark:border-slate-700">
                   {['Producto', 'Descripción', 'Cant.', ''].map((h) => (
-                    <span key={h} className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
+                    <span key={h} className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{h}</span>
                   ))}
                 </div>
-                <div className="divide-y divide-gray-100 dark:divide-slate-700">
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
                   {items.map((item, index) => (
                     <div key={index} className="grid grid-cols-1 md:grid-cols-[2fr_3fr_96px_32px] gap-3 items-start py-3">
                       <div>
@@ -278,7 +278,7 @@ export default function PurchaseRemitoFormPage() {
                         {item.trackLots && (
                           <div className="mt-2 grid grid-cols-2 gap-2">
                             <div>
-                              <label htmlFor={`lot-${index}`} className="block text-[11px] font-medium text-gray-500 dark:text-slate-400 mb-0.5">Lote</label>
+                              <label htmlFor={`lot-${index}`} className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">Lote</label>
                               <input
                                 id={`lot-${index}`}
                                 type="text"
@@ -286,17 +286,17 @@ export default function PurchaseRemitoFormPage() {
                                 placeholder="N° de lote"
                                 value={item.lotNumber ?? ''}
                                 onChange={(e) => updateItem(index, 'lotNumber', e.target.value)}
-                                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm font-mono bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                             </div>
                             <div>
-                              <label htmlFor={`exp-${index}`} className="block text-[11px] font-medium text-gray-500 dark:text-slate-400 mb-0.5">Vencimiento</label>
+                              <label htmlFor={`exp-${index}`} className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">Vencimiento</label>
                               <input
                                 id={`exp-${index}`}
                                 type="date"
                                 value={item.expiresAt ?? ''}
                                 onChange={(e) => updateItem(index, 'expiresAt', e.target.value || null)}
-                                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                             </div>
                             {!item.lotNumber?.trim() && (
@@ -307,7 +307,7 @@ export default function PurchaseRemitoFormPage() {
                       </div>
                       <input
                         type="text"
-                        className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                         placeholder="Descripción"
                         value={item.description}
                         onChange={(e) => updateItem(index, 'description', e.target.value)}
@@ -321,16 +321,16 @@ export default function PurchaseRemitoFormPage() {
                             <input
                               type="number" min="0.01" step="0.01"
                               max={pending ?? undefined}
-                              className={`w-full border rounded-lg px-2 py-1.5 text-sm text-right bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 ${
+                              className={`w-full border rounded-lg px-2 py-1.5 text-sm text-right bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 ${
                                 over
                                   ? 'border-red-400 focus:ring-red-500'
-                                  : 'border-gray-300 dark:border-slate-600 focus:ring-indigo-500'
+                                  : 'border-slate-300 dark:border-slate-600 focus:ring-primary-500'
                               }`}
                               value={item.quantity}
                               onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
                             />
                             {pending !== null && (
-                              <span className={`block text-right text-[10px] mt-0.5 ${over ? 'text-red-500 font-medium' : 'text-gray-400 dark:text-slate-500'}`}>
+                              <span className={`block text-right text-[11px] mt-0.5 ${over ? 'text-red-500 font-medium' : 'text-slate-400 dark:text-slate-500'}`}>
                                 {over ? `máx. ${pending}` : `pend. ${pending}`}
                               </span>
                             )}
@@ -339,16 +339,16 @@ export default function PurchaseRemitoFormPage() {
                       })()}
                       <div className="flex justify-end">
                         <button type="button" onClick={() => removeItem(index)}
-                          className="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors">
+                          className="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="pt-3 border-t border-gray-100 dark:border-slate-700 mt-2">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-700 mt-2">
                   <button type="button" onClick={addItem}
-                    className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 font-medium transition-colors py-1">
+                    className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-800 font-medium transition-colors py-1">
                     <Plus className="w-4 h-4" />
                     Agregar ítem
                   </button>
@@ -356,10 +356,10 @@ export default function PurchaseRemitoFormPage() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5">
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Notas</label>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Notas</label>
               <textarea
-                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
                 rows={3}
                 placeholder="N° de remito del proveedor, transportista, observaciones..."
                 value={form.notes}
@@ -370,7 +370,7 @@ export default function PurchaseRemitoFormPage() {
 
           {/* Sidebar */}
           <div className="lg:sticky lg:top-6 space-y-4">
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
               <SupplierSearchSelect
                 label="Proveedor *"
                 suppliers={suppliers}
@@ -391,7 +391,7 @@ export default function PurchaseRemitoFormPage() {
                 value={form.date}
                 onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
               />
-              <p className="text-xs text-indigo-600 flex items-center gap-1.5">
+              <p className="text-xs text-primary-600 flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5 shrink-0" />
                 {isWarehouseClerk
                   ? 'La mercadería vinculada a un producto entra al stock cuando un administrador confirma la recepción.'

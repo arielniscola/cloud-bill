@@ -19,8 +19,8 @@ const OUTBOUND = new Set(['SALE', 'ADJUSTMENT_OUT', 'TRANSFER_OUT', 'REMITO_OUT'
 
 function SectionTitle({ icon: Icon, children }: { icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white mb-4">
-      <Icon className="w-4 h-4 text-gray-400" />
+    <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-4">
+      <Icon className="w-4 h-4 text-slate-400" />
       {children}
     </h2>
   );
@@ -29,9 +29,9 @@ function SectionTitle({ icon: Icon, children }: { icon: React.ElementType; child
 function Kpi({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs text-gray-500 dark:text-slate-400">{label}</p>
-      <p className="text-lg font-semibold text-gray-900 dark:text-white tabular-nums truncate">{value}</p>
-      {hint && <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{hint}</p>}
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-base font-semibold text-slate-900 dark:text-white tabular-nums truncate">{value}</p>
+      {hint && <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{hint}</p>}
     </div>
   );
 }
@@ -68,7 +68,7 @@ export default function ProductDetailPage() {
     return (
       <div>
         <PageHeader title="Producto" backTo="/products" />
-        <Card><p className="py-10 text-center text-sm text-gray-400">Cargando…</p></Card>
+        <Card><p className="py-10 text-center text-sm text-slate-400">Cargando…</p></Card>
       </div>
     );
   }
@@ -135,16 +135,16 @@ export default function ProductDetailPage() {
         <Card>
           <SectionTitle icon={Warehouse}>Stock por depósito</SectionTitle>
           {!product.trackStock ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">Este producto no lleva stock (servicio).</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Este producto no lleva stock (servicio).</p>
           ) : overview.stock.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">Sin stock cargado en ningún depósito.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Sin stock cargado en ningún depósito.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
-                  <th className="py-2 font-medium">Depósito</th>
-                  <th className="py-2 font-medium text-right">Disponible</th>
-                  <th className="py-2 font-medium text-right">Reservado</th>
+                <tr className="text-left border-b border-slate-100 dark:border-slate-700">
+                  <th className="py-2">Depósito</th>
+                  <th className="py-2 text-right">Disponible</th>
+                  <th className="py-2 text-right">Reservado</th>
                 </tr>
               </thead>
               <tbody>
@@ -152,17 +152,17 @@ export default function ProductDetailPage() {
                   const available = s.quantity - s.reserved;
                   const low = s.minQuantity != null && available <= s.minQuantity;
                   return (
-                    <tr key={s.warehouseId} className="border-b border-gray-50 dark:border-slate-700/50">
+                    <tr key={s.warehouseId} className="border-b border-slate-50 dark:border-slate-700/50">
                       <td className="py-2">
-                        <Link to={`/warehouses/${s.warehouseId}`} className="text-gray-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">
+                        <Link to={`/warehouses/${s.warehouseId}`} className="text-slate-800 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400">
                           {s.warehouseName}
                         </Link>
                       </td>
-                      <td className={`py-2 text-right tabular-nums ${low ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-gray-900 dark:text-white'}`}>
+                      <td className={`py-2 text-right tabular-nums ${low ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-slate-900 dark:text-white'}`}>
                         {formatNumber(available, available % 1 ? 2 : 0)}
                         {low && <span className="block text-[11px] font-normal">bajo el mínimo ({formatNumber(s.minQuantity!, 0)})</span>}
                       </td>
-                      <td className="py-2 text-right tabular-nums text-gray-500 dark:text-slate-400">
+                      <td className="py-2 text-right tabular-nums text-slate-500 dark:text-slate-400">
                         {s.reserved ? formatNumber(s.reserved, s.reserved % 1 ? 2 : 0) : '—'}
                       </td>
                     </tr>
@@ -178,45 +178,45 @@ export default function ProductDetailPage() {
         <Card className="lg:col-span-2">
           <SectionTitle icon={ShoppingCart}>Últimas compras</SectionTitle>
           {overview.purchases.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Sin compras registradas con este producto. Aparecen las facturas de proveedor cargadas eligiendo el producto en la línea y los remitos de compra.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
-                    <th className="py-2 pr-2 font-medium">Fecha</th>
-                    <th className="py-2 px-2 font-medium">Proveedor</th>
-                    <th className="py-2 px-2 font-medium">Comprobante</th>
-                    <th className="py-2 px-2 font-medium text-right">Cantidad</th>
-                    <th className="py-2 pl-2 font-medium text-right">Costo unit.</th>
+                  <tr className="text-left border-b border-slate-100 dark:border-slate-700">
+                    <th className="py-2 pr-2">Fecha</th>
+                    <th className="py-2 px-2">Proveedor</th>
+                    <th className="py-2 px-2">Comprobante</th>
+                    <th className="py-2 px-2 text-right">Cantidad</th>
+                    <th className="py-2 pl-2 text-right">Costo unit.</th>
                   </tr>
                 </thead>
                 <tbody>
                   {overview.purchases.map((p) => (
-                    <tr key={`${p.kind}-${p.id}`} className="border-b border-gray-50 dark:border-slate-700/50">
-                      <td className="py-2 pr-2 text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDate(p.date)}</td>
+                    <tr key={`${p.kind}-${p.id}`} className="border-b border-slate-50 dark:border-slate-700/50">
+                      <td className="py-2 pr-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDate(p.date)}</td>
                       <td className="py-2 px-2">
                         {p.supplierId
-                          ? <Link to={`/suppliers/${p.supplierId}`} className="text-gray-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">{p.supplierName}</Link>
+                          ? <Link to={`/suppliers/${p.supplierId}`} className="text-slate-800 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400">{p.supplierName}</Link>
                           : '—'}
                       </td>
                       <td className="py-2 px-2">
                         <Link
                           to={p.kind === 'INVOICE' ? `/purchase-invoices/${p.id}` : `/purchase-remitos/${p.id}`}
-                          className="text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
+                          className="text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap"
                         >
                           {p.kind === 'INVOICE' ? 'Factura' : 'Remito'} {p.number}
                         </Link>
                       </td>
-                      <td className="py-2 px-2 text-right tabular-nums text-gray-700 dark:text-slate-300">{formatNumber(p.quantity, p.quantity % 1 ? 2 : 0)}</td>
+                      <td className="py-2 px-2 text-right tabular-nums text-slate-700 dark:text-slate-300">{formatNumber(p.quantity, p.quantity % 1 ? 2 : 0)}</td>
                       <td className="py-2 pl-2 text-right tabular-nums whitespace-nowrap">
-                        {p.unitCost == null ? <span className="text-gray-400">—</span> : (
+                        {p.unitCost == null ? <span className="text-slate-400">—</span> : (
                           <>
-                            <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(p.unitCost, p.currency)}</span>
+                            <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(p.unitCost, p.currency)}</span>
                             {p.currency !== 'ARS' && p.exchangeRate > 1 && (
-                              <span className="block text-[11px] text-gray-400 dark:text-slate-500">≈ {formatCurrency(p.unitCost * p.exchangeRate, 'ARS')}</span>
+                              <span className="block text-[11px] text-slate-400 dark:text-slate-500">≈ {formatCurrency(p.unitCost * p.exchangeRate, 'ARS')}</span>
                             )}
                           </>
                         )}
@@ -231,19 +231,19 @@ export default function ProductDetailPage() {
 
         <Card>
           <SectionTitle icon={Users}>Clientes que más lo compran</SectionTitle>
-          <p className="-mt-3 mb-3 text-xs text-gray-400 dark:text-slate-500">Últimos 12 meses, neto de IVA</p>
+          <p className="-mt-3 mb-3 text-xs text-slate-400 dark:text-slate-500">Últimos 12 meses, neto de IVA</p>
           {sales.topCustomers.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">Sin ventas a clientes identificados.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Sin ventas a clientes identificados.</p>
           ) : (
             <ul className="space-y-2">
               {sales.topCustomers.map((c) => (
                 <li key={c.id} className="flex items-baseline justify-between gap-3 text-sm">
-                  <Link to={`/customers/${c.id}`} className="min-w-0 truncate text-gray-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">
+                  <Link to={`/customers/${c.id}`} className="min-w-0 truncate text-slate-800 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400">
                     {c.name}
                   </Link>
                   <span className="text-right whitespace-nowrap">
-                    <span className="font-medium text-gray-900 dark:text-white tabular-nums">{formatCurrency(c.net, 'ARS')}</span>
-                    <span className="block text-[11px] text-gray-400 dark:text-slate-500">{formatNumber(c.quantity, c.quantity % 1 ? 2 : 0)} u.</span>
+                    <span className="font-medium text-slate-900 dark:text-white tabular-nums">{formatCurrency(c.net, 'ARS')}</span>
+                    <span className="block text-[11px] text-slate-400 dark:text-slate-500">{formatNumber(c.quantity, c.quantity % 1 ? 2 : 0)} u.</span>
                   </span>
                 </li>
               ))}
@@ -256,40 +256,40 @@ export default function ProductDetailPage() {
         <Card>
           <div className="flex items-center justify-between">
             <SectionTitle icon={ArrowLeftRight}>Últimos movimientos de stock</SectionTitle>
-            <Link to={`/stock/movements?productId=${product.id}`} className="-mt-4 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+            <Link to={`/stock/movements?productId=${product.id}`} className="-mt-4 text-xs text-primary-600 dark:text-primary-400 hover:underline">
               Ver todos
             </Link>
           </div>
           {overview.movements.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">Sin movimientos.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Sin movimientos.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-700">
-                    <th className="py-2 pr-2 font-medium">Fecha</th>
-                    <th className="py-2 px-2 font-medium">Tipo</th>
-                    <th className="py-2 px-2 font-medium">Depósito</th>
-                    <th className="py-2 px-2 font-medium">Motivo</th>
-                    <th className="py-2 px-2 font-medium text-right">Cantidad</th>
-                    <th className="py-2 px-2 font-medium text-right">Queda</th>
-                    <th className="py-2 pl-2 font-medium">Usuario</th>
+                  <tr className="text-left border-b border-slate-100 dark:border-slate-700">
+                    <th className="py-2 pr-2">Fecha</th>
+                    <th className="py-2 px-2">Tipo</th>
+                    <th className="py-2 px-2">Depósito</th>
+                    <th className="py-2 px-2">Motivo</th>
+                    <th className="py-2 px-2 text-right">Cantidad</th>
+                    <th className="py-2 px-2 text-right">Queda</th>
+                    <th className="py-2 pl-2">Usuario</th>
                   </tr>
                 </thead>
                 <tbody>
                   {overview.movements.map((m) => {
                     const out = OUTBOUND.has(m.type);
                     return (
-                      <tr key={m.id} className="border-b border-gray-50 dark:border-slate-700/50">
-                        <td className="py-2 pr-2 text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDateTime(m.createdAt)}</td>
-                        <td className="py-2 px-2 text-gray-700 dark:text-slate-300 whitespace-nowrap">{MOVEMENT_LABEL[m.type] ?? m.type}</td>
-                        <td className="py-2 px-2 text-gray-500 dark:text-slate-400">{m.warehouseName}</td>
-                        <td className="py-2 px-2 text-gray-500 dark:text-slate-400 max-w-[260px] truncate" title={m.reason ?? ''}>{m.reason ?? '—'}</td>
+                      <tr key={m.id} className="border-b border-slate-50 dark:border-slate-700/50">
+                        <td className="py-2 pr-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDateTime(m.createdAt)}</td>
+                        <td className="py-2 px-2 text-slate-700 dark:text-slate-300 whitespace-nowrap">{MOVEMENT_LABEL[m.type] ?? m.type}</td>
+                        <td className="py-2 px-2 text-slate-500 dark:text-slate-400">{m.warehouseName}</td>
+                        <td className="py-2 px-2 text-slate-500 dark:text-slate-400 max-w-[260px] truncate" title={m.reason ?? ''}>{m.reason ?? '—'}</td>
                         <td className={`py-2 px-2 text-right tabular-nums font-medium ${out ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                           {out ? '−' : '+'}{formatNumber(Math.abs(m.quantity), m.quantity % 1 ? 2 : 0)}
                         </td>
-                        <td className="py-2 px-2 text-right tabular-nums text-gray-700 dark:text-slate-300">{formatNumber(m.newQuantity, m.newQuantity % 1 ? 2 : 0)}</td>
-                        <td className="py-2 pl-2 text-gray-500 dark:text-slate-400">{m.userName ?? '—'}</td>
+                        <td className="py-2 px-2 text-right tabular-nums text-slate-700 dark:text-slate-300">{formatNumber(m.newQuantity, m.newQuantity % 1 ? 2 : 0)}</td>
+                        <td className="py-2 pl-2 text-slate-500 dark:text-slate-400">{m.userName ?? '—'}</td>
                       </tr>
                     );
                   })}
@@ -305,7 +305,7 @@ export default function ProductDetailPage() {
       {product.description && (
         <Card>
           <SectionTitle icon={Package}>Descripción</SectionTitle>
-          <p className="text-sm text-gray-700 dark:text-slate-300 whitespace-pre-line">{product.description}</p>
+          <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">{product.description}</p>
         </Card>
       )}
     </div>

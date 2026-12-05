@@ -27,28 +27,12 @@ import InformalInvoicePDF from '../../components/pdf/InformalInvoicePDF';
 import { loadPrintContext, downloadBlob, printBlob } from '../../utils/printContext';
 import { approvalOutcome } from '../../utils/approvalActions';
 import PendingApprovalBanner from '../../components/approvals/PendingApprovalBanner';
+import { statusVariant } from '../../utils/statusStyles';
 
 const DELIVERY_STATUS_LABEL: Record<string, string> = {
   NOT_DELIVERED: 'Sin entregas',
   PARTIALLY_DELIVERED: 'Entrega parcial',
   DELIVERED: 'Entregado',
-};
-type DeliveryVariant = 'default' | 'success' | 'warning';
-const DELIVERY_STATUS_VARIANT: Record<string, DeliveryVariant> = {
-  NOT_DELIVERED: 'default',
-  PARTIALLY_DELIVERED: 'warning',
-  DELIVERED: 'success',
-};
-
-type StatusVariant = 'default' | 'success' | 'warning' | 'error' | 'info' | 'authorized';
-
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  DRAFT: 'default',
-  ISSUED: 'info',
-  AUTHORIZED: 'authorized',
-  PAID: 'success',
-  CANCELLED: 'error',
-  PARTIALLY_PAID: 'warning',
 };
 
 interface MoreAction {
@@ -101,7 +85,7 @@ function MoreActionsMenu({ actions }: { actions: MoreAction[] }) {
       {open && (
         <div
           role="menu"
-          className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden z-30 py-1"
+          className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden z-30 py-1"
         >
           {actions.map((action, i) => {
             const Icon = action.icon;
@@ -109,7 +93,7 @@ function MoreActionsMenu({ actions }: { actions: MoreAction[] }) {
             return (
               <div key={action.label}>
                 {action.danger && !prevDanger && i > 0 && (
-                  <div className="my-1 border-t border-gray-100 dark:border-slate-700" />
+                  <div className="my-1 border-t border-slate-100 dark:border-slate-700" />
                 )}
                 <button
                   type="button"
@@ -122,7 +106,7 @@ function MoreActionsMenu({ actions }: { actions: MoreAction[] }) {
                       ? 'opacity-40 cursor-not-allowed'
                       : action.danger
                         ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
-                        : 'text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700/60'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -141,16 +125,16 @@ function SkeletonDetail() {
   return (
     <div className="animate-pulse space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-          <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
-          {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-16" />
+          {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="flex justify-between">
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-20" />
-                <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded w-24" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-20" />
+                <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-24" />
               </div>
             ))}
           </div>
@@ -604,20 +588,20 @@ export default function InvoiceDetailPage() {
     <div>
       {/* ── Cabecera: identidad, plata y una sola acción principal ── */}
       <PendingApprovalBanner entityType="INVOICE" entityId={id} />
-      <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl mb-6">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl mb-6">
         <div className="px-5 pt-4 pb-4 flex flex-col lg:flex-row lg:items-start gap-5">
           <div className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => navigate('/invoices')}
-              className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition-colors mb-2"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors mb-2"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Facturas
             </button>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ring-1 ring-inset text-indigo-700 bg-indigo-50 ring-indigo-200/60 dark:text-indigo-300 dark:bg-indigo-900/30 dark:ring-indigo-700/60 leading-none uppercase">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ring-1 ring-inset text-primary-700 bg-primary-50 ring-primary-200/60 dark:text-primary-300 dark:bg-primary-900/30 dark:ring-primary-700/60 leading-none uppercase">
                 {INVOICE_TYPES[invoice.type]}
               </span>
               {appliedCreditNotes.length > 0 && (
@@ -628,17 +612,17 @@ export default function InvoiceDetailPage() {
                   Con NC
                 </span>
               )}
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight tabular-nums">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
                 {formatInvoiceNumber(invoice)}
               </h1>
-              <Badge variant={STATUS_VARIANT[invoice.status] ?? 'default'} dot>
+              <Badge variant={statusVariant(invoice.status)} dot>
                 {INVOICE_STATUSES[invoice.status]}
               </Badge>
               <FiscalModeBadge mode={invoice.fiscalMode} />
             </div>
 
-            <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
-              <span className="font-semibold text-gray-900 dark:text-white">{invoice.buyerName || invoice.customer?.name || 'Consumidor final'}</span>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-slate-900 dark:text-white">{invoice.buyerName || invoice.customer?.name || 'Consumidor final'}</span>
               {invoice.buyerDocument
                 ? <> · {formatBuyerDocument(invoice.buyerDocument)}</>
                 : invoice.customer?.taxId && <> · CUIT {formatCuit(invoice.customer.taxId)}</>}
@@ -657,37 +641,37 @@ export default function InvoiceDetailPage() {
               la moneda en que se emitió. */}
           <div className="flex items-start gap-6 lg:gap-7 shrink-0 lg:text-right">
             <div>
-              <p className="text-[11px] text-gray-500 dark:text-slate-400">Total</p>
-              <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white tabular-nums">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Total</p>
+              <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white tabular-nums">
                 {formatCurrency(arsOf(Number(invoice.total)) ?? Number(invoice.total), foreignDoc && er.rate === null ? invoice.currency : 'ARS')}
               </p>
               {foreignDoc && er.rate !== null && (
-                <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                   {formatCurrency(Number(invoice.total), invoice.currency)}
                 </p>
               )}
             </div>
             {!isDraft && (
               <div>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400">{isCreditNote ? 'Devuelto' : 'Cobrado'}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{isCreditNote ? 'Devuelto' : 'Cobrado'}</p>
                 <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {formatCurrency(arsOf(paidAmount) ?? paidAmount, foreignDoc && er.rate === null ? invoice.currency : 'ARS')}
                 </p>
                 {foreignDoc && er.rate !== null && (
-                  <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                     {formatCurrency(paidAmount, invoice.currency)}
                   </p>
                 )}
               </div>
             )}
             {!isDraft && remaining > 0.009 && (
-              <div className="pl-6 lg:pl-7 border-l border-gray-200 dark:border-slate-700">
+              <div className="pl-6 lg:pl-7 border-l border-slate-200 dark:border-slate-700">
                 <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Saldo</p>
                 <p className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400 tracking-tight tabular-nums">
                   {formatCurrency(arsOf(remaining) ?? remaining, foreignDoc && er.rate === null ? invoice.currency : 'ARS')}
                 </p>
                 {foreignDoc && er.rate !== null && (
-                  <p className="text-[11px] text-gray-400 dark:text-slate-500 tabular-nums">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                     {formatCurrency(remaining, invoice.currency)}
                   </p>
                 )}
@@ -701,7 +685,7 @@ export default function InvoiceDetailPage() {
 
         {/* Avance del cobro */}
         {!isDraft && !isCancelled && Number(invoice.total) > 0 && (
-          <div className="mx-5 h-1 rounded-full bg-gray-100 dark:bg-slate-700 overflow-hidden">
+          <div className="mx-5 h-1 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
             <div
               className="h-full bg-emerald-500 transition-[width] duration-300"
               style={{ width: `${Math.min(100, (paidAmount / Number(invoice.total)) * 100)}%` }}
@@ -730,7 +714,7 @@ export default function InvoiceDetailPage() {
           )}
 
           {invoice.cae && (
-            <span className="ml-auto flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+            <span className="ml-auto flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
               <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">CAE {invoice.cae}</span>
               {invoice.caeExpiry && <span className="hidden sm:inline">· vto. {formatDate(invoice.caeExpiry)}</span>}
@@ -738,7 +722,6 @@ export default function InvoiceDetailPage() {
           )}
         </div>
       </div>
-
 
       {/* Cancelled banner */}
       {isCancelled && (
@@ -750,8 +733,8 @@ export default function InvoiceDetailPage() {
 
       {/* OP banner when invoice was created from an OrdenPedido */}
       {invoice.ordenPedidoId && (
-        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl text-sm text-indigo-800 dark:text-indigo-300">
-          <CheckCircle className="w-4 h-4 text-indigo-500 dark:text-indigo-400 flex-shrink-0" />
+        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-xl text-sm text-primary-800 dark:text-primary-300">
+          <CheckCircle className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0" />
           <span>Esta factura fue generada desde una Orden de Pedido. Los pagos se gestionan desde la orden.</span>
         </div>
       )}
@@ -760,10 +743,10 @@ export default function InvoiceDetailPage() {
 
         {/* ── Left: items table + notes ── */}
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
             {/* Ítems por defecto; Historia al lado, que antes vivía perdida
                 al fondo del sidebar. */}
-            <div className="px-5 border-b border-gray-100 dark:border-slate-700 flex items-center gap-6">
+            <div className="px-5 border-b border-slate-100 dark:border-slate-700 flex items-center gap-6">
               {([
                 { key: 'items' as const, label: 'Ítems', count: invoice.items.length },
                 { key: 'history' as const, label: 'Historia', count: timelineEvents.length },
@@ -775,15 +758,15 @@ export default function InvoiceDetailPage() {
                   aria-current={activeTab === tab.key ? 'page' : undefined}
                   className={`flex items-center gap-1.5 py-3 text-sm border-b-2 -mb-px transition-colors ${
                     activeTab === tab.key
-                      ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
-                      : 'border-transparent text-gray-500 dark:text-slate-400 font-medium hover:text-gray-800 dark:hover:text-slate-200'
+                      ? 'border-primary-600 text-primary-600 dark:text-primary-400 font-semibold'
+                      : 'border-transparent text-slate-500 dark:text-slate-400 font-medium hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   {tab.label}
                   <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none ${
                     activeTab === tab.key
-                      ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
-                      : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-slate-400'
+                      ? 'bg-primary-50 text-primary-600 dark:bg-primary-900/40 dark:text-primary-300'
+                      : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                   }`}>
                     {tab.count}
                   </span>
@@ -799,29 +782,29 @@ export default function InvoiceDetailPage() {
 
             <div className={`overflow-x-auto ${activeTab === 'items' ? '' : 'hidden'}`}>
               <table className="min-w-full">
-                <thead className="bg-gray-50/80 dark:bg-slate-700/50">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Producto</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Cantidad</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Precio unit.</th>
+                    <th className="px-5 py-3 text-left">Producto</th>
+                    <th className="px-5 py-3 text-right">Cantidad</th>
+                    <th className="px-5 py-3 text-right">Precio unit.</th>
                     {invoice.items.some((i) => Number(i.discountPct) > 0) && (
-                      <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Desc.%</th>
+                      <th className="px-5 py-3 text-right">Desc.%</th>
                     )}
                     {!isTypeC && (
-                      <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">IVA</th>
+                      <th className="px-5 py-3 text-right">IVA</th>
                     )}
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                    <th className="px-5 py-3 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {invoice.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors duration-100">
+                    <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors duration-100">
                       <td className="px-5 py-3.5">
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
-                          {item.product?.name ?? <span className="text-gray-400 dark:text-slate-500 italic">Producto eliminado</span>}
+                        <p className="text-sm font-medium text-slate-900 dark:text-white">
+                          {item.product?.name ?? <span className="text-slate-400 dark:text-slate-500 italic">Producto eliminado</span>}
                         </p>
                         {item.detail && (
-                          <p className="text-xs text-gray-600 dark:text-slate-300 mt-0.5 whitespace-pre-line">{item.detail}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 whitespace-pre-line">{item.detail}</p>
                         )}
                         {item.variant && (
                           <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium mt-0.5">
@@ -829,45 +812,45 @@ export default function InvoiceDetailPage() {
                           </p>
                         )}
                         {(item.variant?.sku ?? item.product?.sku) && (
-                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
+                          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{item.variant?.sku ?? item.product?.sku}</p>
                         )}
                         <DocumentLotsLine lots={lotsFor(docLots, item.productId, item.variantId)} />
                       </td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 text-right tabular-nums">{Number(item.quantity)}</td>
-                      <td className="px-5 py-3.5 text-sm text-gray-700 dark:text-slate-300 text-right tabular-nums">
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 text-right tabular-nums">{Number(item.quantity)}</td>
+                      <td className="px-5 py-3.5 text-sm text-slate-700 dark:text-slate-300 text-right tabular-nums">
                         {formatCurrency(Number(item.unitPrice), invoice.currency)}
                       </td>
                       {invoice.items.some((i) => Number(i.discountPct) > 0) && (
                         <td className="px-5 py-3.5 text-sm text-right tabular-nums">
                           {Number(item.discountPct) > 0
                             ? <span className="text-emerald-600 dark:text-emerald-400 font-medium">{Number(item.discountPct)}%</span>
-                            : <span className="text-gray-300 dark:text-slate-600">—</span>
+                            : <span className="text-slate-300 dark:text-slate-600">—</span>
                           }
                         </td>
                       )}
                       {!isTypeC && (
-                        <td className="px-5 py-3.5 text-sm text-gray-500 dark:text-slate-400 text-right tabular-nums">{Number(item.taxRate)}%</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-500 dark:text-slate-400 text-right tabular-nums">{Number(item.taxRate)}%</td>
                       )}
-                      <td className="px-5 py-3.5 text-sm font-semibold text-gray-900 dark:text-white text-right tabular-nums">
+                      <td className="px-5 py-3.5 text-sm font-semibold text-slate-900 dark:text-white text-right tabular-nums">
                         {formatCurrency(Number(item.total), invoice.currency)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-gray-50/50 dark:bg-slate-700/30 border-t border-gray-200 dark:border-slate-700">
+                <tfoot className="bg-slate-50/50 dark:bg-slate-700/30 border-t border-slate-200 dark:border-slate-700">
                   <tr>
-                    <td colSpan={footerColSpan} className="px-5 py-3 text-right text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Subtotal</td>
-                    <td className="px-5 py-3 text-right text-sm font-medium text-gray-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(invoice.subtotal), invoice.currency)}</td>
+                    <td colSpan={footerColSpan} className="px-5 py-3 text-right text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Subtotal</td>
+                    <td className="px-5 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(invoice.subtotal), invoice.currency)}</td>
                   </tr>
                   {!isTypeC && (
                     <tr>
-                      <td colSpan={footerColSpan} className="px-5 py-2 text-right text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">IVA</td>
-                      <td className="px-5 py-2 text-right text-sm font-medium text-gray-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(invoice.taxAmount), invoice.currency)}</td>
+                      <td colSpan={footerColSpan} className="px-5 py-2 text-right text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">IVA</td>
+                      <td className="px-5 py-2 text-right text-sm font-medium text-slate-700 dark:text-slate-300 tabular-nums">{formatCurrency(Number(invoice.taxAmount), invoice.currency)}</td>
                     </tr>
                   )}
                   <tr>
-                    <td colSpan={footerColSpan} className="px-5 py-3 text-right text-sm text-gray-900 dark:text-white font-bold uppercase tracking-wider">Total</td>
-                    <td className="px-5 py-3 text-right text-base font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">{formatCurrency(Number(invoice.total), invoice.currency)}</td>
+                    <td colSpan={footerColSpan} className="px-5 py-3 text-right text-sm text-slate-900 dark:text-white font-bold uppercase tracking-wider">Total</td>
+                    <td className="px-5 py-3 text-right text-base font-bold text-primary-600 dark:text-primary-400 tabular-nums">{formatCurrency(Number(invoice.total), invoice.currency)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -875,9 +858,9 @@ export default function InvoiceDetailPage() {
           </div>
 
           {invoice.notes && (
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-5 py-4">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
-              <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">{invoice.notes}</p>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-5 py-4">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Notas</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{invoice.notes}</p>
             </div>
           )}
 
@@ -901,7 +884,7 @@ export default function InvoiceDetailPage() {
                   Errores ARCA ({afipErrors.length})
                 </p>
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-slate-700">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700">
                 {afipErrors.map((err) => (
                   <div key={err.id} className="px-5 py-3 space-y-1">
                     <div className="flex items-center justify-between gap-2">
@@ -910,15 +893,15 @@ export default function InvoiceDetailPage() {
                         err.errorType === 'CAE_REJECTED' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                         err.errorType === 'HARD_ERROR' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                         err.errorType === 'CONNECTION_ERROR' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                        'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-400'
+                        'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
                       }`}>
                         {err.errorType ?? 'UNKNOWN'}
                       </span>
-                      <span className="text-xs text-gray-400 dark:text-slate-500 tabular-nums">
+                      <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
                         {new Date(err.createdAt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-slate-400 break-words">{err.errorMessage}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 break-words">{err.errorMessage}</p>
                   </div>
                 ))}
               </div>
@@ -929,41 +912,41 @@ export default function InvoiceDetailPage() {
         {/* ── Right: info sidebar ── */}
         <div className="space-y-4">
           {/* Main info */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Información</p>
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Tipo</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-white">{INVOICE_TYPES[invoice.type]}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Tipo</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">{INVOICE_TYPES[invoice.type]}</span>
               </div>
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Estado</span>
-                <Badge variant={STATUS_VARIANT[invoice.status] ?? 'default'} dot>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Estado</span>
+                <Badge variant={statusVariant(invoice.status)} dot>
                   {INVOICE_STATUSES[invoice.status]}
                 </Badge>
               </div>
               <div className="flex justify-between items-center px-5 py-3">
-                <span className="text-sm text-gray-500 dark:text-slate-400">Fecha</span>
-                <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(invoice.date)}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Fecha</span>
+                <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(invoice.date)}</span>
               </div>
               {invoice.dueDate && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Vencimiento</span>
-                  <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(invoice.dueDate)}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Vencimiento</span>
+                  <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(invoice.dueDate)}</span>
                 </div>
               )}
               {invoice.paymentTerms && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Cond. de venta</span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">{invoice.paymentTerms}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Cond. de venta</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-white">{invoice.paymentTerms}</span>
                 </div>
               )}
               {invoice.deliveryStatus && (
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">Entrega</span>
-                  <Badge variant={DELIVERY_STATUS_VARIANT[invoice.deliveryStatus] ?? 'default'} dot>
+                  <span className="text-sm text-slate-500 dark:text-slate-400">Entrega</span>
+                  <Badge variant={statusVariant(invoice.deliveryStatus)} dot>
                     {DELIVERY_STATUS_LABEL[invoice.deliveryStatus]}
                   </Badge>
                 </div>
@@ -973,38 +956,38 @@ export default function InvoiceDetailPage() {
 
           {/* ARCA / CAE */}
           {invoice.cae && (
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">ARCA / AFIP</p>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">ARCA / AFIP</p>
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-slate-700">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700">
                 <div className="flex justify-between items-center px-5 py-3">
-                  <span className="text-sm text-gray-500 dark:text-slate-400">CAE</span>
-                  <span className="text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-md">
+                  <span className="text-sm text-slate-500 dark:text-slate-400">CAE</span>
+                  <span className="text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-lg">
                     {invoice.cae}
                   </span>
                 </div>
                 {invoice.caeExpiry && (
                   <div className="flex justify-between items-center px-5 py-3">
-                    <span className="text-sm text-gray-500 dark:text-slate-400">Vto. CAE</span>
-                    <span className="text-sm text-gray-900 dark:text-white tabular-nums">{formatDate(invoice.caeExpiry)}</span>
+                    <span className="text-sm text-slate-500 dark:text-slate-400">Vto. CAE</span>
+                    <span className="text-sm text-slate-900 dark:text-white tabular-nums">{formatDate(invoice.caeExpiry)}</span>
                   </div>
                 )}
                 {invoice.afipPtVenta && (
                   <div className="flex justify-between items-center px-5 py-3">
-                    <span className="text-sm text-gray-500 dark:text-slate-400">Punto de venta</span>
-                    <span className="text-sm text-gray-900 dark:text-white tabular-nums">{invoice.afipPtVenta}</span>
+                    <span className="text-sm text-slate-500 dark:text-slate-400">Punto de venta</span>
+                    <span className="text-sm text-slate-900 dark:text-white tabular-nums">{invoice.afipPtVenta}</span>
                   </div>
                 )}
                 {invoice.afipCbtNum && (
                   <div className="flex justify-between items-center px-5 py-3">
-                    <span className="text-sm text-gray-500 dark:text-slate-400">N° AFIP</span>
-                    <span className="text-sm text-gray-900 dark:text-white tabular-nums">{invoice.afipCbtNum}</span>
+                    <span className="text-sm text-slate-500 dark:text-slate-400">N° AFIP</span>
+                    <span className="text-sm text-slate-900 dark:text-white tabular-nums">{invoice.afipCbtNum}</span>
                   </div>
                 )}
                 {invoice.afipObservaciones && (
                   <div className="px-5 py-3">
-                    <span className="text-sm text-gray-500 dark:text-slate-400 block mb-1">Observaciones ARCA</span>
+                    <span className="text-sm text-slate-500 dark:text-slate-400 block mb-1">Observaciones ARCA</span>
                     <span className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-2.5 py-1.5 block leading-relaxed">
                       {invoice.afipObservaciones}
                     </span>
@@ -1015,27 +998,27 @@ export default function InvoiceDetailPage() {
           )}
 
           {/* Client */}
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-              <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Cliente</p>
             </div>
             <div className="px-5 py-4 space-y-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">{invoice.customer?.name ?? '—'}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{invoice.customer?.name ?? '—'}</p>
               {(invoice.buyerName || invoice.buyerDocument) && (
-                <p className="text-sm text-gray-700 dark:text-slate-300">
+                <p className="text-sm text-slate-700 dark:text-slate-300">
                   {invoice.buyerName}
                   {invoice.buyerName && invoice.buyerDocument && ' · '}
                   {invoice.buyerDocument && <span className="font-mono text-xs">{formatBuyerDocument(invoice.buyerDocument)}</span>}
                 </p>
               )}
               {invoice.customer?.taxId && (
-                <p className="text-xs text-gray-500 dark:text-slate-400">CUIT: {formatCuit(invoice.customer.taxId)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">CUIT: {formatCuit(invoice.customer.taxId)}</p>
               )}
               {invoice.customer?.email && (
-                <p className="text-xs text-gray-500 dark:text-slate-400">{invoice.customer.email}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{invoice.customer.email}</p>
               )}
               {invoice.customer?.address && (
-                <p className="text-xs text-gray-400 dark:text-slate-500">{invoice.customer.address}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">{invoice.customer.address}</p>
               )}
             </div>
           </div>

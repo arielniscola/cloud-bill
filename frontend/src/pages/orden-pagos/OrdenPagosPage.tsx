@@ -15,12 +15,8 @@ import { exportToExcel } from '../../utils/excelExport';
 import { OP_PAYMENT_METHOD_LABELS, OP_PAYMENT_METHOD_OPTIONS, DEFAULT_PAGE_SIZE } from '../../utils/constants';
 import type { OrdenPago, OrdenPagoStatus, OrdenPagoSummary } from '../../types/ordenPago.types';
 import type { Supplier } from '../../types';
+import { statusVariant } from '../../utils/statusStyles';
 
-const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'error'> = {
-  EMITTED: 'warning',
-  PAID: 'success',
-  CANCELLED: 'error',
-};
 const STATUS_LABELS: Record<string, string> = {
   EMITTED: 'Emitida',
   PAID: 'Pagada',
@@ -43,7 +39,7 @@ const TYPE_SHORT: Record<string, string> = {
   RECIBO: 'Recibo', OTRO: 'Otro',
 };
 
-const SELECT_CLS = 'w-full text-sm px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30';
+const SELECT_CLS = 'w-full text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/30';
 
 /** Egreso real de caja/banco: `amount` es el bruto imputado y la retención no sale de la caja. */
 const netOf = (op: OrdenPago) => Number(op.amount) - Number(op.retentionAmount ?? 0);
@@ -62,7 +58,7 @@ function SkeletonRow({ cols }: { cols: number }) {
     <tr className="animate-pulse">
       {Array.from({ length: cols }).map((_, i) => (
         <td key={i} className="px-4 py-3.5">
-          <div className="h-4 bg-gray-100 dark:bg-slate-700 rounded" />
+          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded" />
         </td>
       ))}
     </tr>
@@ -260,7 +256,7 @@ export default function OrdenPagosPage() {
         actions={
           <>
             <Button variant="outline" size="md" onClick={exportRows}>
-              <Download className="w-4 h-4 mr-1.5 text-gray-400" />
+              <Download className="w-4 h-4 mr-1.5 text-slate-400" />
               {selectedIds.length > 0 ? `Exportar (${selectedIds.length})` : 'Exportar'}
             </Button>
             <Button onClick={() => navigate('/orden-pagos/new')}>
@@ -273,11 +269,11 @@ export default function OrdenPagosPage() {
       {/* Situación del período filtrado (todo el filtro, no solo la página) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <Card padding="none" className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Pagado en el período</p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
+          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Pagado en el período</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {summary ? formatCurrency(summary.paidArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary ? `${summary.paidCount} ${summary.paidCount === 1 ? 'orden pagada' : 'órdenes pagadas'}` : 'Cargando…'}
           </p>
         </Card>
@@ -286,10 +282,10 @@ export default function OrdenPagosPage() {
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
             <Clock className="w-3 h-3" /> Emitidas sin pagar
           </p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-amber-700 dark:text-amber-400">
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-amber-700 dark:text-amber-400">
             {summary ? formatCurrency(summary.pendingArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary && summary.pendingCount > 0
               ? `${summary.pendingCount} ${summary.pendingCount === 1 ? 'orden espera' : 'órdenes esperan'} confirmación de pago`
               : 'Sin órdenes pendientes'}
@@ -297,21 +293,21 @@ export default function OrdenPagosPage() {
         </Card>
 
         <Card padding="none" className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Retenciones practicadas</p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-violet-700 dark:text-violet-400">
+          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Retenciones practicadas</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-violet-700 dark:text-violet-400">
             {summary ? formatCurrency(summary.retentionArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary ? `${summary.retentionCount} ${summary.retentionCount === 1 ? 'orden con retención' : 'órdenes con retención'}` : 'Cargando…'}
           </p>
         </Card>
 
         <Card padding="none" className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Pagos a cuenta</p>
-          <p className="mt-1.5 text-[22px] font-bold tracking-tight tabular-nums text-indigo-600 dark:text-indigo-400">
+          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Pagos a cuenta</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-primary-600 dark:text-primary-400">
             {summary ? formatCurrency(summary.onAccountArs, 'ARS') : '—'}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {summary ? `${summary.onAccountCount} sin imputar a facturas` : 'Cargando…'}
           </p>
         </Card>
@@ -329,13 +325,13 @@ export default function OrdenPagosPage() {
                   key={t.key}
                   onClick={() => { setValues({ tab: t.key, page: '1' }); setSelectedIds([]); }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    on ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700'
+                    on ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {t.label}
                   {count !== undefined && (
                     <span className={`tabular-nums text-[11px] font-semibold px-1.5 rounded-full ${
-                      on ? 'bg-white/20 text-white' : 'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
+                      on ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500'
                     }`}>{count}</span>
                   )}
                 </button>
@@ -346,23 +342,23 @@ export default function OrdenPagosPage() {
           <div className="flex-1" />
 
           {/* Conmutador de vista */}
-          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800">
+          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
             <button
               onClick={() => setValues({ view: 'summary' })}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm transition-colors ${
                 view === 'summary'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 font-medium'
+                  ? 'bg-white dark:bg-slate-700 text-primary-700 dark:text-primary-300 font-semibold shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 font-medium'
               }`}
               title="Vista resumen">
               <Rows3 className="w-3.5 h-3.5" /> Resumen
             </button>
             <button
               onClick={() => setValues({ view: 'sheet' })}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm transition-colors ${
                 view === 'sheet'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm'
-                  : 'text-gray-500 dark:text-slate-400 font-medium'
+                  ? 'bg-white dark:bg-slate-700 text-primary-700 dark:text-primary-300 font-semibold shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 font-medium'
               }`}
               title="Vista planilla (densa, con retención y egreso neto)">
               <Table2 className="w-3.5 h-3.5" /> Planilla
@@ -370,13 +366,13 @@ export default function OrdenPagosPage() {
           </div>
 
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
               placeholder="Buscar por N° o proveedor…"
-              className="w-60 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+              className="w-60 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
             />
           </div>
 
@@ -386,21 +382,21 @@ export default function OrdenPagosPage() {
               onClick={() => setFiltersOpen((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                 activeFilters.length > 0
-                  ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800'
-                  : 'text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700'
+                  ? 'text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 border-primary-200 dark:border-primary-800'
+                  : 'text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
               }`}>
               <SlidersHorizontal className="w-3.5 h-3.5" /> Filtros
               {activeFilters.length > 0 && (
-                <span className="tabular-nums text-[10px] font-bold text-white bg-indigo-600 rounded-full px-1.5 py-px">
+                <span className="tabular-nums text-[11px] font-bold text-white bg-primary-600 rounded-full px-1.5 py-px">
                   {activeFilters.length}
                 </span>
               )}
             </button>
 
             {filtersOpen && (
-              <div className="absolute right-0 top-full mt-2 z-20 w-80 p-4 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-lg space-y-3">
+              <div className="absolute right-0 top-full mt-2 z-20 w-80 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg space-y-3">
                 <div>
-                  <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Proveedor</label>
+                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Proveedor</label>
                   <SupplierSearchSelect
                     suppliers={suppliers}
                     value={values.supplier}
@@ -412,14 +408,14 @@ export default function OrdenPagosPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Método de pago</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Método de pago</label>
                     <select className={SELECT_CLS} value={values.method} onChange={(e) => setFilter({ method: e.target.value })}>
                       <option value="">Todos</option>
                       {OP_PAYMENT_METHOD_OPTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Moneda</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Moneda</label>
                     <select className={SELECT_CLS} value={values.currency} onChange={(e) => setFilter({ currency: e.target.value })}>
                       <option value="">Todas</option>
                       <option value="ARS">ARS</option>
@@ -430,31 +426,31 @@ export default function OrdenPagosPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Desde</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Desde</label>
                     <input type="date" className={SELECT_CLS} value={values.from} onChange={(e) => setFilter({ from: e.target.value })} />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Hasta</label>
+                    <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hasta</label>
                     <input type="date" className={SELECT_CLS} value={values.to} onChange={(e) => setFilter({ to: e.target.value })} />
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-slate-700">
-                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
+                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={values.ret === '1'}
                       onChange={(e) => setFilter({ ret: e.target.checked ? '1' : '' })}
-                      className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
                     />
                     Solo con retenciones practicadas
                   </label>
-                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={values.acct === '1'}
                       onChange={(e) => setFilter({ acct: e.target.checked ? '1' : '' })}
-                      className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
                     />
                     Solo pagos a cuenta (sin facturas imputadas)
                   </label>
@@ -463,7 +459,7 @@ export default function OrdenPagosPage() {
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="w-full text-sm px-3 py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                  className="w-full text-sm px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
                   Limpiar filtros
                 </button>
               </div>
@@ -475,18 +471,18 @@ export default function OrdenPagosPage() {
         {hasFilters && (
           <div className="flex flex-wrap items-center gap-1.5">
             {values.q && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
                 Buscar: {values.q}
-                <button onClick={() => setValues({ q: '', page: '1' })} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                <button onClick={() => setValues({ q: '', page: '1' })} className="text-slate-400 hover:text-red-500"><X className="w-3 h-3" /></button>
               </span>
             )}
             {activeFilters.map((f) => (
-              <span key={f.key} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
+              <span key={f.key} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full pl-2.5 pr-2 py-1">
                 {f.label}
-                <button onClick={f.clear} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                <button onClick={f.clear} className="text-slate-400 hover:text-red-500"><X className="w-3 h-3" /></button>
               </span>
             ))}
-            <button type="button" onClick={clearAllFilters} className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-1">
+            <button type="button" onClick={clearAllFilters} className="text-xs text-slate-400 hover:text-red-500 px-1.5 py-1">
               Limpiar todo
             </button>
           </div>
@@ -494,11 +490,11 @@ export default function OrdenPagosPage() {
 
         {/* Acciones en lote */}
         {selectedIds.length > 0 && (
-          <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800">
-            <span className="text-sm font-semibold text-indigo-800 dark:text-indigo-300">
+          <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800">
+            <span className="text-sm font-semibold text-primary-800 dark:text-primary-300">
               {selectedIds.length} {selectedIds.length === 1 ? 'orden seleccionada' : 'órdenes seleccionadas'}
             </span>
-            <span className="text-sm tabular-nums text-indigo-700 dark:text-indigo-400">
+            <span className="text-sm tabular-nums text-primary-700 dark:text-primary-400">
               Total seleccionado {formatCurrency(selectedTotalArs, 'ARS')}
             </span>
             <div className="flex-1" />
@@ -506,7 +502,7 @@ export default function OrdenPagosPage() {
               {payableIds.length > 0 ? `Marcar como pagadas (${payableIds.length})` : 'Marcar como pagadas'}
             </Button>
             <Button variant="secondary" size="sm" onClick={exportRows}>Exportar selección</Button>
-            <button onClick={() => setSelectedIds([])} className="text-sm text-indigo-600 dark:text-indigo-400">Deseleccionar</button>
+            <button onClick={() => setSelectedIds([])} className="text-sm text-primary-600 dark:text-primary-400">Deseleccionar</button>
           </div>
         )}
       </div>
@@ -517,8 +513,8 @@ export default function OrdenPagosPage() {
 
           {view === 'summary' ? (
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
-                <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700">
+                <tr className="text-left">
                   <th className="px-4 py-3 w-44">Orden</th>
                   <th className="px-4 py-3">Proveedor</th>
                   <th className="px-4 py-3">Medio de pago</th>
@@ -528,19 +524,19 @@ export default function OrdenPagosPage() {
                   <th className="px-4 py-3 w-20" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {isLoading
                   ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} cols={7} />)
                   : ordenPagos.length === 0
                   ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-14 text-center">
-                        <p className="text-sm text-gray-400 dark:text-slate-500">
+                        <p className="text-sm text-slate-400 dark:text-slate-500">
                           {hasFilters ? 'Ninguna orden coincide con los filtros.' : 'Todavía no cargaste órdenes de pago.'}
                         </p>
                         {hasFilters
-                          ? <button onClick={clearAllFilters} className="mt-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">Limpiar filtros</button>
-                          : <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">Se generan al pagar facturas de compra o como adelanto a un proveedor.</p>}
+                          ? <button onClick={clearAllFilters} className="mt-2 text-sm font-medium text-primary-600 dark:text-primary-400">Limpiar filtros</button>
+                          : <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Se generan al pagar facturas de compra o como adelanto a un proveedor.</p>}
                       </td>
                     </tr>
                   )
@@ -551,49 +547,49 @@ export default function OrdenPagosPage() {
                       <tr
                         key={op.id}
                         onClick={() => navigate(`/orden-pagos/${op.id}`)}
-                        className={`hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${op.status === 'CANCELLED' ? 'opacity-60' : ''}`}
+                        className={`hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${op.status === 'CANCELLED' ? 'opacity-60' : ''}`}
                       >
                         <td className="px-4 py-3.5 align-top">
-                          <span className="font-mono text-[13px] font-semibold text-indigo-600 dark:text-indigo-400">{op.number}</span>
-                          <p className="mt-1 text-xs text-gray-400 dark:text-slate-500 tabular-nums">{formatDate(op.date)}</p>
+                          <span className="font-mono text-sm font-semibold text-primary-600 dark:text-primary-400">{op.number}</span>
+                          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500 tabular-nums">{formatDate(op.date)}</p>
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <span className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-slate-300">
-                            <Truck className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                          <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                            <Truck className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
                             {op.supplier?.name ?? '—'}
                           </span>
                           {op.supplier?.cuit && (
-                            <p className="mt-1 ml-5 text-xs text-gray-400 dark:text-slate-500 tabular-nums">{op.supplier.cuit}</p>
+                            <p className="mt-1 ml-5 text-xs text-slate-400 dark:text-slate-500 tabular-nums">{op.supplier.cuit}</p>
                           )}
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <p className="text-sm text-gray-600 dark:text-slate-400">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</p>
-                          {op.reference && <p className="mt-1 font-mono text-[11px] text-gray-400 dark:text-slate-500">{op.reference}</p>}
+                          <p className="text-sm text-slate-600 dark:text-slate-400">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</p>
+                          {op.reference && <p className="mt-1 font-mono text-[11px] text-slate-400 dark:text-slate-500">{op.reference}</p>}
                         </td>
                         <td className="px-4 py-3.5 align-top">
                           {imp.length === 0 ? (
                             <Badge variant="info">Pago a cuenta</Badge>
                           ) : (
                             <>
-                              <p className="font-mono text-xs text-gray-600 dark:text-slate-400">{imp[0]}</p>
-                              <p className="mt-1 text-[11px] text-gray-400 dark:text-slate-500">
+                              <p className="font-mono text-xs text-slate-600 dark:text-slate-400">{imp[0]}</p>
+                              <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
                                 {imp.length > 1 ? `+ ${imp.length - 1} comprobante${imp.length > 2 ? 's' : ''}` : 'Imputación total'}
                               </p>
                             </>
                           )}
                         </td>
                         <td className="px-4 py-3.5 align-top text-right">
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                             {formatCurrency(Number(op.amount), op.currency)}
                           </p>
-                          <p className={`mt-1 text-[11px] tabular-nums ${ret > 0 ? 'text-violet-700 dark:text-violet-400' : 'text-gray-400 dark:text-slate-500'}`}>
+                          <p className={`mt-1 text-[11px] tabular-nums ${ret > 0 ? 'text-violet-700 dark:text-violet-400' : 'text-slate-400 dark:text-slate-500'}`}>
                             {ret > 0
                               ? `Ret. ${formatCurrency(ret, op.currency)} · egreso ${formatCurrency(netOf(op), op.currency)}`
                               : 'Sin retenciones'}
                           </p>
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <Badge variant={STATUS_VARIANT[op.status] ?? 'default'} dot>
+                          <Badge variant={statusVariant(op.status, { EMITTED: 'warning' })} dot>
                             {STATUS_LABELS[op.status] ?? op.status}
                           </Badge>
                         </td>
@@ -602,10 +598,10 @@ export default function OrdenPagosPage() {
                             <button
                               onClick={(e) => { e.stopPropagation(); navigate(`/orden-pagos/${op.id}?print=1`); }}
                               title="Imprimir"
-                              className="w-7 h-7 inline-flex items-center justify-center rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-gray-300 hover:text-indigo-600 transition-colors">
+                              className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20 text-slate-300 hover:text-primary-600 transition-colors">
                               <Printer className="w-4 h-4" />
                             </button>
-                            <span className="w-7 h-7 inline-flex items-center justify-center text-gray-300">
+                            <span className="w-7 h-7 inline-flex items-center justify-center text-slate-300">
                               <ChevronRight className="w-4 h-4" />
                             </span>
                           </div>
@@ -618,14 +614,14 @@ export default function OrdenPagosPage() {
             </table>
           ) : (
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
-                <tr className="text-left text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                <tr className="text-left">
                   <th className="pl-4 pr-2 py-2.5 w-9">
                     <input
                       type="checkbox"
                       checked={ordenPagos.length > 0 && selectedIds.length === ordenPagos.length}
                       onChange={toggleAll}
-                      className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
                     />
                   </th>
                   <th className="px-3 py-2.5 w-24">Fecha</th>
@@ -639,18 +635,18 @@ export default function OrdenPagosPage() {
                   <th className="px-3 py-2.5 w-28">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {isLoading
                   ? Array.from({ length: 8 }).map((_, i) => <SkeletonRow key={i} cols={10} />)
                   : ordenPagos.length === 0
                   ? (
                     <tr>
                       <td colSpan={10} className="px-4 py-14 text-center">
-                        <p className="text-sm text-gray-400 dark:text-slate-500">
+                        <p className="text-sm text-slate-400 dark:text-slate-500">
                           {hasFilters ? 'Ninguna orden coincide con los filtros.' : 'Todavía no cargaste órdenes de pago.'}
                         </p>
                         {hasFilters && (
-                          <button onClick={clearAllFilters} className="mt-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">Limpiar filtros</button>
+                          <button onClick={clearAllFilters} className="mt-2 text-sm font-medium text-primary-600 dark:text-primary-400">Limpiar filtros</button>
                         )}
                       </td>
                     </tr>
@@ -662,32 +658,32 @@ export default function OrdenPagosPage() {
                       <tr
                         key={op.id}
                         onClick={() => navigate(`/orden-pagos/${op.id}`)}
-                        className={`hover:bg-gray-50/60 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${isSel ? 'bg-indigo-50/50 dark:bg-indigo-900/20' : ''} ${op.status === 'CANCELLED' ? 'opacity-60' : ''}`}
+                        className={`hover:bg-slate-50/60 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${isSel ? 'bg-primary-50/50 dark:bg-primary-900/20' : ''} ${op.status === 'CANCELLED' ? 'opacity-60' : ''}`}
                       >
                         <td className="pl-4 pr-2 py-2 w-9" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             checked={isSel}
                             onChange={() => toggleOne(op.id)}
-                            className="w-3.5 h-3.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                            className="w-3.5 h-3.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
                           />
                         </td>
-                        <td className="px-3 py-2 text-[13px] tabular-nums text-gray-600 dark:text-slate-300">{formatDate(op.date)}</td>
-                        <td className="px-3 py-2 font-mono text-[13px] font-semibold text-gray-800 dark:text-slate-200">{op.number}</td>
-                        <td className="px-3 py-2 text-[13px] text-gray-700 dark:text-slate-300 truncate">{op.supplier?.name ?? '—'}</td>
-                        <td className="px-3 py-2 text-[13px] text-gray-600 dark:text-slate-400">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</td>
-                        <td className="px-3 py-2 font-mono text-[12px] text-gray-400 dark:text-slate-500 truncate">{op.reference ?? '—'}</td>
-                        <td className="px-3 py-2 text-[13px] text-right tabular-nums text-gray-600 dark:text-slate-300">
+                        <td className="px-3 py-2 text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatDate(op.date)}</td>
+                        <td className="px-3 py-2 font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">{op.number}</td>
+                        <td className="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 truncate">{op.supplier?.name ?? '—'}</td>
+                        <td className="px-3 py-2 text-sm text-slate-600 dark:text-slate-400">{OP_PAYMENT_METHOD_LABELS[op.paymentMethod] ?? op.paymentMethod}</td>
+                        <td className="px-3 py-2 font-mono text-xs text-slate-400 dark:text-slate-500 truncate">{op.reference ?? '—'}</td>
+                        <td className="px-3 py-2 text-sm text-right tabular-nums text-slate-600 dark:text-slate-300">
                           {formatCurrency(Number(op.amount), op.currency)}
                         </td>
-                        <td className={`px-3 py-2 text-[13px] text-right tabular-nums ${ret > 0 ? 'text-violet-700 dark:text-violet-400' : 'text-gray-300 dark:text-slate-600'}`}>
+                        <td className={`px-3 py-2 text-sm text-right tabular-nums ${ret > 0 ? 'text-violet-700 dark:text-violet-400' : 'text-slate-300 dark:text-slate-600'}`}>
                           {ret > 0 ? `-${formatCurrency(ret, op.currency)}` : '—'}
                         </td>
-                        <td className="px-3 py-2 text-[13px] text-right tabular-nums font-semibold text-gray-900 dark:text-white">
+                        <td className="px-3 py-2 text-sm text-right tabular-nums font-semibold text-slate-900 dark:text-white">
                           {formatCurrency(netOf(op), op.currency)}
                         </td>
                         <td className="px-3 py-2">
-                          <Badge variant={STATUS_VARIANT[op.status] ?? 'default'} dot>
+                          <Badge variant={statusVariant(op.status, { EMITTED: 'warning' })} dot>
                             {STATUS_LABELS[op.status] ?? op.status}
                           </Badge>
                         </td>
@@ -697,9 +693,9 @@ export default function OrdenPagosPage() {
                 }
               </tbody>
               {!isLoading && pageArs.length > 0 && (
-                <tfoot className="bg-gray-50 dark:bg-slate-800/50 border-t border-gray-200 dark:border-slate-700">
-                  <tr className="text-[13px] font-bold text-gray-900 dark:text-white">
-                    <td colSpan={6} className="px-3 py-2.5 text-[12px] font-semibold text-gray-500 dark:text-slate-400">
+                <tfoot className="bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700">
+                  <tr className="text-sm font-bold text-slate-900 dark:text-white">
+                    <td colSpan={6} className="px-3 py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Totales de la página (ARS)
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{formatCurrency(pageGross, 'ARS')}</td>

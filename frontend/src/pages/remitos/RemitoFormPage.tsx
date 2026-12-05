@@ -50,14 +50,14 @@ function SkeletonForm() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 animate-pulse">
       <div className="space-y-4">
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
-          <div className="h-5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
-          {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <div className="h-5 bg-slate-100 dark:bg-slate-700 rounded w-16" />
+          {[1, 2, 3].map((i) => <div key={i} className="h-12 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
       </div>
       <div className="space-y-4">
-        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
-          {[1, 2, 3, 4].map((i) => <div key={i} className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-3">
+          {[1, 2, 3, 4].map((i) => <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
       </div>
     </div>
@@ -336,8 +336,8 @@ export default function RemitoFormPage() {
 
       {/* Source document banner */}
       {hasSource && sourceNumber && (
-        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl text-sm text-indigo-800 dark:text-indigo-300">
-          {invoiceId ? <FileText className="w-4 h-4 text-indigo-500 dark:text-indigo-400 flex-shrink-0" /> : <Calculator className="w-4 h-4 text-indigo-500 dark:text-indigo-400 flex-shrink-0" />}
+        <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-xl text-sm text-primary-800 dark:text-primary-300">
+          {invoiceId ? <FileText className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0" /> : <Calculator className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0" />}
           <span>
             Remito generado desde <strong>{sourceLabel} {sourceNumber}</strong>.
             Solo se pueden entregar productos incluidos en ese documento.
@@ -350,9 +350,9 @@ export default function RemitoFormPage() {
 
           {/* ── Left: items ── */}
           <div>
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl">
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
                   Ítems a entregar
                 </h3>
               </div>
@@ -368,8 +368,8 @@ export default function RemitoFormPage() {
               <div className="p-5 space-y-3">
                 {/* Header row */}
                 <div className="grid grid-cols-[1fr_80px_32px] gap-3 px-1">
-                  <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Producto</span>
-                  <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider text-right">Cantidad</span>
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Producto</span>
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Cantidad</span>
                   <span />
                 </div>
 
@@ -380,7 +380,7 @@ export default function RemitoFormPage() {
                   return (
                     <div
                       key={field.id}
-                      className="grid grid-cols-[1fr_80px_32px] gap-3 items-start py-2 border-b border-gray-100 dark:border-slate-700 last:border-0"
+                      className="grid grid-cols-[1fr_80px_32px] gap-3 items-start py-2 border-b border-slate-100 dark:border-slate-700 last:border-0"
                     >
                       <div>
                         {hasSource ? (
@@ -409,7 +409,7 @@ export default function RemitoFormPage() {
                           if (!stock) return null;
                           if (stock.state !== 'ok') {
                             return (
-                              <span className="block mt-1 text-[10px] text-gray-300 dark:text-slate-600">
+                              <span className="block mt-1 text-[11px] text-slate-300 dark:text-slate-600">
                                 {stock.state === 'loading' ? 'Consultando stock…' : 'Stock no disponible'}
                               </span>
                             );
@@ -422,7 +422,7 @@ export default function RemitoFormPage() {
                           return (
                             <span
                               title={`Disponible en ${warehouses.find((w) => w.id === warehouseId)?.name ?? 'el depósito'} (cantidad menos reservado)`}
-                              className={`inline-flex items-center gap-1 mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
+                              className={`inline-flex items-center gap-1 mt-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full border leading-none ${
                                 short
                                   ? 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800'
                                   : tight
@@ -459,14 +459,14 @@ export default function RemitoFormPage() {
                           error={errors.items?.[index]?.quantity?.message}
                         />
                         {maxQty !== undefined && (
-                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 text-right">máx. {maxQty}</p>
+                          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 text-right">máx. {maxQty}</p>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => remove(index)}
                         disabled={fields.length === 1}
-                        className="flex items-center justify-center w-8 h-8 mt-1 rounded-lg text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-[background-color,color] duration-150 disabled:opacity-20 disabled:pointer-events-none active:scale-[0.98]"
+                        className="flex items-center justify-center w-8 h-8 mt-1 rounded-lg text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-[background-color,color] duration-150 disabled:opacity-20 disabled:pointer-events-none active:scale-[0.98]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -485,7 +485,7 @@ export default function RemitoFormPage() {
                   <button
                     type="button"
                     onClick={() => append({ productId: '', quantity: 1 })}
-                    className="flex items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-2 py-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-[background-color,color] duration-150 active:scale-[0.98] mt-1"
+                    className="flex items-center gap-2 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 px-2 py-1.5 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-[background-color,color] duration-150 active:scale-[0.98] mt-1"
                   >
                     <Plus className="w-4 h-4" />
                     Agregar ítem
@@ -498,9 +498,9 @@ export default function RemitoFormPage() {
           {/* ── Right: config + submit ── */}
           <div className="lg:sticky lg:top-6 space-y-4">
             {/* Config panel */}
-            <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700">
-                <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Configuración</p>
+            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Configuración</p>
               </div>
               <div className="px-5 py-4 space-y-4">
                 {!hasSource && warehouses.length > 0 && (
@@ -515,7 +515,7 @@ export default function RemitoFormPage() {
                         (items ?? []).forEach((_, i) => setValue(`items.${i}.lots`, undefined));
                       }}
                     />
-                    <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">La mercadería se descuenta de este depósito.</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">La mercadería se descuenta de este depósito.</p>
                   </div>
                 )}
                 <div>
@@ -579,16 +579,16 @@ export default function RemitoFormPage() {
         size="lg"
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             {exceedsPhysical
               ? `No hay stock suficiente en ${warehouses.find((w) => w.id === warehouseId)?.name ?? 'el depósito'} para estos ítems. Ajustá las cantidades o elegí otro depósito.`
               : 'Estos ítems superan el disponible: el remito tomaría mercadería reservada para otras ventas.'}
           </p>
-          <div className="border border-gray-200 dark:border-slate-700 rounded-lg divide-y divide-gray-100 dark:divide-slate-700">
+          <div className="border border-slate-200 dark:border-slate-700 rounded-lg divide-y divide-slate-100 dark:divide-slate-700">
             {shortLines.map((l) => (
               <div key={l.productId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="text-gray-900 dark:text-white truncate">{l.label}</span>
-                <span className="text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                <span className="text-slate-900 dark:text-white truncate">{l.label}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                   pedido {fmtQty(l.requested)} · disp. {fmtQty(l.available)}
                   {l.physical !== l.available && ` · físico ${fmtQty(l.physical)}`}
                 </span>

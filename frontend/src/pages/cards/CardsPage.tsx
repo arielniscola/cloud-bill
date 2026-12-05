@@ -37,7 +37,7 @@ const TYPE_LABEL: Record<string, string> = { CREDIT: 'Crédito', DEBIT: 'Débito
 const TYPE_STYLE: Record<string, { badge: string; gradient: string; icon: string }> = {
   CREDIT: {
     badge:    'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    gradient: 'from-indigo-600 to-purple-700',
+    gradient: 'from-primary-600 to-purple-700',
     icon:     'text-purple-200',
   },
   DEBIT: {
@@ -55,23 +55,23 @@ function ModalToggle({ checked, onChange }: { checked: boolean; onChange: (v: bo
     <label className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
       checked
         ? 'bg-emerald-50/70 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700'
-        : 'bg-gray-50 dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
+        : 'bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'
     }`}>
       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors duration-150 ${
-        checked ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600' : 'bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 text-gray-400 dark:text-slate-500'
+        checked ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600' : 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500'
       }`}>
         <Power className="w-3.5 h-3.5" />
       </div>
       <div className="flex-1">
-        <p className={`text-sm font-medium leading-none ${checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-gray-600 dark:text-slate-300'}`}>
+        <p className={`text-sm font-medium leading-none ${checked ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}`}>
           Tarjeta activa
         </p>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1 leading-none">
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 leading-none">
           Solo las tarjetas activas aparecen al registrar pagos.
         </p>
       </div>
       <div
-        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-emerald-500' : 'bg-gray-200 dark:bg-slate-600'}`}
+        className={`relative flex-shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-600'}`}
         style={{ width: 36, height: 20 }}
       >
         <span className={`absolute top-[3px] w-[14px] h-[14px] bg-white rounded-full shadow-sm transition-transform duration-200 ${
@@ -181,7 +181,7 @@ function CardFormModal({
         {/* Surcharges */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-semibold text-gray-700 dark:text-slate-300">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Recargos por cuotas
             </span>
           </div>
@@ -196,8 +196,8 @@ function CardFormModal({
                 disabled={existingInstallments.has(n)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
                   existingInstallments.has(n)
-                    ? 'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500 border-transparent cursor-not-allowed'
-                    : 'bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-300 border-gray-300 dark:border-slate-600 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'
+                    ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 border-transparent cursor-not-allowed'
+                    : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                 }`}
               >
                 {n === 1 ? 'Contado' : `${n}c`}
@@ -206,7 +206,7 @@ function CardFormModal({
           </div>
 
           {fields.length === 0 ? (
-            <p className="text-xs text-gray-400 dark:text-slate-500 italic py-2 text-center border border-dashed border-gray-200 dark:border-slate-600 rounded-lg">
+            <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2 text-center border border-dashed border-slate-200 dark:border-slate-600 rounded-lg">
               Sin recargos — el pago con esta tarjeta no aplicará recargo.
             </p>
           ) : (
@@ -214,9 +214,9 @@ function CardFormModal({
               {fields.map((field, idx) => (
                 <div
                   key={field.id}
-                  className="flex items-center gap-2 bg-gray-50 dark:bg-slate-700/50 rounded-lg px-3 py-2"
+                  className="flex items-center gap-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg px-3 py-2"
                 >
-                  <span className="text-sm text-gray-600 dark:text-slate-400 w-20 shrink-0 font-medium">
+                  <span className="text-sm text-slate-600 dark:text-slate-400 w-20 shrink-0 font-medium">
                     {field.installments === 1 ? 'Contado' : `${field.installments} cuotas`}
                   </span>
                   <div className="flex items-center gap-1 flex-1">
@@ -225,12 +225,12 @@ function CardFormModal({
                       step="0.01"
                       min="0"
                       max="100"
-                      className="w-24 text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-24 text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                       {...register(`surcharges.${idx}.surchargePercent`)}
                     />
-                    <Percent className="w-3 h-3 text-gray-400" />
+                    <Percent className="w-3 h-3 text-slate-400" />
                   </div>
-                  <button type="button" onClick={() => remove(idx)} className="text-gray-300 hover:text-red-500 dark:text-slate-600 dark:hover:text-red-400 transition-colors">
+                  <button type="button" onClick={() => remove(idx)} className="text-slate-300 hover:text-red-500 dark:text-slate-600 dark:hover:text-red-400 transition-colors">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -241,7 +241,7 @@ function CardFormModal({
           <button
             type="button"
             onClick={() => append({ installments: 1, surchargePercent: 0 })}
-            className="mt-2 flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 font-medium"
+            className="mt-2 flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 font-medium"
           >
             <Plus className="w-3.5 h-3.5" />
             Agregar cuotas personalizadas
@@ -251,7 +251,7 @@ function CardFormModal({
         {/* Active toggle */}
         <ModalToggle checked={isActiveVal} onChange={(v) => setValue('isActive', v)} />
 
-        <div className="flex gap-2.5 pt-1 border-t border-gray-100 dark:border-slate-700">
+        <div className="flex gap-2.5 pt-1 border-t border-slate-100 dark:border-slate-700">
           <Button type="submit" isLoading={saving}>
             {editCard ? 'Guardar cambios' : 'Crear tarjeta'}
           </Button>
@@ -281,15 +281,15 @@ function CardTile({
     <div
       className={`group relative bg-white dark:bg-slate-800 border rounded-2xl overflow-hidden transition-all duration-150 hover:shadow-md ${
         card.isActive
-          ? 'border-gray-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-600'
-          : 'border-gray-100 dark:border-slate-700/50 opacity-55'
+          ? 'border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-600'
+          : 'border-slate-100 dark:border-slate-700/50 opacity-55'
       }`}
     >
       {/* Visual card header */}
       <div className={`relative bg-gradient-to-br ${style.gradient} px-4 pt-4 pb-5`}>
         {/* Status */}
         {!card.isActive && (
-          <span className="absolute top-2.5 right-2.5 text-[10px] font-semibold bg-black/30 text-white px-2 py-0.5 rounded-full">
+          <span className="absolute top-2.5 right-2.5 text-[11px] font-semibold bg-black/30 text-white px-2 py-0.5 rounded-full">
             Inactiva
           </span>
         )}
@@ -320,15 +320,15 @@ function CardTile({
       {/* Surcharges section */}
       <div className="px-4 py-3">
         {sorted.length === 0 ? (
-          <p className="text-xs text-gray-400 dark:text-slate-500 italic">Sin recargos configurados</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 italic">Sin recargos configurados</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {sorted.map((s) => (
               <span
                 key={s.id}
-                className="inline-flex items-center gap-0.5 text-xs rounded-lg px-2 py-1 bg-gray-50 dark:bg-slate-700 border border-gray-100 dark:border-slate-600"
+                className="inline-flex items-center gap-0.5 text-xs rounded-lg px-2 py-1 bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600"
               >
-                <span className="text-gray-500 dark:text-slate-400 font-medium">
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
                   {s.installments === 1 ? '1c' : `${s.installments}c`}
                 </span>
                 {s.surchargePercent > 0 ? (
@@ -370,11 +370,11 @@ function CardTile({
 // ── Skeleton ──────────────────────────────────────────────────────
 function SkeletonTile() {
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl overflow-hidden animate-pulse">
-      <div className="h-24 bg-gray-200 dark:bg-slate-700" />
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden animate-pulse">
+      <div className="h-24 bg-slate-200 dark:bg-slate-700" />
       <div className="px-4 py-3 space-y-2">
-        <div className="h-3 w-20 bg-gray-100 dark:bg-slate-600 rounded" />
-        <div className="h-3 w-32 bg-gray-100 dark:bg-slate-600 rounded" />
+        <div className="h-3 w-20 bg-slate-100 dark:bg-slate-600 rounded" />
+        <div className="h-3 w-32 bg-slate-100 dark:bg-slate-600 rounded" />
       </div>
     </div>
   );
@@ -473,23 +473,23 @@ export default function CardsPage() {
       {!isFirstLoad && cards.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           {/* Tabs */}
-          <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                   activeTab === tab.id
-                    ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-white shadow-sm'
-                    : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                    ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                 }`}
               >
                 {tab.label}
                 {tab.count > 0 && (
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
                     activeTab === tab.id
-                      ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'
-                      : 'bg-gray-200 dark:bg-slate-600 text-gray-500 dark:text-slate-400'
+                      ? 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                      : 'bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-400'
                   }`}>
                     {tab.count}
                   </span>
@@ -500,13 +500,13 @@ export default function CardsPage() {
 
           {/* Search */}
           <div className="relative w-52">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar tarjetas…"
-              className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg placeholder-gray-400 dark:placeholder-slate-500 text-gray-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-[border-color,box-shadow] duration-150"
+              className="w-full pl-8 pr-3 py-2 text-sm bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg placeholder-slate-400 dark:placeholder-slate-500 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 transition-[border-color,box-shadow] duration-150"
             />
           </div>
         </div>
@@ -519,13 +519,13 @@ export default function CardsPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center py-20">
-          <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-            <CreditCard className="w-7 h-7 text-gray-300 dark:text-slate-500" />
+          <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+            <CreditCard className="w-7 h-7 text-slate-300 dark:text-slate-500" />
           </div>
-          <p className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
             {search ? 'Sin resultados' : activeTab !== 'all' ? 'Sin tarjetas en esta vista' : 'Sin tarjetas configuradas'}
           </p>
-          <p className="text-sm text-gray-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
+          <p className="text-sm text-slate-400 dark:text-slate-500 max-w-xs leading-relaxed mb-5">
             {search
               ? `No se encontraron tarjetas para "${search}".`
               : activeTab !== 'all'
@@ -553,7 +553,7 @@ export default function CardsPage() {
           {activeTab === 'all' && !search && (
             <button
               onClick={() => { setEditCard(null); setFormOpen(true); }}
-              className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 dark:border-slate-600 rounded-2xl min-h-[140px] text-gray-400 dark:text-slate-500 hover:border-indigo-300 dark:hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-all duration-150 active:scale-[0.98]"
+              className="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-2xl min-h-[140px] text-slate-400 dark:text-slate-500 hover:border-primary-300 dark:hover:border-primary-500 hover:text-primary-500 hover:bg-primary-50/50 dark:hover:bg-primary-900/20 transition-all duration-150 active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span className="text-xs font-medium">Nueva tarjeta</span>

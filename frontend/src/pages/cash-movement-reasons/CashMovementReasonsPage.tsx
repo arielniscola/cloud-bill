@@ -16,7 +16,7 @@ const TYPE_LABELS: Record<CashMovementReasonType, string> = {
 const TYPE_STYLES: Record<CashMovementReasonType, string> = {
   OUT: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300',
   IN: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-  BOTH: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+  BOTH: 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300',
 };
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -26,15 +26,15 @@ function errorMessage(error: unknown, fallback: string): string {
 
 function TypePicker({ value, onChange }: { value: CashMovementReasonType; onChange: (t: CashMovementReasonType) => void }) {
   return (
-    <div className="inline-flex rounded-lg border border-gray-200 dark:border-slate-600 p-0.5">
+    <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-600 p-0.5">
       {(['OUT', 'IN', 'BOTH'] as const).map((t) => (
         <button
           key={t}
           type="button"
           onClick={() => onChange(t)}
           className={clsx(
-            'px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
-            value === t ? TYPE_STYLES[t] : 'text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-white'
+            'px-2.5 py-1 text-xs font-medium rounded-lg transition-colors',
+            value === t ? TYPE_STYLES[t] : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
           )}
         >
           {TYPE_LABELS[t]}
@@ -122,7 +122,7 @@ export default function CashMovementReasonsPage() {
       />
 
       {/* Alta */}
-      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+      <div className="mb-5 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <Input
@@ -134,7 +134,7 @@ export default function CashMovementReasonsPage() {
             />
           </div>
           <div>
-            <p className="mb-1.5 text-sm font-medium text-gray-700 dark:text-slate-300">Se usa en</p>
+            <p className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">Se usa en</p>
             <TypePicker value={newType} onChange={setNewType} />
           </div>
           <Button onClick={handleCreate} isLoading={isCreating}>
@@ -147,12 +147,12 @@ export default function CashMovementReasonsPage() {
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner /></div>
       ) : reasons.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 py-16 text-center dark:border-slate-700">
-          <Tags className="mb-2 h-8 w-8 text-gray-300 dark:text-slate-600" />
-          <p className="text-sm text-gray-500 dark:text-slate-400">Todavía no hay motivos cargados</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center dark:border-slate-700">
+          <Tags className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">Todavía no hay motivos cargados</p>
         </div>
       ) : (
-        <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800">
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800">
           {reasons.map((r) => {
             const isEditing = editing?.id === r.id;
             return (
@@ -179,8 +179,8 @@ export default function CashMovementReasonsPage() {
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900 dark:text-white">{r.name}</p>
-                      <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{r.name}</p>
+                      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
                         {r.usageCount === 0 ? 'Sin movimientos' : `${r.usageCount} movimiento${r.usageCount === 1 ? '' : 's'}`}
                         {!r.isActive && ' · Desactivado'}
                       </p>
@@ -191,7 +191,7 @@ export default function CashMovementReasonsPage() {
                         type="button"
                         title="Editar"
                         onClick={() => setEditing({ id: r.id, name: r.name, type: r.type })}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 dark:text-slate-500 dark:hover:bg-indigo-900/30 dark:hover:text-indigo-400"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-primary-50 hover:text-primary-600 dark:text-slate-500 dark:hover:bg-primary-900/30 dark:hover:text-primary-400"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
@@ -199,7 +199,7 @@ export default function CashMovementReasonsPage() {
                         type="button"
                         title={r.isActive ? 'Desactivar' : 'Activar'}
                         onClick={() => toggleActive(r)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-amber-50 hover:text-amber-600 dark:text-slate-500 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600 dark:text-slate-500 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
                       >
                         <Power className="h-4 w-4" />
                       </button>
@@ -207,7 +207,7 @@ export default function CashMovementReasonsPage() {
                         type="button"
                         title="Eliminar"
                         onClick={() => setDeleteTarget(r)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-900/30"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-900/30"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

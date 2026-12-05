@@ -36,7 +36,7 @@ export default function Select({
   return (
     <div className={clsx('w-full', className)}>
       {label && (
-        <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
           {label}
         </label>
       )}
@@ -48,20 +48,20 @@ export default function Select({
               'focus:outline-none focus:ring-2 focus:ring-offset-0',
               error
                 ? 'border-red-300 dark:border-red-700 focus:border-red-500 focus:ring-red-500/20'
-                : 'border-gray-200 dark:border-slate-600 focus:border-primary-500 focus:ring-primary-500/20',
-              disabled && 'bg-gray-50 dark:bg-slate-800 text-gray-400 dark:text-slate-500 cursor-not-allowed'
+                : 'border-slate-200 dark:border-slate-600 focus:border-primary-500 focus:ring-primary-500/20',
+              disabled && 'bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
             )}
           >
             <span
               className={clsx(
                 'block truncate',
-                !selectedOption && 'text-gray-400 dark:text-slate-500'
+                !selectedOption && 'text-slate-400 dark:text-slate-500'
               )}
             >
               {selectedOption?.label || placeholder}
             </span>
             <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-              <ChevronDown className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+              <ChevronDown className="h-4 w-4 text-slate-400 dark:text-slate-500" />
             </span>
           </Listbox.Button>
 
@@ -72,7 +72,7 @@ export default function Select({
             leaveTo="opacity-0"
           >
             <Listbox.Options className={clsx(
-              'absolute z-10 max-h-60 w-full overflow-auto rounded-xl bg-white dark:bg-slate-800 py-1 text-sm shadow-lg ring-1 ring-gray-200 dark:ring-slate-700 focus:outline-none',
+              'absolute z-10 max-h-60 w-full overflow-auto rounded-xl bg-white dark:bg-slate-800 py-1 text-sm shadow-lg ring-1 ring-slate-200 dark:ring-slate-700 focus:outline-none',
               placement === 'top' ? 'bottom-full mb-1' : 'mt-1'
             )}>
               {options.map((option) => (
@@ -82,7 +82,7 @@ export default function Select({
                   className={({ active }) =>
                     clsx(
                       'relative cursor-default select-none py-2 pl-10 pr-4 transition-colors',
-                      active ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-slate-300'
+                      active ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-slate-700 dark:text-slate-300'
                     )
                   }
                 >

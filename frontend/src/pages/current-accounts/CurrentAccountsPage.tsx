@@ -19,7 +19,7 @@ import type {
 
 // ── Avatar helpers ───────────────────────────────────────────────
 const AVATAR_COLORS = [
-  { bg: 'bg-indigo-100', text: 'text-indigo-700' },
+  { bg: 'bg-primary-100', text: 'text-primary-700' },
   { bg: 'bg-emerald-100', text: 'text-emerald-700' },
   { bg: 'bg-amber-100', text: 'text-amber-700' },
   { bg: 'bg-rose-100', text: 'text-rose-700' },
@@ -35,9 +35,9 @@ function avatarColor(name: string) {
 
 // ── Tax condition config ─────────────────────────────────────────
 const TAX_BADGE: Record<TaxCondition, { label: string; className: string }> = {
-  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+  RESPONSABLE_INSCRIPTO: { label: 'Resp. Inscripto', className: 'text-primary-700 bg-primary-50 border-primary-200' },
   MONOTRIBUTISTA:        { label: 'Monotributista',  className: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  EXENTO:                { label: 'Exento',           className: 'text-gray-600 bg-gray-100 border-gray-200' },
+  EXENTO:                { label: 'Exento',           className: 'text-slate-600 bg-slate-100 border-slate-200' },
   CONSUMIDOR_FINAL:      { label: 'Cons. Final',      className: 'text-amber-700 bg-amber-50 border-amber-200' },
 };
 
@@ -84,7 +84,7 @@ function AgingBar({ aging }: { aging: CurrentAccountAging }) {
       {segments.map((s, i) => (
         <div
           key={i}
-          className={`h-1.5 rounded-full ${s.value > 0 ? s.className : 'bg-gray-100 dark:bg-slate-700'}`}
+          className={`h-1.5 rounded-full ${s.value > 0 ? s.className : 'bg-slate-100 dark:bg-slate-700'}`}
           style={{ flexGrow: s.value > 0 ? s.value : 1 }}
         />
       ))}
@@ -118,12 +118,12 @@ function StatCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm p-4">
-      <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">{label}</span>
-      <p className={`mt-1.5 text-2xl font-bold tabular-nums tracking-tight ${valueClass ?? 'text-gray-900 dark:text-white'}`}>
+    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm p-4">
+      <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{label}</span>
+      <p className={`mt-1.5 text-2xl font-bold tabular-nums tracking-tight ${valueClass ?? 'text-slate-900 dark:text-white'}`}>
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
       {children}
     </div>
   );
@@ -317,13 +317,13 @@ export default function CurrentAccountsPage() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate">{c.name}</p>
-                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${tax.className}`}>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight truncate">{c.name}</p>
+                <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full border ${tax.className}`}>
                   {tax.label}
                 </span>
               </div>
               {c.email && (
-                <p className="text-xs text-gray-400 dark:text-slate-500 truncate mt-0.5">{c.email}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">{c.email}</p>
               )}
             </div>
           </div>
@@ -334,14 +334,14 @@ export default function CurrentAccountsPage() {
       key: 'taxId',
       header: 'CUIT/CUIL',
       render: ({ customer: c }) => c.taxId
-        ? <span className="font-mono text-xs text-gray-600 dark:text-slate-400 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 px-2 py-0.5 rounded">{formatCuit(c.taxId)}</span>
-        : <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>,
+        ? <span className="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded">{formatCuit(c.taxId)}</span>
+        : <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>,
     },
     {
       key: 'aging',
       header: 'Antigüedad de la deuda',
       render: ({ aging }) => {
-        if (!aging || aging.total <= 0) return <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>;
+        if (!aging || aging.total <= 0) return <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>;
         return (
           <div className="flex items-center gap-2.5">
             <AgingBar aging={aging} />
@@ -356,7 +356,7 @@ export default function CurrentAccountsPage() {
       className: 'text-right',
       render: ({ account, foreignParts }) => {
         const balance = Number(account?.balance ?? 0);
-        if (!account || balance === 0) return <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>;
+        if (!account || balance === 0) return <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>;
         const owes = balance > 0;
         return (
           <div className="flex flex-col items-end gap-0.5">
@@ -365,7 +365,7 @@ export default function CurrentAccountsPage() {
             </span>
             {/* Referencia: la parte del saldo que está en moneda extranjera */}
             {foreignParts?.map((f) => (
-              <span key={f.currency} className="text-[10px] text-gray-400 dark:text-slate-500 tabular-nums">
+              <span key={f.currency} className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                 {formatCurrency(f.balance, f.currency)}
               </span>
             ))}
@@ -378,19 +378,19 @@ export default function CurrentAccountsPage() {
       header: 'Límite',
       render: ({ account }) => {
         const limit_ = account?.creditLimit;
-        if (!account || limit_ == null) return <span className="text-xs text-gray-300 dark:text-slate-600">Sin límite</span>;
+        if (!account || limit_ == null) return <span className="text-xs text-slate-300 dark:text-slate-600">Sin límite</span>;
         const balance = Number(account.balance);
         const pct = Number(limit_) > 0 ? Math.max(0, (balance / Number(limit_)) * 100) : 0;
         const over = pct > 100;
         return (
           <div className="w-[92px]">
-            <div className="h-1.5 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full ${over ? 'bg-red-500' : pct > 70 ? 'bg-amber-400' : 'bg-emerald-500'}`}
                 style={{ width: `${Math.min(100, pct)}%` }}
               />
             </div>
-            <p className={`mt-1 text-[10px] ${over ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-400 dark:text-slate-500'}`}>
+            <p className={`mt-1 text-[11px] ${over ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-slate-400 dark:text-slate-500'}`}>
               {over
                 ? `${pct.toFixed(0)}% del límite`
                 : `${pct.toFixed(0)}% de ${formatCurrency(Number(limit_), currency)}`}
@@ -403,14 +403,14 @@ export default function CurrentAccountsPage() {
       key: 'updatedAt',
       header: 'Últ. mov.',
       render: ({ account }) => account
-        ? <span className="text-xs text-gray-500 dark:text-slate-400">{new Date(account.updatedAt).toLocaleDateString('es-AR')}</span>
-        : <span className="text-gray-300 dark:text-slate-600 text-sm">—</span>,
+        ? <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(account.updatedAt).toLocaleDateString('es-AR')}</span>
+        : <span className="text-slate-300 dark:text-slate-600 text-sm">—</span>,
     },
     {
       key: 'actions',
       header: '',
       render: () => (
-        <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-600 group-hover:text-indigo-400 transition-colors duration-150" />
+        <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-primary-400 transition-colors duration-150" />
       ),
     },
   ];
@@ -445,12 +445,12 @@ export default function CurrentAccountsPage() {
                 ].map((s, i) => (
                   <div
                     key={i}
-                    className={`h-1.5 rounded-full ${s.v > 0 ? s.c : 'bg-gray-100 dark:bg-slate-700'}`}
+                    className={`h-1.5 rounded-full ${s.v > 0 ? s.c : 'bg-slate-100 dark:bg-slate-700'}`}
                     style={{ flexGrow: s.v > 0 ? s.v : 1 }}
                   />
                 ))}
               </div>
-              <div className="flex justify-between mt-1.5 text-[10px] text-gray-400 dark:text-slate-500">
+              <div className="flex justify-between mt-1.5 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>Al día</span><span>1-30</span><span>31-60</span><span>+60 días</span>
               </div>
             </>
@@ -505,14 +505,14 @@ export default function CurrentAccountsPage() {
                   );
                 })}
               </span>
-              <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">Ver todos</span>
+              <span className="text-xs font-medium text-primary-600 dark:text-primary-400">Ver todos</span>
             </button>
           )}
         </StatCard>
       </div>
 
       <Card padding="none">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
           <div className="flex flex-wrap items-center gap-2.5">
             <SearchInput
               value={search}
@@ -529,7 +529,7 @@ export default function CurrentAccountsPage() {
                   className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors duration-150 ${
                     filter === f.key
                       ? 'bg-primary-600 border-primary-600 text-white'
-                      : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-400 hover:border-gray-300 dark:hover:border-slate-600'
+                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
                   {f.label}
@@ -541,11 +541,11 @@ export default function CurrentAccountsPage() {
           <div className="flex items-center gap-2.5">
             {isLocal && (
               <>
-                <span className="text-xs text-gray-400 dark:text-slate-500">Ordenar por</span>
+                <span className="text-xs text-slate-400 dark:text-slate-500">Ordenar por</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as Sort)}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
                 </select>
@@ -556,8 +556,8 @@ export default function CurrentAccountsPage() {
                 elige la moneda de las métricas que el backend calcula por
                 moneda (antigüedad de la deuda y cobros del mes). */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-gray-400 dark:text-slate-500">Antigüedad y cobros en</span>
-              <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-700 p-1 rounded-xl">
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">Antigüedad y cobros en</span>
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
                 {(['ARS', 'USD'] as Currency[]).map((cur) => (
                   <button
                     key={cur}
@@ -565,8 +565,8 @@ export default function CurrentAccountsPage() {
                     onClick={() => setCurrency(cur)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-150 ${
                       currency === cur
-                        ? 'bg-white dark:bg-slate-600 text-gray-800 dark:text-slate-200 shadow-sm'
-                        : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300'
+                        ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-200 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
                     {cur}
@@ -601,11 +601,11 @@ export default function CurrentAccountsPage() {
         />
 
         {rows.length > 0 && (
-          <div className="flex items-center justify-between px-4 py-3 bg-gray-50/80 dark:bg-slate-700/40 border-t border-gray-200 dark:border-slate-700">
-            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="flex items-center justify-between px-4 py-3 bg-slate-50/80 dark:bg-slate-700/40 border-t border-slate-200 dark:border-slate-700">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Total en pantalla
             </span>
-            <span className={`text-sm font-bold tabular-nums ${screenTotal >= 0 ? 'text-gray-900 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            <span className={`text-sm font-bold tabular-nums ${screenTotal >= 0 ? 'text-slate-900 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {formatCurrency(Math.abs(screenTotal), 'ARS')}
             </span>
           </div>
@@ -613,7 +613,7 @@ export default function CurrentAccountsPage() {
       </Card>
 
       {!stats && !isLoading && (
-        <p className="flex items-center gap-1.5 mt-3 text-xs text-gray-400 dark:text-slate-500">
+        <p className="flex items-center gap-1.5 mt-3 text-xs text-slate-400 dark:text-slate-500">
           <AlertTriangle className="w-3.5 h-3.5" />
           No se pudo calcular la antigüedad de la deuda; los saldos se muestran igual.
         </p>

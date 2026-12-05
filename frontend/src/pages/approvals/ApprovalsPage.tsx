@@ -11,15 +11,16 @@ import { useApprovalStore } from '../../stores/approval.store';
 import { usePermissions } from '../../hooks/usePermissions';
 import { apiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatters';
+import { statusVariant } from '../../utils/statusStyles';
 
 type View = 'PENDING' | 'ALL';
 
-const STATUS_BADGE: Record<ApprovalStatus, { label: string; variant: 'warning' | 'success' | 'error' | 'default' | 'info' }> = {
-  PENDING:   { label: 'Pendiente',  variant: 'warning' },
-  EXECUTING: { label: 'Ejecutando', variant: 'info' },
-  APPROVED:  { label: 'Aprobada',   variant: 'success' },
-  REJECTED:  { label: 'Rechazada',  variant: 'error' },
-  FAILED:    { label: 'Falló',      variant: 'error' },
+const STATUS_BADGE: Record<ApprovalStatus, { label: string }> = {
+  PENDING:   { label: 'Pendiente' },
+  EXECUTING: { label: 'Ejecutando' },
+  APPROVED:  { label: 'Aprobada' },
+  REJECTED:  { label: 'Rechazada' },
+  FAILED:    { label: 'Falló' },
 };
 
 function documentPath(r: ApprovalRequest): string | null {
@@ -100,17 +101,17 @@ export default function ApprovalsPage() {
         actions={<PushToggle />}
       />
 
-      <div className="mb-4 inline-flex rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1">
+      <div className="mb-4 inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1">
         {(['PENDING', 'ALL'] as View[]).map((v) => (
           <button
             key={v}
             type="button"
             onClick={() => setView(v)}
             className={clsx(
-              'px-3 py-1.5 text-sm font-medium rounded-md transition-colors',
+              'px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
               view === v
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
-                : 'text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
             )}
           >
             {v === 'PENDING' ? 'Pendientes' : 'Historial'}
@@ -121,9 +122,9 @@ export default function ApprovalsPage() {
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner /></div>
       ) : requests.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 dark:border-slate-700 py-16 text-center">
-          <Inbox className="w-8 h-8 text-gray-300 dark:text-slate-600 mb-2" />
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-700 py-16 text-center">
+          <Inbox className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {view === 'PENDING' ? 'No hay solicitudes pendientes' : 'Todavía no hay solicitudes'}
           </p>
         </div>
@@ -135,17 +136,17 @@ export default function ApprovalsPage() {
             return (
               <div
                 key={r.id}
-                className="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">{r.actionLabel}</span>
-                      <Badge variant={badge.variant} size="sm">{r.autoApproved ? 'Ejecutada por el Dueño' : badge.label}</Badge>
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white">{r.actionLabel}</span>
+                      <Badge variant={statusVariant(r.status)} size="sm">{r.autoApproved ? 'Ejecutada por el Dueño' : badge.label}</Badge>
                     </div>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                       {path ? (
-                        <Link to={path} className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                        <Link to={path} className="font-medium text-primary-600 hover:underline dark:text-primary-400">
                           {r.entityLabel ?? 'Ver comprobante'}
                         </Link>
                       ) : (
@@ -155,12 +156,12 @@ export default function ApprovalsPage() {
                       {r.requestedByName ?? 'Usuario eliminado'} · {formatDateTime(r.createdAt)}
                     </p>
                     {r.reason && (
-                      <p className="mt-2 text-sm text-gray-700 dark:text-slate-200">
-                        <span className="text-gray-400 dark:text-slate-500">Motivo:</span> {r.reason}
+                      <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">
+                        <span className="text-slate-400 dark:text-slate-500">Motivo:</span> {r.reason}
                       </p>
                     )}
                     {r.resolvedAt && !r.autoApproved && (
-                      <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {r.status === 'REJECTED' ? 'Rechazada' : 'Resuelta'} por {r.resolvedByName ?? '—'} el {formatDateTime(r.resolvedAt)}
                         {r.resolutionComment ? ` — "${r.resolutionComment}"` : ''}
                       </p>
@@ -194,13 +195,13 @@ export default function ApprovalsPage() {
       >
         {resolving && (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-lg bg-gray-50 dark:bg-slate-700/50 p-3 text-sm">
+            <div className="flex items-start gap-3 rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-sm">
               <ShieldCheck className="w-5 h-5 shrink-0 text-amber-500 mt-0.5" />
               <div>
-                <p className="font-medium text-gray-900 dark:text-white">
+                <p className="font-medium text-slate-900 dark:text-white">
                   {resolving.request.actionLabel} — {resolving.request.entityLabel}
                 </p>
-                <p className="mt-0.5 text-gray-500 dark:text-slate-400">
+                <p className="mt-0.5 text-slate-500 dark:text-slate-400">
                   {resolving.decision === 'approve'
                     ? 'La acción se ejecuta ahora, en tu nombre.'
                     : 'La acción no se ejecuta y el comprobante se desbloquea.'}
