@@ -226,8 +226,12 @@ export async function applyLotMovement(
   } else {
     // Módulo agroquímicos: un producto de banda que exige lote no puede
     // ingresar sin número de lote ni vencimiento, ni caer al lote S/L.
-    // Las devoluciones de venta (RETURN) quedan afuera por ahora: vuelven a S/L.
-    const strictBand = data.type === 'RETURN' ? null : await strictLotBand(tx, data.productId);
+    // Quedan afuera las devoluciones (RETURN: vuelven al lote de origen o a S/L)
+    // y la entrada de una transferencia (TRANSFER_IN): no es mercadería nueva,
+    // los lotes vienen del depósito de origen tal como estaban (incluido S/L
+    // del stock anterior a exigir lote, que si no quedaría inmovilizado).
+    const exempt = data.type === 'RETURN' || data.type === 'TRANSFER_IN';
+    const strictBand = exempt ? null : await strictLotBand(tx, data.productId);
     if (strictBand) {
       for (const spec of requested) {
         const lot = spec.lotId ? byId.get(spec.lotId) : undefined;

@@ -1,5 +1,5 @@
 import { api, auth, expectStatus, ensureDefaultWarehouse } from '../helpers';
-import { ADMIN_A, COMPANY_A, SELLER_A } from '../fixtures';
+import { ADMIN_A, COMPANY_A, OWNER_A, SELLER_A } from '../fixtures';
 import prisma from '../../src/infrastructure/database/prisma';
 import { invalidateModuleCache } from '../../src/infrastructure/http/middlewares/moduleMiddleware';
 
@@ -61,6 +61,18 @@ describe('Módulo agroquímicos: banda toxicológica → lote obligatorio', () =
       expect(p.toxicBand).toBeNull();
       expect(p.trackLots).toBe(false);
       expectStatus(await ajusteIn(p.id, 5), 201);
+    });
+
+    it('la importación ignora la columna banda (aunque traiga un valor inválido)', async () => {
+      const sku = `IMP-OFF-${Date.now()}`;
+      const res = await api.post('/api/products/import').set(auth(ADMIN_A)).send({
+        csv: ['sku,nombre,costo,precio,banda', `${sku},Sin módulo importado,10,20,Ia`, `${sku}-2,Sin módulo 2,10,20,rojo`].join('\n'),
+      });
+      expectStatus(res, 200);
+      expect(res.body.data).toMatchObject({ created: 2, skipped: 0 });
+      const rows = await prisma.$queryRaw<{ toxicBand: string | null; trackLots: boolean }[]>`
+        SELECT "toxicBand", "trackLots" FROM products WHERE sku = ${sku} AND "companyId" = ${COMPANY_A}`;
+      expect(rows[0]).toMatchObject({ toxicBand: null, trackLots: false });
     });
   });
 
@@ -207,6 +219,70 @@ describe('Módulo agroquímicos: banda toxicológica → lote obligatorio', () =
       const wh = await api.get(`/api/stock/warehouse/${warehouseId}`).set(auth(ADMIN_A));
       const row = wh.body.data.find((s: { productId: string }) => s.productId === p.id);
       expect(row.product).toMatchObject({ toxicBand: 'IA', trackLots: true });
+    });
+
+    const lotsOfIn = async (productId: string, whId: string) => {
+      const r = await api.get('/api/stock/lots').query({ productId, warehouseId: whId, withStock: 'false' }).set(auth(ADMIN_A));
+      expectStatus(r, 200);
+      return Object.fromEntries(r.body.data.map((l: { lotNumber: string; quantity: number; expiresAt: string | null }) =>
+        [l.lotNumber, { qty: Number(l.quantity), exp: l.expiresAt ? String(l.expiresAt).slice(0, 10) : null }]));
+    };
+
+    it('transferencia: el lote viaja con número y vencimiento; el stock viejo en S/L también se puede mover', async () => {
+      const wh2 = await api.post('/api/warehouses').set(auth(ADMIN_A)).send({ name: `Depósito agro ${Date.now()}` });
+      expectStatus(wh2, 201);
+      const toId = wh2.body.data.id as string;
+      const transfer = (productId: string, quantity: number) =>
+        api.post('/api/stock/transfer').set(auth(ADMIN_A)).send({ productId, fromWarehouseId: warehouseId, toWarehouseId: toId, quantity });
+
+      const p = await createProduct('Herbicida Ia transfer (test)', 'IA');
+      expectStatus(await ajusteIn(p.id, 6, { lotNumber: 'TR-1', expiresAt: day(45) }), 201);
+      expect([200, 201]).toContain((await transfer(p.id, 4)).status);
+      expect(await lotsOfIn(p.id, toId)).toEqual({ 'TR-1': { qty: 4, exp: day(45) } });
+      expect((await lotsOfIn(p.id, warehouseId))['TR-1'].qty).toBe(2);
+
+      // freeId tiene stock en S/L de antes de exigir lote: moverlo de depósito no
+      // es un ingreso nuevo, no tiene que trabarse.
+      const moved = await transfer(freeId, 1);
+      expect([200, 201]).toContain(moved.status);
+      expect((await lotsOfIn(freeId, toId))['S/L'].qty).toBe(1);
+    });
+
+    it('un lote vencido solo avisa: la venta no se bloquea', async () => {
+      const p = await createProduct('Fungicida Ia vencido (test)', 'IA');
+      expectStatus(await ajusteIn(p.id, 3, { lotNumber: 'VENC-1', expiresAt: day(-10) }), 201);
+      const lotId = (await api.get('/api/stock/lots').query({ productId: p.id, warehouseId, withStock: 'false' }).set(auth(ADMIN_A)))
+        .body.data[0].id;
+      const customer = await api.post('/api/customers').set(auth(ADMIN_A)).send({ name: 'Cliente agro vencido (test)', saleCondition: 'CUENTA_CORRIENTE' });
+      expectStatus(customer, 201);
+      const inv = await api.post('/api/invoices').set(auth(ADMIN_A)).send({
+        type: 'FACTURA_B', customerId: customer.body.data.id, saleCondition: 'CUENTA_CORRIENTE',
+        items: [{ productId: p.id, quantity: 2, unitPrice: 100, taxRate: 21, lots: [{ lotId, quantity: 2 }] }],
+      });
+      expectStatus(inv, 201);
+      expectStatus(await api.patch(`/api/invoices/${inv.body.data.id}/status`).set(auth(ADMIN_A)).send({ status: 'ISSUED' }), 200);
+      expect((await lotsOfIn(p.id, warehouseId))['VENC-1'].qty).toBe(1);
+    });
+
+    it('anular el remito de compra saca la mercadería del lote que había ingresado', async () => {
+      const p = await createProduct('Insecticida Ia anulación (test)', 'IA');
+      const rem = await remitoCompra(p.id, 4, { lotNumber: 'AN-1', expiresAt: day(80) });
+      expectStatus(rem, 201);
+      expect((await lotsOfIn(p.id, warehouseId))['AN-1'].qty).toBe(4);
+      // El dueño anula sin pedir aprobación (al ADMIN le pediría motivo y quedaría pendiente).
+      const cancel = await api.post(`/api/purchase-remitos/${rem.body.data.id}/cancel`).set(auth(OWNER_A)).send({});
+      expect([200, 201]).toContain(cancel.status);
+      const after = await lotsOfIn(p.id, warehouseId);
+      expect(after['AN-1']?.qty ?? 0).toBe(0);
+      expect(after['S/L']?.qty ?? 0).toBe(0);
+    });
+
+    it('si ninguna banda exige lote, el producto con banda ingresa sin lote', async () => {
+      expectStatus(await api.put('/api/agro/settings').set(auth(ADMIN_A)).send({ lotBands: [] }), 200);
+      const p = await createProduct('Banda Ia sin exigencia (test)', 'IA');
+      expect(p).toMatchObject({ toxicBand: 'IA', trackLots: false });
+      expectStatus(await ajusteIn(p.id, 2), 201);
+      expectStatus(await api.put('/api/agro/settings').set(auth(ADMIN_A)).send({ lotBands: ['IA', 'IB', 'II', 'IV'] }), 200);
     });
 
     it('quitar la banda deja el producto como uno común con lotes opcionales', async () => {
