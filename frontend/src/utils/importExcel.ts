@@ -28,11 +28,12 @@ const PRODUCT_FIELDS: { key: string; aliases: string[] }[] = [
   { key: 'proveedor',     aliases: ['proveedor', 'supplier'] },
   { key: 'descripcion',   aliases: ['descripcionlarga', 'descripcion', 'description'] },
   { key: 'notasinternas', aliases: ['codprov', 'codigoproveedor', 'notasinternas', 'internalnotes'] },
+  { key: 'banda',         aliases: ['banda', 'bandatoxicologica', 'clasetoxicologica', 'toxicband'] },
 ];
 
 const PRODUCT_CANON_ORDER = [
   'sku', 'nombre', 'costo', 'precio', 'preciousd', 'iva',
-  'unidad', 'codigobarras', 'rubro', 'superrubro', 'proveedor', 'descripcion', 'notasinternas',
+  'unidad', 'codigobarras', 'rubro', 'superrubro', 'proveedor', 'descripcion', 'notasinternas', 'banda',
 ];
 
 function csvEscape(v: unknown): string {
@@ -123,6 +124,7 @@ export async function excelFileToCsv(file: File, entity: ImportEntity): Promise<
       proveedor:     get(row, 'proveedor'),
       descripcion:   get(row, 'descripcion'),
       notasinternas: get(row, 'notasinternas'),
+      banda:         get(row, 'banda'),
     };
     out.push(PRODUCT_CANON_ORDER.map((k) => csvEscape(rec[k])).join(','));
     count++;

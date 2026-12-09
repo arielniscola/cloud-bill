@@ -215,5 +215,35 @@ describe('Módulo agroquímicos: banda toxicológica → lote obligatorio', () =
       expect(upd.body.data.toxicBand).toBeNull();
       expectStatus(await ajusteIn(strictId, 1), 201); // va a S/L, como cualquier producto con lotes
     });
+
+    it('la importación asigna la banda (fuerza lotes si exige), la quita o la deja igual', async () => {
+      expectStatus(await api.put('/api/agro/settings').set(auth(ADMIN_A)).send({ lotBands: ['IA', 'IB', 'II'] }), 200);
+      const k = `IMP-${Date.now()}`;
+      const csv = [
+        'sku,nombre,costo,precio,banda',
+        `${k}-1,Herbicida importado,10,20,Clase Ib`,
+        `${k}-2,Fungicida importado,10,20,verde`,
+        `${k}-3,Insecticida importado,10,20,rojo`,   // ambiguo (Ia o Ib) → error de fila
+        `${k}-4,Coadyuvante importado,10,20,`,
+      ].join('\n');
+      const res = await api.post('/api/products/import').set(auth(ADMIN_A)).send({ csv });
+      expectStatus(res, 200);
+      expect(res.body.data).toMatchObject({ created: 3, skipped: 1 });
+      expect(res.body.data.errors[0]).toMatchObject({ row: 4 });
+
+      const bySku = async (sku: string) => (await prisma.$queryRaw<{ id: string; toxicBand: string | null; trackLots: boolean }[]>`
+        SELECT id, "toxicBand", "trackLots" FROM products WHERE sku = ${sku} AND "companyId" = ${COMPANY_A}`)[0];
+      expect(await bySku(`${k}-1`)).toMatchObject({ toxicBand: 'IB', trackLots: true });
+      expect(await bySku(`${k}-2`)).toMatchObject({ toxicBand: 'IV', trackLots: false });
+      expect(await bySku(`${k}-4`)).toMatchObject({ toxicBand: null });
+
+      // Re-importar: vacía no toca la banda; "sin banda" la quita.
+      const again = await api.post('/api/products/import').set(auth(ADMIN_A)).send({
+        csv: ['sku,nombre,costo,precio,banda', `${k}-1,Herbicida importado,10,20,`, `${k}-2,Fungicida importado,10,20,sin banda`].join('\n'),
+      });
+      expect(again.body.data).toMatchObject({ updated: 2, skipped: 0 });
+      expect(await bySku(`${k}-1`)).toMatchObject({ toxicBand: 'IB' });
+      expect(await bySku(`${k}-2`)).toMatchObject({ toxicBand: null });
+    });
   });
 });

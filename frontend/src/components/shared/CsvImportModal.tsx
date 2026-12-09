@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Button } from '../ui';
 import importService, { type ImportResult } from '../../services/import.service';
 import { excelFileToCsv } from '../../utils/importExcel';
+import { useAgro } from '../../hooks/useAgro';
 
 // ── Templates ──────────────────────────────────────────────────────────────
 
@@ -129,9 +130,12 @@ function splitCsvLines(text: string): { header: string; dataLines: string[] } {
   return { header: lines[0] ?? '', dataLines: lines.slice(1) };
 }
 
-function downloadTemplate(entity: Entity) {
+function downloadTemplate(entity: Entity, withBand = false) {
   const t = TEMPLATES[entity];
-  const csv = [t.headers.join(','), t.example.join(',')].join('\n');
+  // Módulo agroquímicos: la plantilla de productos suma la columna "banda".
+  const headers = withBand ? [...t.headers, 'banda'] : t.headers;
+  const example = withBand ? [...t.example, 'II'] : t.example;
+  const csv = [headers.join(','), example.join(',')].join('\n');
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -150,6 +154,8 @@ export default function CsvImportModal({ entity, onClose, onSuccess }: Props) {
   const [result, setResult]         = useState<ImportResult | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const agro = useAgro();
+  const withBand = entity === 'products' && agro.enabled;
 
   const handleFile = useCallback(async (file: File) => {
     const lower = file.name.toLowerCase();
@@ -278,10 +284,16 @@ export default function CsvImportModal({ entity, onClose, onSuccess }: Props) {
             <div className="flex-1 bg-slate-50 dark:bg-slate-700/40 rounded-xl p-4 space-y-2">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Columnas del CSV</p>
               {CONDITION_HINTS[entity]}
+              {withBand && (
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-medium">banda</span> — clase toxicológica: Ia, Ib, II, III, IV (o amarillo, azul, verde).
+                  "sin banda" la quita; vacía no la cambia. Si la banda exige lote, el producto pasa a llevar stock y lotes.
+                </p>
+              )}
             </div>
             <div className="flex flex-col justify-center">
               <button
-                onClick={() => downloadTemplate(entity)}
+                onClick={() => downloadTemplate(entity, withBand)}
                 className="flex items-center gap-2 px-3 py-2 rounded-xl border border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 text-xs font-medium hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />

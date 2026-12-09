@@ -11,6 +11,9 @@ import { normalizeProvinciaName } from '../../../shared/constants/provincias';
 import { exchangeRateService } from '../../services/ExchangeRateService';
 import { IProductRepository } from '../../../domain/repositories/IProductRepository';
 import { randomUUID } from 'crypto';
+import { companyHasModule } from '../middlewares/moduleMiddleware';
+import { applyProductToxicBand } from '../../services/agroLots';
+import { parseToxicBandInput, ToxicBandCode } from '../../../shared/constants/toxicBands';
 
 type ImportError = { row: number; message: string };
 
@@ -87,6 +90,10 @@ export class ImportController {
       `;
       const dollarizedIds = new Set(dollarizedRows.map((r) => r.id));
 
+      // Módulo agroquímicos: la columna "banda" asigna la banda toxicológica
+      // (y fuerza stock + lotes si la banda exige lote). Sin el módulo se ignora.
+      const agroEnabled = await companyHasModule(companyId, 'agroquimicos');
+
       let created = 0;
       let updated = 0;
       let skipped  = 0;
@@ -154,6 +161,17 @@ export class ImportController {
         // "Cod prov" del archivo → notas internas (solo al crear, ver abajo)
         const internalNotes = pick(row, 'notasinternas', 'codprov', 'internalnotes', 'codigoproveedor') || null;
 
+        let band: ToxicBandCode | null | undefined;
+        if (agroEnabled) {
+          const rawBand = pick(row, 'banda', 'bandatoxicologica', 'clasetoxicologica', 'toxicband');
+          const parsed = parseToxicBandInput(rawBand);
+          if (parsed === 'INVALID') {
+            errors.push({ row: rowNum, message: `Banda "${rawBand}" no reconocida (usar Ia, Ib, II, III, IV o "sin banda")` });
+            skipped++; continue;
+          }
+          band = parsed;
+        }
+
         try {
           // Upsert por SKU dentro de la empresa (ver indice mas arriba)
           const skuKey = normalizeSku(sku);
@@ -182,6 +200,7 @@ export class ImportController {
               // internalNotes NO se pisa al actualizar (preserva notas cargadas en la app)
               priceContext,
             } as any);
+            if (band !== undefined) await applyProductToxicBand(existingId, band);
             updated++;
           } else {
             const createdProduct = await productRepository.create({
@@ -205,6 +224,7 @@ export class ImportController {
             // Si el archivo repite el mismo SKU mas abajo, la segunda fila tiene
             // que actualizar este producto y no chocar contra el unique.
             productIdBySku.set(skuKey, createdProduct.id);
+            if (band) await applyProductToxicBand(createdProduct.id, band);
             created++;
           }
         } catch (err: any) {

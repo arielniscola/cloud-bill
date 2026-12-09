@@ -41,3 +41,26 @@ export function parseAgroLotBands(raw: string | null | undefined): ToxicBandCode
 export function toxicBandLabel(code: string): string {
   return TOXIC_BANDS.find((b) => b.code === code)?.label ?? code;
 }
+
+/**
+ * Banda escrita a mano (importación desde Excel/CSV) → código.
+ * Acepta "Ia", "1a", "Clase Ib", "II", "2", romanos o arábigos, y los colores
+ * que no son ambiguos (amarillo, azul, verde; "rojo" puede ser Ia o Ib).
+ * - `undefined`: celda vacía o "-" → no tocar la banda del producto.
+ * - `null`: "sin banda", "ninguna", "no" → quitarla.
+ * - `'INVALID'`: no se reconoce.
+ */
+export function parseToxicBandInput(raw: string | null | undefined): ToxicBandCode | null | undefined | 'INVALID' {
+  const s = String(raw ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase().replace(/^(CLASE|BANDA)\s*/, '').replace(/[\s.\-_]/g, '');
+  if (!s) return undefined;
+  if (['SIN', 'SINBANDA', 'NINGUNA', 'NO', 'NA'].includes(s)) return null;
+  const map: Record<string, ToxicBandCode> = {
+    IA: 'IA', '1A': 'IA', IB: 'IB', '1B': 'IB',
+    II: 'II', '2': 'II', AMARILLO: 'II', AMARILLA: 'II',
+    III: 'III', '3': 'III', AZUL: 'III',
+    IV: 'IV', '4': 'IV', VERDE: 'IV',
+  };
+  return map[s] ?? 'INVALID';
+}
