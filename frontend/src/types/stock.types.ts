@@ -173,6 +173,8 @@ export interface BulkAdjustItem {
   productId: string;
   variantId?: string | null;
   newQuantity: number;
+  /** Productos con lotes: lote + vencimiento del sobrante (sin lote → S/L). */
+  lots?: { lotNumber: string; expiresAt: string | null; quantity: number }[];
 }
 
 export interface BulkAdjustDTO {

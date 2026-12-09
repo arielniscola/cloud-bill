@@ -8,6 +8,7 @@ import {
   CreateStockMovementInput,
 } from '../entities/Stock';
 import { PaginationParams, PaginatedResult } from '../../shared/types';
+import type { LotSpec } from '../../infrastructure/database/repositories/stockLots';
 
 export interface IWarehouseRepository {
   findById(id: string, companyId?: string): Promise<Warehouse | null>;
@@ -29,6 +30,8 @@ export interface BulkAdjustItem {
   productId: string;
   variantId?: string | null;
   newQuantity: number;
+  /** Productos con lotes: lote(s) del sobrante o del faltante (ver LotSpec). */
+  lots?: LotSpec[];
 }
 
 export interface IStockRepository {

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ClipboardList } from 'lucide-react';
 import { Card, Button, Select, Input } from '../../components/ui';
-import { PageHeader } from '../../components/shared';
+import { PageHeader, ToxicBandBadge } from '../../components/shared';
+import { useAgro } from '../../hooks/useAgro';
 import { stockService, warehousesService } from '../../services';
 import { formatNumber } from '../../utils/formatters';
 import type { Stock, Warehouse } from '../../types';
@@ -11,6 +12,9 @@ import type { Stock, Warehouse } from '../../types';
 interface CountRow {
   stock: Stock;
   countedQty: string; // user input
+  /** Productos con lotes, cuando sobra: a qué lote entra la diferencia. */
+  lotNumber: string;
+  expiresAt: string;
 }
 
 export default function StockPhysicalCountPage() {
@@ -21,6 +25,7 @@ export default function StockPhysicalCountPage() {
   const [reason, setReason] = useState('Conteo físico de inventario');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const agro = useAgro();
 
   useEffect(() => {
     warehousesService.getAll()
@@ -37,16 +42,22 @@ export default function StockPhysicalCountPage() {
     setIsLoading(true);
     stockService.getWarehouseStock(selectedWarehouse)
       .then((stocks) => {
-        setRows(stocks.map((s) => ({ stock: s, countedQty: String(Number(s.quantity)) })));
+        setRows(stocks.map((s) => ({ stock: s, countedQty: String(Number(s.quantity)), lotNumber: '', expiresAt: '' })));
       })
       .catch(() => toast.error('Error al cargar stock'))
       .finally(() => setIsLoading(false));
   }, [selectedWarehouse]);
 
-  const updateRow = (index: number, value: string) => {
+  const updateRow = (index: number, patch: Partial<Pick<CountRow, 'countedQty' | 'lotNumber' | 'expiresAt'>>) => {
     setRows((prev) =>
-      prev.map((r, i) => (i === index ? { ...r, countedQty: value } : r))
+      prev.map((r, i) => (i === index ? { ...r, ...patch } : r))
     );
+  };
+
+  /** Sobrante de un producto con lotes: se pide a qué lote entra. */
+  const surplusNeedsLot = (r: CountRow) => {
+    const counted = parseFloat(r.countedQty);
+    return r.stock.product?.trackLots === true && !isNaN(counted) && counted > Number(r.stock.quantity);
   };
 
   const changedRows = rows.filter((r) => {
@@ -64,10 +75,25 @@ export default function StockPhysicalCountPage() {
       return;
     }
 
-    const items = changedRows.map((r) => ({
-      productId: r.stock.productId,
-      newQuantity: parseFloat(r.countedQty),
-    }));
+    // Agroquímicos: la banda del producto puede exigir lote + vencimiento en el sobrante.
+    const missingLot = changedRows.find((r) =>
+      surplusNeedsLot(r) && agro.bandRequiresLot(r.stock.product?.toxicBand) && (!r.lotNumber.trim() || !r.expiresAt));
+    if (missingLot) {
+      toast.error(`"${missingLot.stock.product?.name}" exige lote y vencimiento para el sobrante`);
+      return;
+    }
+
+    const items = changedRows.map((r) => {
+      const newQuantity = parseFloat(r.countedQty);
+      const surplus = newQuantity - Number(r.stock.quantity);
+      return {
+        productId: r.stock.productId,
+        newQuantity,
+        ...(surplusNeedsLot(r) && r.lotNumber.trim()
+          ? { lots: [{ lotNumber: r.lotNumber.trim(), expiresAt: r.expiresAt || null, quantity: surplus }] }
+          : {}),
+      };
+    });
 
     setIsSaving(true);
     try {
@@ -153,8 +179,9 @@ export default function StockPhysicalCountPage() {
                         <div className="col-span-2 font-mono text-xs text-slate-500 dark:text-slate-400">
                           {row.stock.product?.sku}
                         </div>
-                        <div className="col-span-4 text-sm text-slate-800 dark:text-slate-200 truncate">
-                          {row.stock.product?.name}
+                        <div className="col-span-4 text-sm text-slate-800 dark:text-slate-200 truncate flex items-center gap-1.5">
+                          <ToxicBandBadge band={row.stock.product?.toxicBand} compact />
+                          <span className="truncate">{row.stock.product?.name}</span>
                         </div>
                         <div className="col-span-2 text-right text-sm text-slate-600 dark:text-slate-400">
                           {formatNumber(Number(row.stock.quantity), 0)}
@@ -165,7 +192,7 @@ export default function StockPhysicalCountPage() {
                             min="0"
                             step="1"
                             value={row.countedQty}
-                            onChange={(e) => updateRow(index, e.target.value)}
+                            onChange={(e) => updateRow(index, { countedQty: e.target.value })}
                             className={`w-full border rounded-lg px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 ${
                               hasDiff ? 'border-amber-400 bg-white dark:bg-slate-700' : 'border-slate-300 dark:border-slate-600'
                             }`}
@@ -182,6 +209,36 @@ export default function StockPhysicalCountPage() {
                             </span>
                           )}
                         </div>
+                        {surplusNeedsLot(row) && (() => {
+                          const required = agro.bandRequiresLot(row.stock.product?.toxicBand);
+                          return (
+                            <div className="col-span-12 grid grid-cols-12 gap-4 -mt-1">
+                              <div className="col-span-6 text-[11px] text-right self-center text-slate-500 dark:text-slate-400">
+                                Lote del sobrante{required ? ' (obligatorio)' : ' — vacío entra a S/L'}
+                              </div>
+                              <input
+                                aria-label="Lote del sobrante"
+                                type="text"
+                                maxLength={60}
+                                placeholder="N° de lote"
+                                value={row.lotNumber}
+                                onChange={(e) => updateRow(index, { lotNumber: e.target.value })}
+                                className={`col-span-3 border rounded-lg px-2 py-1 text-sm font-mono dark:bg-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                                  required && !row.lotNumber.trim() ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'
+                                }`}
+                              />
+                              <input
+                                aria-label="Vencimiento del sobrante"
+                                type="date"
+                                value={row.expiresAt}
+                                onChange={(e) => updateRow(index, { expiresAt: e.target.value })}
+                                className={`col-span-3 border rounded-lg px-2 py-1 text-sm dark:bg-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                                  required && !row.expiresAt ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'
+                                }`}
+                              />
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })

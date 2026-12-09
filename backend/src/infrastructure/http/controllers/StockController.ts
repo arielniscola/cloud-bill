@@ -4,6 +4,7 @@ import { container } from 'tsyringe';
 import { IStockRepository } from '../../../domain/repositories/IWarehouseRepository';
 import { IActivityLogRepository } from '../../../domain/repositories/IActivityLogRepository';
 import { NotFoundError } from '../../../shared/errors/AppError';
+import { toxicBandsOf } from '../../services/agroLots';
 
 export class StockController {
   async getStock(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -46,10 +47,15 @@ export class StockController {
       const stockRepository = container.resolve<IStockRepository>('StockRepository');
       await assertWarehouseInCompany(req.params.warehouseId, req.companyId);
       const stocks = await stockRepository.getStockByWarehouse(req.params.warehouseId);
+      // Módulo agroquímicos: la banda del producto (el conteo pide lote según ella).
+      const bands = await toxicBandsOf([...new Set(stocks.map((s) => s.productId))]);
+      const data = bands.size === 0 ? stocks : stocks.map((s: any) => (
+        s.product ? { ...s, product: { ...s.product, toxicBand: bands.get(s.productId) ?? null } } : s
+      ));
 
       res.json({
         status: 'success',
-        data: stocks,
+        data,
       });
     } catch (error) {
       next(error);

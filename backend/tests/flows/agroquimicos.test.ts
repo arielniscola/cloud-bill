@@ -178,6 +178,37 @@ describe('Módulo agroquímicos: banda toxicológica → lote obligatorio', () =
       expect(final['S/L'] ?? 0).toBe(0);
     });
 
+    it('conteo físico: el sobrante exige lote y vencimiento; el faltante sale por FEFO', async () => {
+      const p = await createProduct('Fungicida Ia conteo (test)', 'IA');
+      expectStatus(await ajusteIn(p.id, 10, { lotNumber: 'CT-1', expiresAt: day(30) }), 201);
+      const lotsOf = async () => {
+        const r = await api.get('/api/stock/lots').query({ productId: p.id, warehouseId, withStock: 'false' }).set(auth(ADMIN_A));
+        expectStatus(r, 200);
+        return Object.fromEntries(r.body.data.map((l: { lotNumber: string; quantity: number }) => [l.lotNumber, Number(l.quantity)]));
+      };
+      const count = (newQuantity: number, lots?: unknown) =>
+        api.post('/api/stock/bulk-adjust').set(auth(ADMIN_A)).send({
+          warehouseId, reason: 'Conteo (test)', items: [{ productId: p.id, newQuantity, ...(lots ? { lots } : {}) }],
+        });
+
+      const sinLote = await count(12);
+      expectStatus(sinLote, 400);
+      expect(sinLote.body.message).toMatch(/lote y vencimiento/);
+      expect(await lotsOf()).toEqual({ 'CT-1': 10 }); // no se aplicó nada
+
+      expect([200, 201]).toContain((await count(12, [{ lotNumber: 'CT-2', expiresAt: day(120), quantity: 2 }])).status);
+      expect(await lotsOf()).toEqual({ 'CT-1': 10, 'CT-2': 2 });
+
+      // Faltante: sale del que vence antes, sin pedir lote.
+      expect([200, 201]).toContain((await count(9)).status);
+      expect(await lotsOf()).toEqual({ 'CT-1': 7, 'CT-2': 2 });
+
+      // La lista por depósito trae la banda (la pantalla de conteo la usa).
+      const wh = await api.get(`/api/stock/warehouse/${warehouseId}`).set(auth(ADMIN_A));
+      const row = wh.body.data.find((s: { productId: string }) => s.productId === p.id);
+      expect(row.product).toMatchObject({ toxicBand: 'IA', trackLots: true });
+    });
+
     it('quitar la banda deja el producto como uno común con lotes opcionales', async () => {
       const upd = await api.put(`/api/products/${strictId}`).set(auth(ADMIN_A)).send({ toxicBand: null });
       expectStatus(upd, 200);

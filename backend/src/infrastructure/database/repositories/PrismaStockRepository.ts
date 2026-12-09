@@ -87,6 +87,7 @@ export class PrismaStockRepository implements IStockRepository {
       SELECT
         s.*,
         p.id    AS "p_id", p.sku AS "p_sku", p.name AS "p_name", p.cost AS "p_cost",
+        p."trackLots" AS "p_trackLots",
         p."rubroId" AS "p_rubroId", p."brandId" AS "p_brandId",
         c.name  AS "cat_name", b.name AS "brand_name",
         v.id    AS "v_id", v.sku AS "v_sku", v.name AS "v_name", v.attributes AS "v_attributes",
@@ -111,6 +112,7 @@ export class PrismaStockRepository implements IStockRepository {
       product: r.p_id ? {
         id: r.p_id, sku: r.p_sku, name: r.p_name,
         cost: new Decimal(r.p_cost ?? 0),
+        trackLots: r.p_trackLots === true,
         rubro: r.cat_name ? { name: r.cat_name } : null,
         brand: r.brand_name ? { name: r.brand_name } : null,
       } : null,
@@ -479,6 +481,7 @@ export class PrismaStockRepository implements IStockRepository {
           quantity: diff.abs().toNumber(),
           reason,
           userId,
+          lots: item.lots?.length ? item.lots : undefined,
         });
       }
     });

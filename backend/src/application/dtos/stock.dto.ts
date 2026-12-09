@@ -80,6 +80,9 @@ export const bulkAdjustSchema = z.object({
     z.object({
       productId: z.string().uuid(),
       newQuantity: z.number().min(0, 'La cantidad no puede ser negativa'),
+      // Productos con lotes: a qué lote entra el sobrante (lote + vencimiento)
+      // o de cuál sale el faltante. Sin lotes: sobrante a S/L, faltante FEFO.
+      lots: lotSpecsSchema,
     })
   ).min(1, 'Se requiere al menos un ítem'),
   reason: z.string().min(1, 'El motivo es requerido'),
