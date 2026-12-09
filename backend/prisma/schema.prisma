@@ -244,6 +244,7 @@ model Product {
   imageKey       String? // Key del objeto en el bucket, necesaria para borrarlo
   trackStock     Boolean    @default(true) // false = producto no inventariado (servicios): no genera/valida stock
   trackLots      Boolean    @default(false) // true = el stock se lleva por lote + vencimiento (ver StockLot)
+  toxicBand      String? // módulo agroquimicos: banda SENASA IA|IB|II|III|IV (migr. 20261209120000)
   lots           StockLot[]
   priceUpdatedAt DateTime? // Última vez que se actualizó price, cost o salePriceUSD
   // Contexto del cambio de precio para el trigger de product_price_history (tabla raw);
@@ -1256,6 +1257,7 @@ model Company {
   isActive       Boolean  @default(true)
   logoUrl        String?
   enabledModules String   @default("ALL") // "ALL" or comma-separated: "ventas,catalogo,compras,finanzas"
+  agroLotBands   String? // módulo agroquimicos: CSV de bandas que exigen lote + vto; null = todas
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

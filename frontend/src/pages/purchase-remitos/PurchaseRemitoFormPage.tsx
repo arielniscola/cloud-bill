@@ -3,9 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Plus, Trash2, Package } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Select } from '../../components/ui';
-import { SupplierSearchSelect, PageHeader, ProductSearchSelect } from '../../components/shared';
+import { SupplierSearchSelect, PageHeader, ProductSearchSelect, ToxicBandBadge } from '../../components/shared';
 import { purchaseRemitosService, suppliersService, warehousesService, productsService, purchaseInvoicesService } from '../../services';
 import { usePermissions } from '../../hooks/usePermissions';
+import { useAgro } from '../../hooks/useAgro';
 import type { CreatePurchaseRemitoItemDTO, Supplier, Warehouse, Product, PurchaseInvoice, PurchaseRemito } from '../../types';
 
 // Límite por línea de la factura: cuánto trae la FC y cuánto ya se recibió en remitos previos.
@@ -30,6 +31,7 @@ export default function PurchaseRemitoFormPage() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products,   setProducts]   = useState<Product[]>([]);
   const [isSaving,   setIsSaving]   = useState(false);
+  const agro = useAgro();
 
   const [form, setForm] = useState({
     supplierId:  '',
@@ -105,6 +107,7 @@ export default function PurchaseRemitoFormPage() {
                 quantity: pending,
                 unitPrice: Number(invItem?.unitPrice ?? 0),
                 trackLots: match?.trackLots === true,
+                toxicBand: match?.toxicBand ?? null,
               };
             })
             .filter((it) => it.quantity > 0);
@@ -130,8 +133,8 @@ export default function PurchaseRemitoFormPage() {
       prev.map((item, i) =>
         i === index
           ? product
-            ? { ...item, productId, description: product.name, unitPrice: product.cost, trackLots: product.trackLots === true, lotNumber: null, expiresAt: null }
-            : { ...item, productId: null, trackLots: false, lotNumber: null, expiresAt: null }
+            ? { ...item, productId, description: product.name, unitPrice: product.cost, trackLots: product.trackLots === true, toxicBand: product.toxicBand ?? null, lotNumber: null, expiresAt: null }
+            : { ...item, productId: null, trackLots: false, toxicBand: null, lotNumber: null, expiresAt: null }
           : item
       )
     );
@@ -176,14 +179,20 @@ export default function PurchaseRemitoFormPage() {
     }
     const invoiceError = validateAgainstInvoice();
     if (invoiceError) { toast.error(invoiceError); return; }
+    // Agroquímicos: las bandas que exigen lote no pueden entrar sin lote ni vencimiento.
+    const missingLot = items.find((i) => agro.bandRequiresLot(i.toxicBand) && (!i.lotNumber?.trim() || !i.expiresAt));
+    if (missingLot) {
+      toast.error(`"${missingLot.description}" exige lote y vencimiento por su banda toxicológica`);
+      return;
+    }
 
     setIsSaving(true);
     try {
       const remito = await purchaseRemitosService.create({
         ...form,
-        items: items.map(({ trackLots, lotNumber, expiresAt, ...rest }) => ({
+        items: items.map(({ trackLots, toxicBand, lotNumber, expiresAt, ...rest }) => ({
           ...rest,
-          ...(trackLots && lotNumber?.trim() ? { lotNumber: lotNumber.trim(), expiresAt: expiresAt || null } : {}),
+          ...((trackLots || agro.bandRequiresLot(toxicBand)) && lotNumber?.trim() ? { lotNumber: lotNumber.trim(), expiresAt: expiresAt || null } : {}),
         })),
       });
       // Si viene de una factura, vincular el remito a esa factura (trazabilidad)
@@ -275,7 +284,7 @@ export default function PurchaseRemitoFormPage() {
                           serverSearch
                           searchParams={{ isActive: true }}
                         />
-                        {item.trackLots && (
+                        {(item.trackLots || agro.bandRequiresLot(item.toxicBand)) && (
                           <div className="mt-2 grid grid-cols-2 gap-2">
                             <div>
                               <label htmlFor={`lot-${index}`} className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">Lote</label>
@@ -299,7 +308,14 @@ export default function PurchaseRemitoFormPage() {
                                 className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                             </div>
-                            {!item.lotNumber?.trim() && (
+                            {agro.bandRequiresLot(item.toxicBand) ? (
+                              (!item.lotNumber?.trim() || !item.expiresAt) && (
+                                <p className="col-span-2 text-[11px] text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                                  <ToxicBandBadge band={item.toxicBand} compact />
+                                  Lote y vencimiento obligatorios por su banda toxicológica.
+                                </p>
+                              )
+                            ) : !item.lotNumber?.trim() && (
                               <p className="col-span-2 text-[11px] text-amber-600 dark:text-amber-400">Sin lote: entra al stock como «S/L».</p>
                             )}
                           </div>

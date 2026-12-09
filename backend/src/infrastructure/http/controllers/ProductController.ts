@@ -12,6 +12,8 @@ import {
 import { ProductCustomFieldValueInput } from '../../../domain/entities/ProductCustomField';
 import prisma from '../../database/prisma';
 import { reconcileLots } from '../../database/repositories/stockLots';
+import { applyProductToxicBand } from '../../services/agroLots';
+import { companyHasModule } from '../middlewares/moduleMiddleware';
 import { getStorageService } from '../../storage';
 import { exchangeRateService } from '../../services/ExchangeRateService';
 import { Prisma } from '@prisma/client';
@@ -118,6 +120,11 @@ export class ProductController {
         isActive: req.body.isActive ?? true,
         priceContext: { source: 'CREATE', userId: req.user?.userId },
       } as any);
+
+      if (req.body.toxicBand && req.companyId && await companyHasModule(req.companyId, 'agroquimicos')) {
+        await applyProductToxicBand(product.id, req.body.toxicBand);
+        Object.assign(product, await productRepository.findById(product.id, req.companyId));
+      }
 
       const customFields = parseCustomFieldsPayload(req.body);
       if (customFields && customFields.length > 0 && req.companyId) {
@@ -232,6 +239,12 @@ export class ProductController {
       // reactivan, los lotes se vuelven a cuadrar con el stock actual).
       if (req.body.trackLots === true && !(existingProduct as any).trackLots) {
         await prisma.$transaction((tx) => reconcileLots(tx, product.id));
+      }
+
+      // Agroquímicos: la banda puede forzar stock + lotes (eso también cuadra los lotes).
+      if (req.body.toxicBand !== undefined && req.companyId && await companyHasModule(req.companyId, 'agroquimicos')) {
+        await applyProductToxicBand(product.id, req.body.toxicBand ?? null);
+        Object.assign(product, await productRepository.findById(product.id, req.companyId));
       }
 
       const customFields = parseCustomFieldsPayload(req.body);

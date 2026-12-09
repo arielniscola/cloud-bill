@@ -19,7 +19,7 @@ export interface Company {
   invoicesThisMonth?: number;
 }
 
-export const ALL_MODULE_KEYS = ['ventas', 'catalogo', 'compras', 'finanzas', 'variantes', 'imagenes'] as const;
+export const ALL_MODULE_KEYS = ['ventas', 'catalogo', 'compras', 'finanzas', 'variantes', 'imagenes', 'agroquimicos'] as const;
 export type ModuleKey = typeof ALL_MODULE_KEYS[number];
 
 /**
@@ -29,7 +29,7 @@ export type ModuleKey = typeof ALL_MODULE_KEYS[number];
  * `imagenes` está acá porque consume storage facturable: las empresas ya
  * existentes tienen 'ALL' y no corresponde prendérselo a todas de golpe.
  */
-export const OPT_IN_MODULE_KEYS: ModuleKey[] = ['imagenes'];
+export const OPT_IN_MODULE_KEYS: ModuleKey[] = ['imagenes', 'agroquimicos'];
 
 /** Regla única de "¿este módulo está activo?" — usarla en vez de includes('ALL'). */
 export function moduleIsEnabled(enabledModules: string[] | undefined, key: string): boolean {
@@ -45,6 +45,7 @@ export const MODULE_LABELS: Record<ModuleKey, { label: string; description: stri
   finanzas:  { label: 'Finanzas',  description: 'Cajas, banco de cheques, libro IVA, reportes' },
   variantes: { label: 'Variantes', description: 'Permite variantes de producto por talle, color u otros atributos (ej. tienda de ropa)' },
   imagenes:  { label: 'Imágenes',  description: 'Foto por producto en el catálogo. Consume almacenamiento — se activa a pedido del cliente' },
+  agroquimicos: { label: 'Agroquímicos', description: 'Banda toxicológica SENASA por producto; las bandas elegidas exigen lote y vencimiento al ingresar stock' },
 };
 
 export interface CreateCompanyDTO {

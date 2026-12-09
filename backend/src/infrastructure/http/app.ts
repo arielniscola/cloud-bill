@@ -42,6 +42,7 @@ import { reportsRoutes } from './routes/reportsRoutes';
 import { mpRoutes } from './routes/mpRoutes';
 import { cardRoutes } from './routes/cardRoutes';
 import { bancoRoutes } from './routes/bancoRoutes';
+import { agroRoutes } from './routes/agroRoutes';
 import { provinciaRoutes } from './routes/provinciaRoutes';
 import { localidadRoutes } from './routes/localidadRoutes';
 import { chequeraRoutes } from './routes/chequeraRoutes';
@@ -166,6 +167,7 @@ export function createApp(): Application {
   app.use('/api/mercadopago', mpRoutes);
   app.use('/api/cards', cardRoutes);
   app.use('/api/bancos', bancoRoutes);
+  app.use('/api/agro', agroRoutes);
   app.use('/api/provincias', provinciaRoutes);
   app.use('/api/localidades', localidadRoutes);
   app.use('/api/chequeras', chequeraRoutes);

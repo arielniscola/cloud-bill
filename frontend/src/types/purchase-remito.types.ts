@@ -61,6 +61,8 @@ export interface CreatePurchaseRemitoItemDTO {
   expiresAt?:   string | null;
   /** Solo de la pantalla: el producto maneja lotes. No viaja al backend. */
   trackLots?:   boolean;
+  /** Solo de la pantalla: banda toxicológica (módulo agroquímicos). No viaja al backend. */
+  toxicBand?:   string | null;
 }
 
 export interface CreatePurchaseRemitoDTO {

@@ -9,7 +9,7 @@ import {
   Power, Barcode, Boxes,
 } from 'lucide-react';
 import { Button, Input, Select, Textarea, Card } from '../../components/ui';
-import { SupplierSearchSelect, PageHeader } from '../../components/shared';
+import { SupplierSearchSelect, PageHeader, ToxicBandBadge } from '../../components/shared';
 import {
   productsService,
   rubrosService,
@@ -26,6 +26,8 @@ import ProductVariantsSection from './ProductVariantsSection';
 import ProductImageSection from './ProductImageSection';
 import ProductPriceHistorySection from './ProductPriceHistorySection';
 import { usePermissions } from '../../hooks/usePermissions';
+import { useAgro } from '../../hooks/useAgro';
+import { TOXIC_BANDS } from '../../types/agro.types';
 import { useExchangeRate } from '../../hooks/useExchangeRate';
 
 // ── Constants ────────────────────────────────────────────────────
@@ -65,6 +67,7 @@ const productSchema = z.object({
   taxRate: z.coerce.number().min(0).max(100).default(21),
   trackStock: z.boolean(),
   trackLots: z.boolean().optional(),
+  toxicBand: z.string().nullable().optional(),
   isActive: z.boolean(),
 });
 
@@ -257,6 +260,47 @@ function TrackStockToggle({ checked, onChange }: { checked: boolean; onChange: (
   );
 }
 
+function ToxicBandSelector({
+  value, onChange, requiresLot,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+  requiresLot: (band: string) => boolean;
+}) {
+  return (
+    <div>
+      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Banda toxicológica (SENASA)</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => onChange(null)}
+          className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+            !value
+              ? 'border-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
+              : 'border-slate-200 dark:border-slate-600 text-slate-500 hover:border-slate-300'
+          }`}
+        >
+          Sin banda
+        </button>
+        {TOXIC_BANDS.map((b) => (
+          <button
+            key={b.code}
+            type="button"
+            title={b.description}
+            onClick={() => onChange(b.code)}
+            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border-2 transition-all ${
+              value === b.code ? 'border-slate-800 dark:border-white shadow-sm' : 'border-transparent opacity-70 hover:opacity-100'
+            }`}
+          >
+            <ToxicBandBadge band={b.code} />
+            {requiresLot(b.code) && <span className="text-[10px] text-slate-500 dark:text-slate-400">lote obl.</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function TrackLotsToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
@@ -369,6 +413,9 @@ export default function ProductFormPage() {
   const isActiveVal = watch('isActive');
   const trackStockVal = watch('trackStock');
   const trackLotsVal = watch('trackLots');
+  const toxicBandVal = watch('toxicBand');
+  const agro = useAgro();
+  const strictBand = agro.bandRequiresLot(toxicBandVal);
 
   // Costo en USD: costo en pesos = USD × cotización. La cotización se propone
   // con el dólar del día pero es editable; editar el costo en pesos recalcula
@@ -474,6 +521,7 @@ export default function ProductFormPage() {
         setValue('taxRate',       p.taxRate);
         setValue('trackStock',    p.trackStock ?? true);
         setValue('trackLots',     p.trackLots === true);
+        setValue('toxicBand',     p.toxicBand ?? null);
         setValue('isActive',      p.isActive);
         setImageUrl(p.imageUrl ?? null);
         if (p.customFieldValues && p.customFieldValues.length > 0) {
@@ -528,8 +576,10 @@ export default function ProductFormPage() {
         costUSD:       data.costUSD       != null && data.costUSD > 0 ? data.costUSD : null,
         costUsdRate:   data.costUSD != null && data.costUSD > 0 && data.costUsdRate != null && data.costUsdRate > 0
           ? data.costUsdRate : null,
-        // Sin inventario no hay lotes.
-        trackLots:     data.trackStock ? data.trackLots === true : false,
+        // Sin inventario no hay lotes. Una banda que exige lote fuerza las dos cosas.
+        trackStock:    strictBand ? true : data.trackStock,
+        trackLots:     strictBand ? true : data.trackStock ? data.trackLots === true : false,
+        ...(agro.enabled ? { toxicBand: data.toxicBand || null } : {}),
         customFields:  customFieldsPayload,
       };
       if (isEditing) {
@@ -863,7 +913,26 @@ export default function ProductFormPage() {
                 <PricePreview cost={Number(cost)} price={Number(price)} taxRate={Number(taxRate)} />
               </div>
 
+              {/* ── Banda toxicológica (módulo agroquímicos) ── */}
+              {agro.enabled && (
+                <ToxicBandSelector
+                  value={toxicBandVal ?? null}
+                  onChange={(v) => setValue('toxicBand', v, { shouldDirty: true })}
+                  requiresLot={agro.bandRequiresLot}
+                />
+              )}
+
               {/* ── Inventario ── */}
+              {strictBand ? (
+                <div className="flex items-start gap-3 p-4 rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
+                  <Layers className="w-4 h-4 mt-0.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                  <p className="text-xs text-amber-800 dark:text-amber-300 leading-snug">
+                    La banda elegida exige lote y vencimiento: el producto controla stock y maneja lotes, y cada
+                    ingreso tiene que traer número de lote y vencimiento. El stock que ya tenga queda en el lote S/L.
+                  </p>
+                </div>
+              ) : (
+              <>
               <TrackStockToggle
                 checked={trackStockVal}
                 onChange={(v) => setValue('trackStock', v)}
@@ -873,6 +942,8 @@ export default function ProductFormPage() {
                   checked={trackLotsVal === true}
                   onChange={(v) => setValue('trackLots', v)}
                 />
+              )}
+              </>
               )}
 
               {/* ── Estado ── */}

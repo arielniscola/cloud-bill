@@ -30,6 +30,7 @@ export interface Product {
   trackStock: boolean;
   /** El stock se lleva por lote + vencimiento (solo si trackStock). */
   trackLots?: boolean;
+  toxicBand?: string | null; // módulo agroquímicos: banda SENASA
   /** URL pública de la imagen — módulo "imagenes". null si no tiene. */
   imageUrl?: string | null;
   priceUpdatedAt: string | null;
@@ -64,6 +65,7 @@ export interface CreateProductDTO {
   taxRate?: number;
   trackStock?: boolean;
   trackLots?: boolean;
+  toxicBand?: string | null; // módulo agroquímicos: banda SENASA
   isActive?: boolean;
   customFields?: ProductCustomFieldValueDTO[];
 }

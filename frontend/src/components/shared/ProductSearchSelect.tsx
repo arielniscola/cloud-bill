@@ -8,6 +8,7 @@ import { searchProductsOffline } from '../../lib/offline/adapters';
 import { getProductLocal } from '../../lib/offline/catalogCache';
 import { toProduct } from '../../lib/offline/adapters';
 import type { Product, ProductFilters } from '../../types';
+import ToxicBandBadge from './ToxicBandBadge';
 
 export interface ProductSearchSelectProps {
   products: Product[];
@@ -410,6 +411,7 @@ export default function ProductSearchSelect({
                     </span>
                     <div className="flex-1 min-w-0">
                       <p title={p.name} className={`text-sm font-medium break-words leading-tight ${isSelected ? 'text-primary-700 dark:text-primary-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                        <ToxicBandBadge band={p.toxicBand} compact className="mr-1.5" />
                         {p.name}
                       </p>
                       {(p.brand || p.rubro) && (
@@ -474,6 +476,7 @@ export default function ProductSearchSelect({
               <span className="font-mono text-[11px] font-semibold bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 border border-primary-100 dark:border-primary-800 px-1.5 py-0.5 rounded flex-shrink-0">
                 {selected.sku}
               </span>
+              <ToxicBandBadge band={selected.toxicBand} compact />
               <span title={selected.name} className="flex-1 truncate text-slate-900 dark:text-slate-200 font-medium">
                 {selected.name}
               </span>

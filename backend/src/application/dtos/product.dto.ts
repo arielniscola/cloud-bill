@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TOXIC_BAND_CODES } from '../../shared/constants/toxicBands';
 
 export const createProductSchema = z.object({
   sku: z.string().min(1, 'SKU is required'),
@@ -21,6 +22,8 @@ export const createProductSchema = z.object({
   trackStock: z.boolean().default(true),
   // Sin default: en el update parcial un default lo apagaría en cada edición.
   trackLots: z.boolean().optional(),
+  // Módulo agroquimicos: banda SENASA (null la quita). Se ignora sin el módulo.
+  toxicBand: z.enum(TOXIC_BAND_CODES).optional().nullable(),
   isActive: z.boolean().default(true),
 });
 

@@ -8,6 +8,7 @@ import { NotFoundError, AppError } from '../../../shared/errors/AppError';
 import prisma from '../../database/prisma';
 import { recordPurchaseCreated } from '../../services/AccountingService';
 import { allocateDocumentNumber } from '../../database/DocumentSequence';
+import { assertNoStrictProducts } from '../../services/agroLots';
 
 export class PurchaseController {
   async findAll(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -62,6 +63,12 @@ export class PurchaseController {
       const isNC = type.startsWith('NOTA_CREDITO');
       const isND = type.startsWith('NOTA_DEBITO');
       const docLabel = isNC ? 'Nota de Crédito' : isND ? 'Nota de Débito' : 'Compra';
+
+      // Agroquímicos: la compra directa ingresa stock sin lote. Si algún producto
+      // exige lote + vencimiento, se rechaza antes de numerar nada.
+      if (req.body.warehouseId && !isNC && !isND && Array.isArray(req.body.items)) {
+        await assertNoStrictProducts(req.body.items.map((i: any) => i?.productId).filter(Boolean));
+      }
 
       // Un prefijo (y una correlatividad) por tipo de documento.
       const docType = isNC ? 'PURCHASE_NCC' : isND ? 'PURCHASE_NDC' : 'PURCHASE_COMP';

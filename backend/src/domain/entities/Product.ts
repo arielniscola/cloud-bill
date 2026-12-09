@@ -29,6 +29,7 @@ export interface Product {
   trackStock?: boolean;
   /** Stock por lote + vencimiento (solo si trackStock). */
   trackLots?: boolean;
+  toxicBand?: string | null; // módulo agroquimicos: banda SENASA
   priceUpdatedAt?: Date | null;
   isActive: boolean;
   createdAt: Date;

@@ -2,6 +2,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { randomUUID } from 'crypto';
 import { AppError } from '../../../shared/errors/AppError';
+import { strictLotBand, strictLotMessage } from '../../services/agroLots';
 
 // Lotes y vencimientos. Todo por SQL crudo: el cliente Prisma puede no conocer
 // las tablas nuevas (lock del engine en Windows con el server corriendo).
@@ -223,6 +224,21 @@ export async function applyLotMovement(
       );
     }
   } else {
+    // Módulo agroquímicos: un producto de banda que exige lote no puede
+    // ingresar sin número de lote ni vencimiento, ni caer al lote S/L.
+    // Las devoluciones de venta (RETURN) quedan afuera por ahora: vuelven a S/L.
+    const strictBand = data.type === 'RETURN' ? null : await strictLotBand(tx, data.productId);
+    if (strictBand) {
+      for (const spec of requested) {
+        const lot = spec.lotId ? byId.get(spec.lotId) : undefined;
+        const number = (lot?.lotNumber ?? spec.lotNumber ?? '').trim();
+        const expires = lot ? lot.expiresAt : toDateOnly(spec.expiresAt);
+        if (!number || number === NO_LOT_NUMBER || !expires) {
+          throw new AppError(strictLotMessage(data.productName, strictBand), 400);
+        }
+      }
+    }
+
     for (const spec of requested) {
       const lot = spec.lotId && byId.get(spec.lotId)
         ? byId.get(spec.lotId)!
@@ -245,6 +261,7 @@ export async function applyLotMovement(
     }
 
     if (remaining.greaterThan(0)) {
+      if (strictBand) throw new AppError(strictLotMessage(data.productName, strictBand), 400);
       add(await findOrCreateLot(tx, key, NO_LOT_NUMBER, null), remaining);
     }
   }

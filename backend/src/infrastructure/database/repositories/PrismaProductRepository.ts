@@ -4,6 +4,7 @@ import { IProductRepository, ProductFilters } from '../../../domain/repositories
 import { Product, CreateProductInput, UpdateProductInput } from '../../../domain/entities/Product';
 import { PaginationParams, PaginatedResult } from '../../../shared/types';
 import prisma from '../prisma';
+import { toxicBandsOf } from '../../services/agroLots';
 
 type RawProductInfo = {
   id: string;
@@ -50,10 +51,12 @@ export class PrismaProductRepository implements IProductRepository {
       WHERE p.id IN (${Prisma.join(items.map((i) => i.id))})
     `;
     const map = new Map(rows.map((r) => [r.id, r]));
+    const bands = await toxicBandsOf(items.map((i) => i.id));
     return items.map((item) => {
       const info = map.get(item.id);
       return {
         ...item,
+        toxicBand: bands.get(item.id) ?? null,
         supplierId: info?.supplierId ?? null,
         supplier: info?.supplierId ? { id: info.supplierId, name: info.supplierName ?? '' } : undefined,
         imageUrl: info?.imageUrl ?? null,

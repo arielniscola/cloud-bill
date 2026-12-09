@@ -8,7 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 import { Button, Card, Modal } from '../../components/ui';
-import { PageHeader, SearchInput, ConfirmDialog, CsvImportModal, Pagination } from '../../components/shared';
+import { PageHeader, SearchInput, ConfirmDialog, CsvImportModal, Pagination, ToxicBandBadge } from '../../components/shared';
 import { productsService, rubrosService, brandsService, suppliersService, stockService } from '../../services';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
 import { DEFAULT_PAGE_SIZE } from '../../utils/constants';
@@ -538,6 +538,7 @@ function DetailPanel({
               </span>
             </div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">{product.name}</h2>
+            {product.toxicBand && <ToxicBandBadge band={product.toxicBand} className="mt-1" />}
             {product.rubro && (
               <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{product.rubro.name}</p>
             )}
@@ -1153,10 +1154,11 @@ export default function ProductsPage() {
                         )}
                       </div>
                       <p className={clsx(
-                        'text-sm font-medium truncate leading-tight',
+                        'text-sm font-medium truncate leading-tight flex items-center gap-1.5',
                         p.isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
                       )}>
-                        {p.name}
+                        <ToxicBandBadge band={p.toxicBand} compact />
+                        <span className="truncate">{p.name}</span>
                       </p>
                       <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate leading-none">
                         {[p.rubro?.name, p.supplier?.name].filter(Boolean).join(' · ') || '—'}

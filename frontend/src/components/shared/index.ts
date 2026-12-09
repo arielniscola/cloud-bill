@@ -95,3 +95,4 @@ export { MonthlyBarChart } from './MonthlyBarChart';
 export type { MonthlyMeasure } from './MonthlyBarChart';
 export { default as SubmitSplitButton } from './SubmitSplitButton';
 export type { SubmitSplitOption, SubmitSplitButtonProps } from './SubmitSplitButton';
+export { default as ToxicBandBadge } from './ToxicBandBadge';

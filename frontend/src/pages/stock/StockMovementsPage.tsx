@@ -12,6 +12,7 @@ import { formatNumber } from '../../utils/formatters';
 import { STOCK_MOVEMENT_OPTIONS, DEFAULT_PAGE_SIZE } from '../../utils/constants';
 import type { StockMovement, Product, Warehouse, StockMovementType, ItemLotDTO } from '../../types';
 import LotPicker from '../../components/shared/LotPicker';
+import { useAgro } from '../../hooks/useAgro';
 
 // ── Movement type config ─────────────────────────────────────────
 type MovementCfg = { label: string; sign: '+' | '−'; className: string };
@@ -84,6 +85,7 @@ export default function StockMovementsPage() {
   const [isLoading,  setIsLoading]  = useState(true);
   const [isModalOpen,setIsModalOpen]= useState(false);
   const [isSaving,   setIsSaving]   = useState(false);
+  const agro = useAgro();
   const [page,  setPage]  = useState(1);
   const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   const [total, setTotal] = useState(0);
@@ -156,8 +158,14 @@ export default function StockMovementsPage() {
 
   const movTracksLots = movProduct?.id === productId && movProduct.trackLots === true;
   const movIsIn = !!IS_IN[type as StockMovementType];
+  // Agroquímicos: la banda del producto exige lote + vencimiento al ingresar.
+  const movLotRequired = movTracksLots && movIsIn && agro.bandRequiresLot(movProduct?.toxicBand);
 
   const onSubmit = async (data: MovementFormData) => {
+    if (movLotRequired && (!lotNumber.trim() || !lotExpires)) {
+      toast.error('Por su banda toxicológica, este producto exige lote y vencimiento');
+      return;
+    }
     setIsSaving(true);
     try {
       const lots = !movTracksLots
@@ -423,7 +431,7 @@ export default function StockMovementsPage() {
             <div className="grid grid-cols-2 gap-3">
               <Input
                 label="Lote"
-                placeholder="N° de lote (vacío = S/L)"
+                placeholder={movLotRequired ? 'N° de lote (obligatorio)' : 'N° de lote (vacío = S/L)'}
                 value={lotNumber}
                 onChange={(e) => setLotNumber(e.target.value)}
                 maxLength={60}

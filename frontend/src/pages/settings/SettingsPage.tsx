@@ -12,6 +12,7 @@ import AfipSettingsCard from './AfipSettingsCard';
 import SmtpSettingsCard from './SmtpSettingsCard';
 import BudgetSettingsCard from './BudgetSettingsCard';
 import StockSettingsCard from './StockSettingsCard';
+import AgroSettingsCard from './AgroSettingsCard';
 import PriceSettingsCard from './PriceSettingsCard';
 import TimeSurchargeSettingsCard from './TimeSurchargeSettingsCard';
 import PrintSettingsCard from './PrintSettingsCard';
@@ -212,11 +213,13 @@ function DarkModeCard() {
 
 // ── Main page ──────────────────────────────────────────────────────
 export default function SettingsPage() {
-  const { isSuperAdmin, isOwner } = usePermissions();
+  const { isSuperAdmin, isOwner, canUseModule } = usePermissions();
   const { hasFeature } = useFeatures();
   const TABS = ALL_TABS.filter(t => {
     if (t.superAdminOnly && !isSuperAdmin) return false;
     if (t.ownerOnly && !isOwner) return false;
+    // La pestaña Stock también aloja la config de agroquímicos (módulo, no plan).
+    if (t.id === 'stock' && canUseModule('agroquimicos')) return true;
     if (t.featureKey && !hasFeature(t.featureKey)) return false;
     return true;
   });
@@ -294,8 +297,9 @@ export default function SettingsPage() {
       )}
 
       {activeTab === 'stock' && (
-        <div className="max-w-4xl">
-          <StockSettingsCard />
+        <div className="max-w-4xl space-y-6">
+          {hasFeature('stock_intelligence') && <StockSettingsCard />}
+          {canUseModule('agroquimicos') && <AgroSettingsCard />}
         </div>
       )}
 

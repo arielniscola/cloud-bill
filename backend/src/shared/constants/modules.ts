@@ -11,6 +11,7 @@ export const MODULE_KEYS = [
   'finanzas',
   'variantes',
   'imagenes',
+  'agroquimicos',
 ] as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[number];
@@ -22,8 +23,11 @@ export type ModuleKey = (typeof MODULE_KEYS)[number];
  * existentes tienen enabledModules = 'ALL', así que sin esta lista el módulo
  * quedaría prendido para todas de golpe y podríamos pagar el bucket de
  * clientes que nunca lo pidieron.
+ *
+ * `agroquimicos` es una vertical (bandas toxicológicas, lote obligatorio):
+ * solo para las empresas del rubro.
  */
-export const OPT_IN_MODULE_KEYS: ModuleKey[] = ['imagenes'];
+export const OPT_IN_MODULE_KEYS: ModuleKey[] = ['imagenes', 'agroquimicos'];
 
 /** Parsea el valor crudo de la columna a la lista de módulos activos. */
 export function parseEnabledModules(raw: string | null | undefined): string[] {
