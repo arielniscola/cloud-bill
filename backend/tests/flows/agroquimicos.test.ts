@@ -138,6 +138,46 @@ describe('Módulo agroquímicos: banda toxicológica → lote obligatorio', () =
       expectStatus(await ajusteIn(freeId, 1), 400);
     });
 
+    it('la NC con origen devuelve la mercadería a los lotes que entregó la factura', async () => {
+      const p = await createProduct('Insecticida Ia NC (test)', 'IA');
+      expectStatus(await ajusteIn(p.id, 5, { lotNumber: 'NC-CERCA', expiresAt: day(10) }), 201);
+      expectStatus(await ajusteIn(p.id, 5, { lotNumber: 'NC-LEJOS', expiresAt: day(90) }), 201);
+      const lotsOf = async () => {
+        const r = await api.get('/api/stock/lots').query({ productId: p.id, warehouseId, withStock: 'false' }).set(auth(ADMIN_A));
+        expectStatus(r, 200);
+        return Object.fromEntries(r.body.data.map((l: { lotNumber: string; quantity: number }) => [l.lotNumber, Number(l.quantity)]));
+      };
+      const lejosId = (await api.get('/api/stock/lots').query({ productId: p.id, warehouseId, withStock: 'false' }).set(auth(ADMIN_A)))
+        .body.data.find((l: { lotNumber: string }) => l.lotNumber === 'NC-LEJOS').id;
+
+      const customer = await api.post('/api/customers').set(auth(ADMIN_A)).send({ name: 'Cliente agro NC (test)', saleCondition: 'CUENTA_CORRIENTE' });
+      expectStatus(customer, 201);
+      const emit = async (body: Record<string, unknown>, quantity: number, lots?: unknown) => {
+        const created = await api.post('/api/invoices').set(auth(ADMIN_A)).send({
+          type: 'FACTURA_B', customerId: customer.body.data.id, saleCondition: 'CUENTA_CORRIENTE', ...body,
+          items: [{ productId: p.id, quantity, unitPrice: 100, taxRate: 21, ...(lots ? { lots } : {}) }],
+        });
+        expectStatus(created, 201);
+        expectStatus(await api.patch(`/api/invoices/${created.body.data.id}/status`).set(auth(ADMIN_A)).send({ status: 'ISSUED' }), 200);
+        return created.body.data as { id: string };
+      };
+
+      // La factura saca 4 del lote elegido (el que vence más lejos).
+      const inv = await emit({}, 4, [{ lotId: lejosId, quantity: 4 }]);
+      expect(await lotsOf()).toMatchObject({ 'NC-CERCA': 5, 'NC-LEJOS': 1 });
+
+      // NC por 3: vuelve a NC-LEJOS, no a S/L ni al lote FEFO.
+      await emit({ type: 'NOTA_CREDITO_B', originInvoiceId: inv.id }, 3);
+      expect(await lotsOf()).toMatchObject({ 'NC-CERCA': 5, 'NC-LEJOS': 4 });
+
+      // Otra NC por la unidad restante: descuenta lo que ya devolvió la primera
+      // y vuelve al mismo lote. Nada cae en S/L.
+      await emit({ type: 'NOTA_CREDITO_B', originInvoiceId: inv.id }, 1);
+      const final = await lotsOf();
+      expect(final).toMatchObject({ 'NC-CERCA': 5, 'NC-LEJOS': 5 });
+      expect(final['S/L'] ?? 0).toBe(0);
+    });
+
     it('quitar la banda deja el producto como uno común con lotes opcionales', async () => {
       const upd = await api.put(`/api/products/${strictId}`).set(auth(ADMIN_A)).send({ toxicBand: null });
       expectStatus(upd, 200);

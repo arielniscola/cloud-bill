@@ -8,6 +8,7 @@ import { resolveSaleWarehouse } from '../../shared/utils/saleWarehouse';
 import { effectiveSaleCondition } from '../../shared/utils/paymentTerms';
 import { AppError } from '../../shared/errors/AppError';
 import { addCustomerMovement } from './customerAccountMovements';
+import { lotsDeliveredByReference, type LotSpec } from '../database/repositories/stockLots';
 
 /**
  * Imputación de cobros a comprobantes de VENTA.
@@ -128,14 +129,23 @@ export async function recalcInvoiceStatus(invoiceId: string, client: Client, use
     if (wh) {
       const stockRepo = container.resolve<IStockRepository>('StockRepository');
       const entering = next === 'PAID';
+      // Productos con lotes: la mercadería vuelve a los lotes que entregó la
+      // factura de origen (lo que no alcance va a S/L). La salida inversa no
+      // necesita nada: toma los lotes que esta misma NC ingresó.
+      const originLots = entering && (inv as any).originInvoiceId
+        ? await originLotPool((inv as any).originInvoiceId, inv.id, client)
+        : null;
       for (const item of inv.items) {
         if (!item.productId) continue;
+        const variantId = (item as any).variantId ?? null;
+        const lots = originLots?.take(item.productId, variantId, Number(item.quantity));
         await stockRepo.addMovement({
           productId: item.productId,
-          variantId: (item as any).variantId ?? null,
+          variantId,
           warehouseId: wh.id,
           type: entering ? 'RETURN' : 'ADJUSTMENT_OUT',
           quantity: Number(item.quantity),
+          ...(lots?.length ? { lots } : {}),
           reason: entering ? `Devolución NC ${inv.number}` : `Anulación devolución NC ${inv.number}`,
           referenceId: inv.id,
           userId: userId ?? inv.userId,
@@ -144,6 +154,42 @@ export async function recalcInvoiceStatus(invoiceId: string, client: Client, use
     }
   }
   return next;
+}
+
+/**
+ * Lotes que la factura de origen entregó (por la propia factura o por sus
+ * remitos), menos lo que ya devolvieron otras NC de esa misma factura.
+ */
+async function originLotPool(originInvoiceId: string, ncId: string, client: Client) {
+  const refs = await client.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "remitos" WHERE "invoiceId" = ${originInvoiceId}
+    UNION ALL
+    SELECT id FROM "invoices"
+    WHERE "originInvoiceId" = ${originInvoiceId} AND id <> ${ncId} AND type::text LIKE 'NOTA_CREDITO%'
+  `;
+  const delivered = await lotsDeliveredByReference(client, [originInvoiceId, ...refs.map((r) => r.id)]);
+  const pool = new Map<string, { lotNumber: string; expiresAt: string | null; quantity: number }[]>();
+  for (const d of delivered) {
+    // Neto positivo = salió y todavía no volvió (las devoluciones de otras NC restan).
+    const key = `${d.productId}|${d.variantId ?? ''}`;
+    if (!pool.has(key)) pool.set(key, []);
+    pool.get(key)!.push({ lotNumber: d.lotNumber, expiresAt: d.expiresAt, quantity: d.quantity });
+  }
+  return {
+    take(productId: string, variantId: string | null, quantity: number): LotSpec[] {
+      const out: LotSpec[] = [];
+      let left = quantity;
+      for (const l of pool.get(`${productId}|${variantId ?? ''}`) ?? []) {
+        if (left <= 0) break;
+        const q = Math.min(l.quantity, left);
+        if (q <= 0) continue;
+        out.push({ lotNumber: l.lotNumber, expiresAt: l.expiresAt, quantity: q });
+        l.quantity -= q;
+        left -= q;
+      }
+      return out;
+    },
+  };
 }
 
 // ── Créditos disponibles del cliente ─────────────────────────────────────────
