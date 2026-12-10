@@ -5,6 +5,8 @@ import { Button, Input, Select } from '../../components/ui';
 import { CuitInput, PageHeader } from '../../components/shared';
 import companiesService from '../../services/companies.service';
 import type { CreateCompanyDTO, UpdateCompanyDTO } from '../../types/company.types';
+import { ALL_MODULE_KEYS, MODULE_LABELS, moduleIsEnabled, toggleModuleList, type ModuleKey } from '../../types/company.types';
+import { clsx } from 'clsx';
 import { PLAN_NAMES, PLAN_LABELS, PLAN_DESCRIPTIONS, type PlanName } from '../../utils/planFeatures';
 import { useCompanyStore } from '../../stores/company.store';
 
@@ -30,6 +32,7 @@ export default function CompanyFormPage() {
     logoUrl: '',
     plan: 'PRO' as PlanName,
   });
+  const [modules, setModules] = useState<string[]>(['ALL']);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving,  setIsSaving]  = useState(false);
 
@@ -48,11 +51,16 @@ export default function CompanyFormPage() {
         logoUrl:      c.logoUrl ?? '',
         plan:         (c.plan as PlanName) ?? 'PRO',
       });
+      setModules(c.enabledModules?.length ? c.enabledModules : ['ALL']);
     }).catch(() => toast.error('Error al cargar empresa')).finally(() => setIsLoading(false));
   }, [id, isEditing]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (modules.length === 0) {
+      toast.error('La empresa tiene que tener al menos un módulo activo');
+      return;
+    }
     setIsSaving(true);
     const payload = {
       name:         form.name,
@@ -69,6 +77,7 @@ export default function CompanyFormPage() {
         await Promise.all([
           companiesService.update(id, payload as UpdateCompanyDTO),
           companiesService.updatePlan(id, form.plan),
+          companiesService.updateModules(id, modules),
         ]);
         // Refresh store so CompanySwitcher and other consumers see updated data
         const all = await companiesService.getAll();
@@ -78,6 +87,9 @@ export default function CompanyFormPage() {
         const created = await companiesService.create(payload as CreateCompanyDTO);
         if (form.plan !== 'PRO') {
           await companiesService.updatePlan(created.id, form.plan);
+        }
+        if (!(modules.length === 1 && modules[0] === 'ALL')) {
+          await companiesService.updateModules(created.id, modules);
         }
         // Refresh store so new company appears in all selectors
         const all = await companiesService.getAll();
@@ -150,6 +162,37 @@ export default function CompanyFormPage() {
               <img src={form.logoUrl} alt="Logo" className="w-full h-full object-contain" />
             </div>
           )}
+        </div>
+
+        <div>
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Módulos habilitados</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">Independientes del plan. Hacé click para activar o desactivar.</p>
+          <div className="grid grid-cols-2 gap-2">
+            {ALL_MODULE_KEYS.map((key: ModuleKey) => {
+              const enabled = moduleIsEnabled(modules, key);
+              const { label, description } = MODULE_LABELS[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={enabled}
+                  onClick={() => setModules((m) => toggleModuleList(m, key))}
+                  className={clsx(
+                    'text-left p-3 rounded-lg border text-sm transition-all duration-150',
+                    enabled
+                      ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/10 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
+                      : 'border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 opacity-60 hover:opacity-100 hover:border-slate-300 dark:hover:border-slate-500'
+                  )}
+                >
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <span className={enabled ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-600'}>{enabled ? '✓' : '—'}</span>
+                    <span className={clsx('font-medium', enabled ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500')}>{label}</span>
+                  </div>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 ml-4 leading-tight">{description}</p>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex justify-end gap-3 pt-2">

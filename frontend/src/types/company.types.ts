@@ -38,6 +38,26 @@ export function moduleIsEnabled(enabledModules: string[] | undefined, key: strin
   return modules.includes('ALL') && !OPT_IN_MODULE_KEYS.includes(key as ModuleKey);
 }
 
+/**
+ * Prende/apaga un módulo y devuelve la lista a guardar. 'ALL' no cubre los
+ * opt-in, así que al expandirlo quedan afuera (si no, tocar cualquier módulo
+ * prendería 'imagenes' de rebote). Vuelve a colapsar a 'ALL' solo si están
+ * todos los no-opt-in y ninguno opt-in.
+ */
+export function toggleModuleList(current: string[] | undefined, key: ModuleKey): string[] {
+  const list = current ?? ['ALL'];
+  const coveredByAll = ALL_MODULE_KEYS.filter((k) => !OPT_IN_MODULE_KEYS.includes(k));
+  const expanded: string[] = list.includes('ALL')
+    ? [...coveredByAll, ...list.filter((k) => k !== 'ALL')]
+    : [...list];
+  const next = expanded.includes(key)
+    ? expanded.filter((k) => k !== key)
+    : [...expanded, key];
+  const collapse = coveredByAll.every((k) => next.includes(k))
+    && !next.some((k) => OPT_IN_MODULE_KEYS.includes(k as ModuleKey));
+  return collapse ? ['ALL'] : next;
+}
+
 export const MODULE_LABELS: Record<ModuleKey, { label: string; description: string }> = {
   ventas:    { label: 'Ventas',    description: 'Facturas, presupuestos, remitos, recibos, clientes, cuentas corrientes' },
   catalogo:  { label: 'Catálogo',  description: 'Productos, stock, almacenes' },
