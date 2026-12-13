@@ -41,7 +41,7 @@ export default function MainLayout() {
         <OfflineBanner />
         <Navbar />
         <main className="pt-16">
-          <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="px-4 py-4 md:px-5">
             <OfflineRouteGuard><Outlet /></OfflineRouteGuard>
           </div>
         </main>
@@ -90,7 +90,7 @@ export default function MainLayout() {
           sidebarOpen ? 'md:ml-[300px]' : 'md:ml-[68px]',
         )}
       >
-        <div className="p-4 md:p-6 max-w-[1400px] mx-auto">
+        <div className="p-4 md:px-5 md:py-4">
           <OfflineRouteGuard><Outlet /></OfflineRouteGuard>
         </div>
       </main>

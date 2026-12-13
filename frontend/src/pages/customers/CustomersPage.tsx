@@ -107,7 +107,7 @@ export default function CustomersPage() {
             {c.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900 truncate leading-tight">{c.name}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white truncate leading-tight">{c.name}</p>
             {c.email && (
               <p className="text-xs text-slate-400 truncate leading-none mt-0.5 flex items-center gap-1">
                 <Mail className="w-3 h-3 flex-shrink-0" />

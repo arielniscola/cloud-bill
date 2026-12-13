@@ -118,7 +118,7 @@ export default function StockPhysicalCountPage() {
         backTo="/stock"
       />
 
-      <div className="space-y-4 max-w-4xl">
+      <div className="space-y-4">
         <Card>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
