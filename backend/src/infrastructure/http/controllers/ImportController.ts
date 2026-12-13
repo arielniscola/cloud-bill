@@ -14,6 +14,7 @@ import { randomUUID } from 'crypto';
 import { companyHasModule } from '../middlewares/moduleMiddleware';
 import { applyProductToxicBand } from '../../services/agroLots';
 import { parseToxicBandInput, ToxicBandCode } from '../../../shared/constants/toxicBands';
+import { uppercaseAfterImport } from '../../services/uppercaseTexts';
 
 type ImportError = { row: number; message: string };
 
@@ -239,6 +240,7 @@ export class ImportController {
         description: `Importación de productos${rowOffset ? ` (desde la fila ${rowOffset + 2})` : ''}: ${created} creados, ${updated} actualizados, ${skipped} omitidos`,
         metadata: { importRef, created, updated, skipped, rows: rows.length },
       });
+      await uppercaseAfterImport(req.companyId);
       res.json({
         status: 'success',
         data: { imported: created + updated, created, updated, skipped, total: rows.length, errors },
@@ -366,6 +368,7 @@ export class ImportController {
         description: `Importación de clientes${rowOffset ? ` (desde la fila ${rowOffset + 2})` : ''}: ${imported} importados, ${skipped} omitidos`,
         metadata: { imported, skipped, rows: rows.length },
       });
+      await uppercaseAfterImport(req.companyId);
       res.json({ status: 'success', data: { imported, skipped, total: rows.length, errors } });
     } catch (error) {
       next(error);
@@ -479,6 +482,7 @@ export class ImportController {
         description: `Importación de proveedores${rowOffset ? ` (desde la fila ${rowOffset + 2})` : ''}: ${imported} importados, ${skipped} omitidos`,
         metadata: { imported, skipped, rows: rows.length },
       });
+      await uppercaseAfterImport(req.companyId);
       res.json({ status: 'success', data: { imported, skipped, total: rows.length, errors } });
     } catch (error) {
       next(error);
@@ -553,6 +557,7 @@ export class ImportController {
         description: `Importación de bancos${rowOffset ? ` (desde la fila ${rowOffset + 2})` : ''}: ${imported} importados, ${skipped} omitidos`,
         metadata: { imported, skipped, rows: rows.length },
       });
+      await uppercaseAfterImport(req.companyId);
       res.json({ status: 'success', data: { imported, skipped, total: rows.length, errors } });
     } catch (error) {
       next(error);

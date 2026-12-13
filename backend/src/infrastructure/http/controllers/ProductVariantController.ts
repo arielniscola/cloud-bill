@@ -4,6 +4,7 @@ import { IProductVariantRepository } from '../../../domain/repositories/IProduct
 import { IProductRepository } from '../../../domain/repositories/IProductRepository';
 import { IActivityLogRepository } from '../../../domain/repositories/IActivityLogRepository';
 import { NotFoundError, ConflictError, AppError } from '../../../shared/errors/AppError';
+import { isUppercaseTextsEnabled } from '../../services/uppercaseTexts';
 import {
   createProductVariantSchema,
   updateProductVariantSchema,
@@ -94,13 +95,14 @@ export class ProductVariantController {
         combos.push(...next);
       }
 
+      const upper = await isUppercaseTextsEnabled(req.companyId);
       const inputs = combos.map((combo) => {
         const skuSuffix = attrKeys.map((k) => combo[k]).join('-').toUpperCase().replace(/\s+/g, '');
         const nameStr = attrKeys.map((k) => `${combo[k]}`).join(' / ');
         return {
           productId: req.params.productId,
           sku: `${data.skuPrefix}-${skuSuffix}`,
-          name: nameStr,
+          name: upper ? nameStr.toUpperCase() : nameStr,
           attributes: combo,
           priceOverride: data.priceOverride ?? null,
           costOverride: data.costOverride ?? null,

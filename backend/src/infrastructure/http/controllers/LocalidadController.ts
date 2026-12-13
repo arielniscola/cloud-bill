@@ -6,6 +6,7 @@ import { IActivityLogRepository } from '../../../domain/repositories/IActivityLo
 import { AppError, NotFoundError } from '../../../shared/errors/AppError';
 import { createLocalidadSchema, updateLocalidadSchema } from '../../../application/dtos/localidad.dto';
 import { normalizeProvinciaName } from '../../../shared/constants/provincias';
+import { uppercaseAfterImport } from '../../services/uppercaseTexts';
 
 /** Espacios de más fuera; el nombre queda como se cargó ("CABA" es una sigla, no se prolija). */
 const tidyName = (s: string): string => s.trim().replace(/\s+/g, ' ');
@@ -110,6 +111,7 @@ export class LocalidadController {
       }
 
       if (created > 0) this._log(req, 'CREATE', companyId, `${created} localidades importadas desde clientes/proveedores`);
+      await uppercaseAfterImport(req.companyId);
       res.json({ status: 'success', data: { created } });
     } catch (error) {
       next(error);

@@ -5,6 +5,7 @@ import { UnauthorizedError, ForbiddenError } from '../../../shared/errors/AppErr
 import { JwtPayload, UserRole, FiscalMode } from '../../../shared/types';
 import prisma from '../../database/prisma';
 import { passwordVersion } from '../../services/authToken';
+import { applyUppercaseToBody } from '../../services/uppercaseTexts';
 
 declare global {
   // Así es como Express pide extender `Request`: no hay alternativa con módulos.
@@ -121,6 +122,9 @@ export async function authMiddleware(req: Request, _res: Response, next: NextFun
       const headerCompany = req.headers['x-company-id'] as string | undefined;
       req.companyId = headerCompany || '00000000-0000-0000-0000-000000000001';
     }
+
+    // Empresa con "Textos en mayúscula": normaliza el body antes de validar.
+    await applyUppercaseToBody(req);
 
     next();
   } catch (error) {

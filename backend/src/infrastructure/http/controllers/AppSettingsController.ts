@@ -3,6 +3,7 @@ import { logActivity, diffFields } from '../utils/activityLog';
 import { container } from 'tsyringe';
 import { IAppSettingsRepository } from '../../../domain/repositories/IAppSettingsRepository';
 import { updateAppSettingsSchema } from '../../../application/dtos/appSettings.dto';
+import { invalidateUppercaseTexts, uppercaseExistingTexts } from '../../services/uppercaseTexts';
 
 // Credenciales que el backend usa pero nunca devuelve: cualquier usuario
 // autenticado lee la configuración. Al cliente le alcanza con saber si están.
@@ -42,6 +43,15 @@ export class AppSettingsController {
       const before = (await (repo as any).get(companyId)) ?? {};
       const settings = await (repo as any).upsert(data, companyId);
 
+      // Textos en mayúscula: al activarla se convierte también lo ya cargado.
+      let uppercasedRows: number | undefined;
+      if (data.uppercaseTexts !== undefined) {
+        invalidateUppercaseTexts(companyId);
+        if (data.uppercaseTexts && !before.uppercaseTexts && settings?.uppercaseTexts) {
+          uppercasedRows = await uppercaseExistingTexts(companyId);
+        }
+      }
+
       // Qué configuración cambió y cómo. De los secretos solo consta que cambiaron.
       const changes = diffFields(before, settings ?? {}, Object.keys(data));
       for (const field of SECRET_FIELDS) {
@@ -54,7 +64,7 @@ export class AppSettingsController {
           metadata: { changes },
         });
       }
-      res.json({ status: 'success', data: withoutSecrets(settings) });
+      res.json({ status: 'success', data: { ...withoutSecrets(settings), uppercasedRows } });
     } catch (error) {
       next(error);
     }

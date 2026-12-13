@@ -12,6 +12,8 @@ import OfflineRouteGuard from './OfflineRouteGuard';
 import { useOfflineSync } from '../../lib/offline/useOfflineSync';
 import FiscalModeTopBorder from './FiscalModeTopBorder';
 import { resyncPush } from '../../lib/pwa/push';
+import { appSettingsService } from '../../services';
+import { applyUppercaseTextsClass } from '../../utils/uppercaseTexts';
 
 export default function MainLayout() {
   const { menuType, sidebarOpen, toggleMobileMenu } = useUIStore();
@@ -23,6 +25,14 @@ export default function MainLayout() {
   // Si este navegador tiene los avisos push activados, re-afirmar la
   // suscripción para el usuario logueado (el endpoint puede haber rotado).
   useEffect(() => { void resyncPush(); }, []);
+
+  // Empresa con "Textos en mayúscula": los inputs de nombres se ven en mayúscula.
+  useEffect(() => {
+    appSettingsService.get()
+      .then((s) => applyUppercaseTextsClass(Boolean(s.uppercaseTexts)))
+      .catch(() => { /* sin config: se ve como se escribe */ });
+    return () => applyUppercaseTextsClass(false);
+  }, []);
 
   if (menuType === 'navbar') {
     return (

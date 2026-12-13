@@ -44,6 +44,8 @@ export interface AppSettings {
   remitoCai:                         string | null;  // CAI del talonario de remitos R
   remitoCaiExpiry:                   string | null;  // 'YYYY-MM-DD'
   remitoCopies:                      RemitoCopies;
+  /** Nombres y datos descriptivos se guardan en mayúscula (ver services/uppercaseTexts). */
+  uppercaseTexts:                    boolean;
   createdAt: Date;
   updatedAt: Date;
   defaultBudgetCashRegister?:  { id: string; name: string } | null;
@@ -88,4 +90,5 @@ export interface UpdateAppSettingsInput {
   remitoCai?:                        string | null;
   remitoCaiExpiry?:                  string | null;
   remitoCopies?:                     RemitoCopies;
+  uppercaseTexts?:                   boolean;
 }

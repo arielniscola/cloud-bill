@@ -989,6 +989,8 @@ model AppSettings {
   remitoCaiExpiry                   String? // 'YYYY-MM-DD'
   // Copias del remito A4: TWO_PER_PAGE | ONE_PER_PAGE | SINGLE (migr. 20261012120000)
   remitoCopies                      String   @default("TWO_PER_PAGE")
+  // Textos en mayúscula: nombres y datos descriptivos (migr. 20261211120000)
+  uppercaseTexts                    Boolean  @default(false)
   createdAt                         DateTime @default(now())
   updatedAt                         DateTime @updatedAt
 

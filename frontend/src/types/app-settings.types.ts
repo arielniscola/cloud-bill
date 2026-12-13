@@ -41,6 +41,10 @@ export interface AppSettings {
   remitoCai?:                        string | null;
   remitoCaiExpiry?:                  string | null;
   remitoCopies?:                     RemitoCopies;
+  /** Nombres y datos descriptivos se guardan en mayúscula. */
+  uppercaseTexts?:                   boolean;
+  /** Solo en la respuesta del PUT: filas convertidas al activar la opción. */
+  uppercasedRows?:                   number;
   defaultInvoiceCashRegister?:  { id: string; name: string } | null;
   createdAt?: string;
   updatedAt?: string;
@@ -83,4 +87,5 @@ export interface UpdateAppSettingsDTO {
   remitoCai?:                        string | null;
   remitoCaiExpiry?:                  string | null;
   remitoCopies?:                     RemitoCopies;
+  uppercaseTexts?:                   boolean;
 }

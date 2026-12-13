@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { clsx } from 'clsx';
-import { Monitor, Building2, Landmark, PackageSearch, LayoutDashboard, AlignJustify, Sun, Moon, Mail, Users, Store, Check, Smartphone, ShieldCheck } from 'lucide-react';
+import { Monitor, Building2, Landmark, PackageSearch, LayoutDashboard, AlignJustify, Sun, Moon, Mail, Users, Store, Check, Smartphone, ShieldCheck, Receipt, Tag, Clock, Type, Printer } from 'lucide-react';
 import { PageHeader } from '../../components/shared';
 import { Card } from '../../components/ui';
 import { useUIStore } from '../../stores';
@@ -15,6 +15,7 @@ import StockSettingsCard from './StockSettingsCard';
 import AgroSettingsCard from './AgroSettingsCard';
 import PriceSettingsCard from './PriceSettingsCard';
 import TimeSurchargeSettingsCard from './TimeSurchargeSettingsCard';
+import UppercaseTextsSettingsCard from './UppercaseTextsSettingsCard';
 import PrintSettingsCard from './PrintSettingsCard';
 import UsersSettingsCard from './UsersSettingsCard';
 import CompanySettingsCard from './CompanySettingsCard';
@@ -28,7 +29,7 @@ type Tab = 'general' | 'empresa' | 'operaciones' | 'stock' | 'correo' | 'usuario
 const ALL_TABS: { id: Tab; label: string; icon: React.ElementType; description: string; superAdminOnly?: boolean; ownerOnly?: boolean; featureKey?: FeatureKey }[] = [
   { id: 'general',     label: 'General',     icon: Monitor,       description: 'Apariencia y preferencias' },
   { id: 'empresa',     label: 'Empresa',     icon: Building2,     description: 'Datos fiscales y ARCA/AFIP' },
-  { id: 'operaciones', label: 'Operaciones', icon: Landmark,      description: 'Cajas predeterminadas' },
+  { id: 'operaciones', label: 'Operaciones', icon: Landmark,      description: 'Cobros, precios, recargos, textos e impresión' },
   { id: 'stock',       label: 'Stock',       icon: PackageSearch, description: 'Análisis inteligente', featureKey: 'stock_intelligence' },
   { id: 'pagos',       label: 'Pagos',       icon: Smartphone,    description: 'Integración con MercadoPago y métodos de cobro', featureKey: 'mercadopago' },
   { id: 'correo',      label: 'Correo',      icon: Mail,          description: 'Configuración SMTP para envío de emails' },
@@ -211,6 +212,65 @@ function DarkModeCard() {
   );
 }
 
+// ── Operaciones: una sub-pestaña por configuración ─────────────────
+type OpsTab = 'cobros' | 'precios' | 'recargo' | 'textos' | 'impresion';
+
+const OPS_TABS: { id: OpsTab; label: string; hint: string; icon: React.ElementType }[] = [
+  { id: 'cobros',    label: 'Cobros y facturación', hint: 'Caja, condición fiscal, tipo de factura', icon: Receipt },
+  { id: 'precios',   label: 'Precios',              hint: 'Aviso de precio desactualizado',          icon: Tag },
+  { id: 'recargo',   label: 'Recargo por horario',  hint: '% extra dentro de una franja',            icon: Clock },
+  { id: 'textos',    label: 'Textos en mayúscula',  hint: 'Cómo se guardan los nombres',             icon: Type },
+  { id: 'impresion', label: 'Impresión',            hint: 'Formatos, remitos y datos fiscales',      icon: Printer },
+];
+
+function OperacionesSettings() {
+  const [tab, setTab] = useState<OpsTab>('cobros');
+
+  return (
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label="Configuración de operaciones"
+        className="w-full lg:w-64 flex-shrink-0 flex lg:flex-col gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {OPS_TABS.map(t => {
+          const Icon = t.icon;
+          const isActive = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setTab(t.id)}
+              className={clsx(
+                'flex items-start gap-3 text-left px-3 py-2.5 rounded-xl border transition-all duration-150 flex-shrink-0 lg:flex-shrink',
+                isActive
+                  ? 'border-primary-200 dark:border-primary-500/40 bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300'
+                  : 'border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50'
+              )}
+            >
+              <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span className="flex flex-col">
+                <span className="text-sm font-medium whitespace-nowrap">{t.label}</span>
+                <span className="hidden lg:block text-xs text-slate-500 dark:text-slate-400">{t.hint}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div role="tabpanel" className="flex-1 min-w-0 w-full max-w-4xl">
+        {tab === 'cobros' && <BudgetSettingsCard />}
+        {tab === 'precios' && <PriceSettingsCard />}
+        {tab === 'recargo' && <TimeSurchargeSettingsCard />}
+        {tab === 'textos' && <UppercaseTextsSettingsCard />}
+        {tab === 'impresion' && <PrintSettingsCard />}
+      </div>
+    </div>
+  );
+}
+
 // ── Main page ──────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { isSuperAdmin, isOwner, canUseModule } = usePermissions();
@@ -261,7 +321,7 @@ export default function SettingsPage() {
 
       {/* ── Tab content ── */}
       {activeTab === 'general' && (
-        <div className="max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-min">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-min">
           <MenuTypeCard />
           <DarkModeCard />
           <div className="lg:col-span-2"><NavColorCard /></div>
@@ -269,19 +329,14 @@ export default function SettingsPage() {
       )}
 
       {activeTab === 'empresa' && (
-        <div className="max-w-6xl grid grid-cols-1 xl:grid-cols-2 gap-6 auto-rows-min">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 auto-rows-min">
           <AfipSettingsCard />
           <PdvSettingsCard />
         </div>
       )}
 
       {activeTab === 'operaciones' && (
-        <div className="max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-min">
-          <BudgetSettingsCard />
-          <PriceSettingsCard />
-          <TimeSurchargeSettingsCard />
-          <div className="lg:col-span-2"><PrintSettingsCard /></div>
-        </div>
+        <OperacionesSettings />
       )}
 
       {activeTab === 'pagos' && (

@@ -105,3 +105,15 @@ html.dark[data-fiscal-view="ALL"] tr:has(.fiscal-badge-inf) {
 html.dark[data-fiscal-view="ALL"] tr:has(.fiscal-badge-inf):hover {
   background-color: rgb(251 113 133 / 0.16);
 }
+
+/* ── Textos en mayúscula (config por empresa) ────────────────────────────
+   El backend guarda estos campos en mayúscula; acá solo se ven así mientras
+   se escribe. Observaciones, notas y detalles no se tocan. Un input con el
+   mismo nombre que no debe cambiar lleva `data-keep-case`. */
+.uppercase-texts :is(
+  input[name="name"], input[name="address"], input[name="city"],
+  input[name="province"], input[name="buyerName"], input[name="bank"],
+  input[name^="items."][name$=".description"]
+):not([data-keep-case]) {
+  text-transform: uppercase;
+}

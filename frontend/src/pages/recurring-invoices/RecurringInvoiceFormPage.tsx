@@ -200,6 +200,7 @@ export default function RecurringInvoiceFormPage() {
               <Input
                 label="Nombre del abono *"
                 placeholder="Ej: Abono mensual mantenimiento"
+                data-keep-case
                 {...register('name')}
                 error={errors.name?.message}
                 autoFocus={!isEditing}

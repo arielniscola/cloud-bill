@@ -101,6 +101,7 @@ export class PrismaAppSettingsRepository implements IAppSettingsRepository {
       remitoCai:                   r.remitoCai          ?? null,
       remitoCaiExpiry:             r.remitoCaiExpiry    ?? null,
       remitoCopies:                r.remitoCopies       ?? 'TWO_PER_PAGE',
+      uppercaseTexts:              Boolean(r.uppercaseTexts),
       defaultBudgetCashRegisterId:  r.defaultBudgetCashRegisterId ?? null,
       defaultInvoiceCashRegisterId: r.defaultInvoiceCashRegisterId ?? null,
       defaultBudgetCashRegister:   r.budgetCashRegisterId  ? { id: r.budgetCashRegisterId,  name: r.budgetCashRegisterName  } : null,
@@ -244,6 +245,13 @@ export class PrismaAppSettingsRepository implements IAppSettingsRepository {
     if (data.remitoCopies !== undefined && await columnExists('app_settings', 'remitoCopies')) {
       await prisma.$executeRaw`
         UPDATE "app_settings" SET "remitoCopies" = ${data.remitoCopies}
+        WHERE id = ${companyId}
+      `;
+    }
+
+    if (data.uppercaseTexts !== undefined && await columnExists('app_settings', 'uppercaseTexts')) {
+      await prisma.$executeRaw`
+        UPDATE "app_settings" SET "uppercaseTexts" = ${data.uppercaseTexts}
         WHERE id = ${companyId}
       `;
     }

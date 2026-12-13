@@ -362,6 +362,7 @@ export default function ProductCustomFieldsPage() {
           <Input
             label="Nombre *"
             placeholder='Ej: "Voltaje", "Color", "Garantía"'
+            data-keep-case
             {...register('name')}
             error={errors.name?.message}
             autoFocus

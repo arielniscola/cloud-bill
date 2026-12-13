@@ -38,6 +38,7 @@ export const updateAppSettingsSchema = z.object({
   remitoCai:                         z.string().max(30).optional().nullable(),
   remitoCaiExpiry:                   z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (AAAA-MM-DD)').or(z.literal('')).optional().nullable(),
   remitoCopies:                      z.enum(['TWO_PER_PAGE', 'ONE_PER_PAGE', 'SINGLE']).optional(),
+  uppercaseTexts:                    z.boolean().optional(),
 });
 
 export type UpdateAppSettingsDTO = z.infer<typeof updateAppSettingsSchema>;
