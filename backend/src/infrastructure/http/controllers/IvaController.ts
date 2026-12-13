@@ -43,6 +43,9 @@ function prorrateaDescuentoCabecera(
   return exento * factor;
 }
 
+/** Entra al libro IVA de ventas: emitida y no anulada (los borradores no). */
+const isInIvaBook = (inv: { status: string }) => inv.status !== 'DRAFT' && inv.status !== 'CANCELLED';
+
 export class IvaController {
   async getVentas(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -58,7 +61,9 @@ export class IvaController {
         { dateFrom, dateTo, companyId: (req as any).companyId, fiscalMode: 'FORMAL' }
       );
 
-      const filtered = result.data.filter((inv: any) => inv.status !== 'CANCELLED');
+      // Solo comprobantes emitidos: un borrador no existe fiscalmente y una
+      // factura anulada tampoco computa.
+      const filtered = result.data.filter(isInIvaBook);
 
       // Fetch items for all invoices in a single query
       const invoiceIds = filtered.map((inv: any) => inv.id);
@@ -172,7 +177,7 @@ export class IvaController {
 
       // Importes en PESOS (ver getVentas).
       const lines = result.data
-        .filter((inv: any) => inv.status !== 'CANCELLED')
+        .filter(isInIvaBook)
         .map((inv: any) => {
           const fx = arsFactor(inv.currency, inv.exchangeRate);
           return toCSVRow([
