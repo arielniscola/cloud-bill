@@ -6,6 +6,7 @@ import { BankAccount, BankMovement, CreateBankAccountInput, CreateBankMovementIn
 import { PaginatedResult, PaginationParams } from '../../../shared/types';
 import { AppError, NotFoundError } from '../../../shared/errors/AppError';
 import prisma from '../prisma';
+import { humanizeDescription } from '../../../shared/constants/documentLabels';
 
 @injectable()
 export class PrismaBankRepository implements IBankRepository {
@@ -104,7 +105,9 @@ export class PrismaBankRepository implements IBankRepository {
     ]);
 
     const total = Number(countRows[0].count);
-    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    // Cobros viejos guardados como «Cobro FACTURA_A …».
+    const readable = data.map((m) => ({ ...m, description: humanizeDescription(m.description) ?? m.description }));
+    return { data: readable, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   async addMovement(data: CreateBankMovementInput): Promise<BankMovement> {

@@ -10,6 +10,7 @@ import {
   customerDebtAsOf, customerCreditsAsOf, supplierDebtAsOf, supplierCreditsAsOf,
 } from '../../../shared/helpers/debtors';
 import { exchangeRateService } from '../../services/ExchangeRateService';
+import { humanizeDescription } from '../../../shared/constants/documentLabels';
 
 
 export class ReportsController {
@@ -96,6 +97,7 @@ export class ReportsController {
       ` : [];
 
       const data = [...customerRows, ...supplierRows]
+        .map((r) => ({ ...r, description: humanizeDescription(r.description) }))
         .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
       // Totales por tipo de cuenta y moneda (sin mezclar monedas).

@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import prisma from '../database/prisma';
 import { generatePdfFromHtml } from './PdfService';
 import { AppError, NotFoundError } from '../../shared/errors/AppError';
+import { invoiceTypeLabel } from '../../shared/constants/documentLabels';
 
 /** Convert a base64 string to a Buffer. */
 function base64ToBuffer(b64: string): Buffer {
@@ -232,12 +233,7 @@ export async function sendInvoiceEmail(invoiceId: string, to: string, companyId:
   if (!rows.length) throw new NotFoundError('Factura');
   const inv = rows[0];
 
-  const TYPE_LABELS: Record<string, string> = {
-    FACTURA_A: 'Factura A', FACTURA_B: 'Factura B', FACTURA_C: 'Factura C',
-    NC_A: 'Nota de Crédito A', NC_B: 'Nota de Crédito B', NC_C: 'Nota de Crédito C',
-    ND_A: 'Nota de Débito A', ND_B: 'Nota de Débito B', ND_C: 'Nota de Débito C',
-  };
-  const typeLabel = TYPE_LABELS[inv.type] ?? inv.type;
+  const typeLabel = invoiceTypeLabel(inv.type);
   const currencySymbol = inv.currency === 'USD' ? 'U$D' : '$';
 
   // Factura C does not discriminate IVA

@@ -45,6 +45,7 @@ import {
   unlinkRemitosFromInvoice,
 } from '../../../shared/utils/billedRemitos';
 import { recordInvoiceCreated, recordPaymentReceived, recordRefundPaid } from '../../services/AccountingService';
+import { invoiceTypeLabel, paymentMethodLabel } from '../../../shared/constants/documentLabels';
 
 type IssuanceCtx = { userId: string; companyId: string; fiscalMode?: 'FORMAL' | 'INFORMAL' };
 
@@ -126,7 +127,7 @@ async function applyIssuanceEffects(invoice: any, ctx: IssuanceCtx, opts: Issuan
         currentAccountId: currentAccount.id,
         type: isCredit ? 'CREDIT' : 'DEBIT',
         amount: Number(invoice.total),
-        description: `${type} ${invoice.number}`,
+        description: `${invoiceTypeLabel(type)} ${invoice.number}`,
         invoiceId: invoice.id,
       }, tx);
     }
@@ -929,7 +930,7 @@ export class InvoiceController {
             const exchangeRate = Number((invoice as any).exchangeRate ?? 1);
             const amountARS = invoice.currency !== 'ARS' ? paymentData.amount * exchangeRate : paymentData.amount;
             const customerName = (invoice as any).customer?.name ?? '';
-            const bankDescription = `${isCreditNote ? 'Devolución' : 'Cobro'} ${invoice.type} ${invoice.number}${customerName ? ` - ${customerName}` : ''} (${recibo.number})`;
+            const bankDescription = `${isCreditNote ? 'Devolución' : 'Cobro'} ${invoiceTypeLabel(invoice.type)} ${invoice.number}${customerName ? ` - ${customerName}` : ''} (${recibo.number})`;
             await (tx as any).bankMovement.create({
               data: {
                 bankAccountId: paymentData.bankAccountId,
@@ -956,7 +957,7 @@ export class InvoiceController {
               fiscalMode,
               type: isCreditNote ? 'DEBIT' : 'CREDIT',
               amount: paymentData.amount,
-              description: `${isCreditNote ? 'Devolución' : 'Pago'} ${cashRegisterName || paymentData.paymentMethod} - ${invoice.type} ${invoice.number} (${recibo.number})`,
+              description: `${isCreditNote ? 'Devolución' : 'Pago'} ${cashRegisterName || paymentMethodLabel(paymentData.paymentMethod)} - ${invoiceTypeLabel(invoice.type)} ${invoice.number} (${recibo.number})`,
               invoiceId: invoice.id,
               reciboId: recibo.id,
               cashRegisterId: usesCaja ? (paymentData.cashRegisterId ?? null) : null,
@@ -976,7 +977,7 @@ export class InvoiceController {
               await addCustomerMovement({
                 customerId: invoice.customerId, currency: invoice.currency, fiscalMode,
                 type: 'CREDIT', amount: discountAmount,
-                description: `Descuento cedido - ${invoice.type} ${invoice.number} (${recibo.number})`,
+                description: `Descuento cedido - ${invoiceTypeLabel(invoice.type)} ${invoice.number} (${recibo.number})`,
                 invoiceId: invoice.id, sourceReciboId: recibo.id,
               }, tx);
             }
@@ -984,7 +985,7 @@ export class InvoiceController {
               await addCustomerMovement({
                 customerId: invoice.customerId, currency: invoice.currency, fiscalMode,
                 type: 'DEBIT', amount: interestAmount,
-                description: `Recargo/interés - ${invoice.type} ${invoice.number} (${recibo.number})`,
+                description: `Recargo/interés - ${invoiceTypeLabel(invoice.type)} ${invoice.number} (${recibo.number})`,
                 invoiceId: invoice.id, sourceReciboId: recibo.id,
               }, tx);
             }
@@ -1154,7 +1155,7 @@ export class InvoiceController {
               currentAccountId: currentAccount.id,
               type: wasCredit ? 'DEBIT' : 'CREDIT',
               amount: existingInvoice.total.toNumber(),
-              description: `Cancelled: ${existingInvoice.type} ${existingInvoice.number}`,
+              description: `Anulación ${invoiceTypeLabel(existingInvoice.type)} ${existingInvoice.number}`,
               invoiceId: existingInvoice.id,
             }, tx);
           }

@@ -16,6 +16,7 @@ import { recordPaymentReceived } from '../../services/AccountingService';
 import { Currency } from '../../../shared/types';
 import prisma from '../../database/prisma';
 import { bucketizeAging, customerAgingRows } from '../../../shared/helpers/aging';
+import { paymentMethodLabel } from '../../../shared/constants/documentLabels';
 
 /** La cuenta corriente no tiene companyId propio: se protege validando el cliente. */
 async function assertCustomerInCompany(customerId: string, companyId?: string): Promise<void> {
@@ -188,7 +189,7 @@ export class CurrentAccountController {
 
       logActivity(req, {
         action: 'PAYMENT', entity: 'Recibo', entityId: recibo.id,
-        description: `Pago a cuenta ${recibo.number}: ${data.currency} ${data.amount.toFixed(2)} (${data.paymentMethod})`,
+        description: `Pago a cuenta ${recibo.number}: ${data.currency} ${data.amount.toFixed(2)} (${paymentMethodLabel(data.paymentMethod)})`,
         metadata: { customerId: req.params.customerId },
       });
 

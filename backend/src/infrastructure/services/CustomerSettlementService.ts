@@ -9,6 +9,7 @@ import { effectiveSaleCondition } from '../../shared/utils/paymentTerms';
 import { AppError } from '../../shared/errors/AppError';
 import { addCustomerMovement } from './customerAccountMovements';
 import { lotsDeliveredByReference, type LotSpec } from '../database/repositories/stockLots';
+import { invoiceTypeLabel } from '../../shared/constants/documentLabels';
 
 /**
  * Imputación de cobros a comprobantes de VENTA.
@@ -388,7 +389,7 @@ export async function createCompensationRecibo(
       // en CC → el crédito se consume.
       type: p.invoiceInCurrentAccount ? 'CREDIT' : 'DEBIT',
       amount: p.amount,
-      description: `Compensación ${recibo.number} - ${p.invoice.type} ${p.invoice.number}`,
+      description: `Compensación ${recibo.number} - ${invoiceTypeLabel(p.invoice.type)} ${p.invoice.number}`,
       invoiceId: p.invoice.id,
       reciboId: recibo.id,
     }, tx);

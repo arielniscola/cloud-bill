@@ -11,6 +11,7 @@ import {
 } from '../../../domain/entities/CurrentAccount';
 import { PaginationParams, PaginatedResult, Currency } from '../../../shared/types';
 import prisma from '../prisma';
+import { humanizeDescription } from '../../../shared/constants/documentLabels';
 
 @injectable()
 export class PrismaCurrentAccountRepository implements ICurrentAccountRepository {
@@ -202,7 +203,8 @@ export class PrismaCurrentAccountRepository implements ICurrentAccountRepository
       type:             r.type,
       amount:           Number(r.amount),
       balance:          Number(r.balance),
-      description:      r.description,
+      // Movimientos viejos guardados con códigos internos (FACTURA_A, BANK_TRANSFER…).
+      description:      humanizeDescription(r.description),
       invoiceId:        r.invoiceId   ?? null,
       budgetId:         r.budgetId    ?? null,
       internalNoteId:   r.internalNoteId ?? null,
