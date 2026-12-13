@@ -1,0 +1,64 @@
+# Glosario
+
+**ARCA**
+: Agencia de Recaudación y Control Aduanero (ex AFIP). Autoriza las facturas electrónicas.
+
+**Borrador**
+: Factura guardada sin emitir. No mueve stock ni cuenta corriente y se puede editar o eliminar.
+
+**CAE**
+: Código de Autorización Electrónico. Lo otorga ARCA al aprobar una factura electrónica y tiene fecha de vencimiento.
+
+**Cierre de caja**
+: Resumen de los ingresos y egresos de una caja desde el cierre anterior. Lo que entra en un cierre ya no se puede anular.
+
+**Consumidor Final**
+: Comprador sin datos fiscales. Se le factura sin cargar un cliente.
+
+**Conteo físico**
+: Recuento del stock real de un almacén. El sistema genera un ajuste por cada diferencia con lo registrado.
+
+**Cuenta corriente (CC)**
+: Registro de lo que cada cliente debe y paga. Las ventas a cuenta corriente o a plazo suman deuda; los cobros la descuentan.
+
+**Imputación (fecha de)**
+: En una factura de compra, el mes en que se computa para el libro IVA, si es distinto de la fecha del comprobante.
+
+**Libro IVA**
+: Listado mensual de comprobantes de venta y de compra con su neto, IVA y total, para liquidar el impuesto.
+
+**Margen**
+: Ganancia calculada sobre el precio de venta sin IVA: precio = costo ÷ (1 − margen).
+
+**Nota de crédito (NC) / Nota de débito (ND)**
+: Comprobantes que corrigen una factura: la NC la reduce o anula, la ND agrega un cargo. Se generan desde el detalle de la factura de origen.
+
+**Orden de pago (OP)**
+: Comprobante de un pago a proveedor. Se emite y después se marca como pagada; recién ahí sale el dinero.
+
+**Pago a cuenta**
+: Pago que no se aplica a una factura puntual. Queda como saldo a favor para usarlo después.
+
+**Recibo**
+: Comprobante de un cobro. Se genera solo cada vez que registrás un cobro.
+
+**Remito**
+: Comprobante de entrega de mercadería. No es una factura.
+
+**Remito de compra**
+: Comprobante con el que entra al stock la mercadería que manda un proveedor. La factura de compra no mueve stock.
+
+**Reserva de stock**
+: Mercadería vendida pero todavía no entregada. No está disponible para otra venta y se descuenta del stock al entregarla con un remito.
+
+**Retención**
+: Parte del pago a un proveedor que se descuenta y se ingresa al fisco en su nombre, si la empresa es agente de retención.
+
+**Saldo a favor**
+: Crédito que tiene un cliente (por una nota de crédito o un pago a cuenta) y que se puede aplicar al cobrar una factura.
+
+**SKU**
+: Código interno de un producto. Es único dentro de la empresa.
+
+**Stock disponible**
+: Stock físico menos lo reservado.

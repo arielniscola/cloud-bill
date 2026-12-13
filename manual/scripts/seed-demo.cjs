@@ -1,0 +1,279 @@
+// Crea la empresa de ejemplo del manual: «Supermercado La Esquina».
+//
+// Uso (con el backend corriendo en :3000):
+//   node manual/scripts/seed-demo.cjs
+//
+// La empresa y su usuario se crean directo en la base (el alta de empresas es
+// solo de SUPER_ADMIN); todo lo demás —productos, stock, clientes, ventas,
+// cobros— pasa por la API, así los datos son los que generaría el sistema.
+// Se puede volver a correr: cada etapa se saltea si sus datos ya están.
+// Solo corre contra una base en localhost.
+const path = require('path');
+const { createRequire } = require('module');
+
+const BACKEND = path.resolve(__dirname, '..', '..', 'backend');
+const req = createRequire(path.join(BACKEND, 'package.json'));
+req('dotenv').config({ path: path.join(BACKEND, '.env') });
+const { PrismaClient } = req('@prisma/client');
+const bcrypt = req('bcryptjs');
+
+const { DEMO } = require('./demo-config.cjs');
+const API = process.env.API_BASE || 'http://localhost:3000/api';
+
+if (!/@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL || '')) {
+  console.error('DATABASE_URL no apunta a localhost: el seed de demo no corre contra otras bases.');
+  process.exit(1);
+}
+
+// ── Dígitos verificadores, para que CUIT y códigos de barras sean válidos ──
+function cuit(prefix, body) {
+  const base = `${prefix}${String(body).padStart(8, '0')}`;
+  const w = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  const s = [...base].reduce((acc, d, i) => acc + Number(d) * w[i], 0);
+  let v = 11 - (s % 11);
+  if (v === 11) v = 0;
+  if (v === 10) v = 9;
+  return base + v;
+}
+function ean13(body12) {
+  const s = [...body12].reduce((acc, d, i) => acc + Number(d) * (i % 2 ? 3 : 1), 0);
+  return body12 + ((10 - (s % 10)) % 10);
+}
+
+let token = null;
+async function api(method, p, body) {
+  const res = await fetch(API + p, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${method} ${p} → ${res.status} ${JSON.stringify(json).slice(0, 300)}`);
+  return json.data !== undefined ? json.data : json;
+}
+
+// ── Catálogo ───────────────────────────────────────────────────────────────
+// Marcas inventadas: el manual no muestra marcas reales.
+const CATEGORIES = ['Almacén', 'Lácteos', 'Bebidas', 'Limpieza', 'Perfumería', 'Panadería', 'Frutas y verduras', 'Fiambrería'];
+const BRANDS = ['La Serena', 'Don Abel', 'Campo Verde', 'Brillo Sur', 'Río Claro'];
+
+// [sku, nombre, categoría, marca, unidad, costo, margen %, IVA, stock inicial]
+const PRODUCTS = [
+  ['ALM-001', 'Yerba mate 1 kg',              'Almacén',           'Don Abel',    'UN', 2600, 35, 21,   48],
+  ['ALM-002', 'Arroz largo fino 1 kg',        'Almacén',           'Campo Verde', 'UN', 950,  30, 21,   60],
+  ['ALM-003', 'Fideos spaghetti 500 g',       'Almacén',           'Don Abel',    'UN', 720,  32, 21,   80],
+  ['ALM-004', 'Aceite de girasol 1,5 L',      'Almacén',           'Campo Verde', 'UN', 2100, 28, 21,   36],
+  ['ALM-005', 'Azúcar 1 kg',                  'Almacén',           'La Serena',   'UN', 880,  30, 21,   50],
+  ['ALM-006', 'Harina 000 1 kg',              'Almacén',           'Campo Verde', 'UN', 640,  30, 10.5, 70],
+  ['ALM-007', 'Café molido 250 g',            'Almacén',           'Río Claro',   'UN', 3100, 35, 21,   24],
+  ['ALM-008', 'Galletitas de agua 300 g',     'Almacén',           'Don Abel',    'UN', 780,  35, 21,   40],
+  ['LAC-001', 'Leche entera 1 L',             'Lácteos',           'La Serena',   'UN', 980,  25, 21,   96],
+  ['LAC-002', 'Yogur bebible frutilla 1 L',   'Lácteos',           'La Serena',   'UN', 1450, 30, 21,   30],
+  ['BEB-001', 'Gaseosa cola 2,25 L',          'Bebidas',           'Río Claro',   'UN', 1900, 35, 21,   54],
+  ['BEB-002', 'Agua mineral sin gas 2 L',     'Bebidas',           'Río Claro',   'UN', 650,  40, 21,   72],
+  ['LIM-001', 'Detergente 750 ml',            'Limpieza',          'Brillo Sur',  'UN', 1150, 38, 21,   30],
+  ['LIM-002', 'Lavandina 1 L',                'Limpieza',          'Brillo Sur',  'UN', 520,  40, 21,   45],
+  ['PER-001', 'Papel higiénico x4 rollos',    'Perfumería',        'Brillo Sur',  'UN', 1600, 35, 21,   40],
+  ['PAN-001', 'Pan lactal blanco 550 g',      'Panadería',         'La Serena',   'UN', 1700, 30, 10.5, 20],
+  ['FYV-001', 'Banana',                       'Frutas y verduras', null,          'KG', 900,  40, 10.5, 35],
+  ['FYV-002', 'Papa',                         'Frutas y verduras', null,          'KG', 450,  45, 10.5, 60],
+  ['FIA-001', 'Queso cremoso',                'Fiambrería',        'La Serena',   'KG', 6200, 35, 21,   12],
+  ['SRV-001', 'Envío a domicilio',            null,                null,          'UN', 0,    100, 21,  null],
+];
+
+// precio = costo / (1 − margen): criterio de margen de todo el sistema.
+const priceOf = (cost, margin) => (margin >= 100 ? 2500 : Math.round(cost / (1 - margin / 100)));
+
+async function ensureCompany() {
+  const prisma = new PrismaClient();
+  try {
+    const existing = await prisma.$queryRaw`SELECT id FROM companies WHERE name = ${DEMO.companyName}`;
+    if (existing.length) {
+      console.log(`La empresa «${DEMO.companyName}» ya existe: se completan solo las etapas que falten.`);
+      return;
+    }
+    const companyId = require('crypto').randomUUID();
+    await prisma.$executeRaw`
+      INSERT INTO companies (id, name, cuit, address, city, phone, email, "taxCondition", "updatedAt")
+      VALUES (${companyId}, ${DEMO.companyName}, ${cuit('30', 71234567)}, 'Av. San Martín 1450', 'Córdoba',
+              '351 422-1100', 'contacto@laesquina.example', 'RESPONSABLE_INSCRIPTO', NOW())`;
+    const hash = await bcrypt.hash(DEMO.password, 10);
+    await prisma.$executeRaw`
+      INSERT INTO users (id, username, password, name, role, "companyId", "updatedAt")
+      VALUES (${require('crypto').randomUUID()}, ${DEMO.username}, ${hash}, 'Laura Méndez', 'ADMIN', ${companyId}, NOW())`;
+    console.log(`Empresa y usuario creados (${DEMO.username}).`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// ── Etapa 1: catálogo, stock, clientes y ventas ────────────────────────────
+async function seedVentas() {
+  const warehouse = await api('POST', '/warehouses', { name: 'Salón de ventas', isDefault: true });
+  const caja = await api('POST', '/cash-registers', { name: 'Caja 1' });
+
+  const catId = {};
+  for (const name of CATEGORIES) catId[name] = (await api('POST', '/categories', { name })).id;
+  const brandId = {};
+  for (const name of BRANDS) brandId[name] = (await api('POST', '/brands', { name })).id;
+
+  const prod = {};
+  let n = 0;
+  for (const [sku, name, cat, brand, unit, cost, margin, taxRate, stock] of PRODUCTS) {
+    const p = await api('POST', '/products', {
+      sku, name, unit, cost, taxRate,
+      price: priceOf(cost, margin),
+      categoryId: cat ? catId[cat] : null,
+      brandId: brand ? brandId[brand] : null,
+      barcode: stock === null || unit === 'KG' ? null : ean13(`779${String(1234500 + ++n).padStart(9, '0')}`),
+      trackStock: stock !== null,
+    });
+    prod[sku] = p;
+    if (stock) {
+      await api('POST', '/stock/movement', {
+        productId: p.id, warehouseId: warehouse.id, type: 'ADJUSTMENT_IN', quantity: stock, reason: 'Stock inicial',
+      });
+    }
+  }
+  console.log(`${PRODUCTS.length} productos con stock inicial.`);
+
+  const almacen = await api('POST', '/customers', {
+    name: 'Almacén Don Pepe', taxId: cuit('20', 28456789), taxCondition: 'RESPONSABLE_INSCRIPTO',
+    saleCondition: 'CUENTA_CORRIENTE', address: 'Bv. Illia 320', city: 'Córdoba', phone: '351 555-0142',
+  });
+  const bar = await api('POST', '/customers', {
+    name: 'Bar El Faro', taxId: cuit('30', 70987654), taxCondition: 'RESPONSABLE_INSCRIPTO',
+    saleCondition: 'CUENTA_CORRIENTE', address: 'Duarte Quirós 890', city: 'Córdoba',
+  });
+  await api('POST', '/customers', {
+    name: 'María Gómez', taxId: cuit('27', 33111222), taxCondition: 'MONOTRIBUTISTA',
+    saleCondition: 'CONTADO', city: 'Córdoba', email: 'maria.gomez@example.com',
+  });
+
+  const line = (sku, quantity) => ({
+    productId: prod[sku].id, quantity, unitPrice: Number(prod[sku].price), discountPct: 0, taxRate: Number(prod[sku].taxRate),
+  });
+  const invoice = async (body, { issue = true } = {}) => {
+    const inv = await api('POST', '/invoices', {
+      currency: 'ARS', stockBehavior: 'DISCOUNT', warehouseId: warehouse.id, ...body,
+    });
+    if (issue) await api('PATCH', `/invoices/${inv.id}/status`, { status: 'ISSUED' });
+    return inv;
+  };
+
+  // Ventas de mostrador a Consumidor Final, cobradas en el momento.
+  const v1 = await invoice({ type: 'FACTURA_B', saleCondition: 'CONTADO', items: [line('LAC-001', 2), line('PAN-001', 1), line('ALM-001', 1)] });
+  await api('POST', `/invoices/${v1.id}/pay`, { amount: Number(v1.total), paymentMethod: 'CASH', cashRegisterId: caja.id });
+  const v2 = await invoice({ type: 'FACTURA_B', saleCondition: 'CONTADO', items: [line('BEB-001', 2), line('ALM-008', 3), line('FIA-001', 0.35)] });
+  await api('POST', `/invoices/${v2.id}/pay`, { amount: Number(v2.total), paymentMethod: 'MERCADO_PAGO' });
+
+  // Venta a cuenta corriente con un cobro parcial: deja saldo para el artículo de cobro.
+  const cc1 = await invoice({
+    type: 'FACTURA_A', customerId: almacen.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: 'Cuenta Corriente',
+    items: [line('ALM-001', 12), line('ALM-005', 10), line('ALM-004', 6), line('LIM-002', 12)],
+  });
+  await api('POST', `/invoices/${cc1.id}/pay`, { amount: 30000, paymentMethod: 'BANK_TRANSFER', reference: 'Transf. 004512' });
+
+  // Venta a 30 días, sin cobrar.
+  const due = new Date(); due.setDate(due.getDate() + 30);
+  const cc2 = await invoice({
+    type: 'FACTURA_A', customerId: bar.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: '30 días',
+    dueDate: due.toISOString().slice(0, 10),
+    items: [line('BEB-001', 24), line('BEB-002', 24), line('SRV-001', 1)],
+  });
+
+  // Borrador: se usa para la captura del formulario de factura.
+  const draft = await invoice({
+    type: 'FACTURA_A', customerId: almacen.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: 'Cuenta Corriente',
+    items: [line('ALM-002', 10), line('ALM-003', 20), line('LAC-001', 12)],
+  }, { issue: false });
+
+  console.log('Ventas cargadas.');
+}
+
+
+// ── Etapa 2: proveedores, compras, pagos y caja ────────────────────────────
+async function seedCompras() {
+  const [warehouse] = list(await api('GET', '/warehouses'));
+  const [caja] = list(await api('GET', '/cash-registers'));
+  const prod = {};
+  for (const p of list(await api('GET', '/products?limit=100'))) prod[p.sku] = p;
+
+  const banco = await api('POST', '/banks', { name: 'Cuenta corriente pesos', bank: 'Banco de la Nación Argentina', accountNumber: '0110-4520-12345678', currency: 'ARS' });
+  await api('POST', `/banks/${banco.id}/movements`, { type: 'CREDIT', amount: 2500000, description: 'Saldo inicial', date: isoDays(-30) });
+
+  const distribuidora = await api('POST', '/suppliers', {
+    name: 'Distribuidora del Centro SA', cuit: cuit('30', 70555123), taxCondition: 'RESPONSABLE_INSCRIPTO',
+    address: 'Ruta 9 km 694', city: 'Córdoba', phone: '351 498-7700',
+  });
+  const lacteos = await api('POST', '/suppliers', {
+    name: 'Lácteos San José SRL', cuit: cuit('30', 71888456), taxCondition: 'RESPONSABLE_INSCRIPTO',
+    city: 'Villa María',
+  });
+
+  // La mercadería entra con el remito de compra (la factura nunca mueve stock).
+  const recepcion = [['ALM-001', 24, 2600], ['ALM-004', 24, 2100], ['ALM-007', 12, 3100]];
+  const remito = await api('POST', '/purchase-remitos', {
+    supplierId: distribuidora.id, warehouseId: warehouse.id,
+    items: recepcion.map(([sku, quantity, unitPrice]) => ({ productId: prod[sku].id, description: prod[sku].name, quantity, unitPrice })),
+  });
+
+  // Factura de la distribuidora, con productos y vinculada al remito: queda impaga.
+  const neto = recepcion.reduce((a, [, q, c]) => a + q * c, 0);
+  await api('POST', '/purchase-invoices', {
+    supplierId: distribuidora.id, type: 'FACTURA_A', number: '0003-00004521', saleCondition: 'CUENTA_CORRIENTE',
+    subtotal: neto, taxRate: 21, taxAmount: round2(neto * 0.21), amount: round2(neto * 1.21),
+    dueDate: isoDays(30), remitoIds: [remito.id],
+    items: recepcion.map(([sku, quantity, unitPrice]) => ({ productId: prod[sku].id, description: prod[sku].name, quantity, unitPrice, taxRate: 21 })),
+  });
+
+  // Factura de lácteos cargada solo con totales, pagada con una orden de pago.
+  const lacNeto = 180000;
+  const lacFactura = await api('POST', '/purchase-invoices', {
+    supplierId: lacteos.id, type: 'FACTURA_A', number: '0001-00018830', saleCondition: 'CUENTA_CORRIENTE',
+    subtotal: lacNeto, taxRate: 21, taxAmount: round2(lacNeto * 0.21), amount: round2(lacNeto * 1.21), dueDate: isoDays(15),
+  });
+  const op = await api('POST', '/orden-pagos', {
+    supplierId: lacteos.id, currency: 'ARS',
+    items: [{ purchaseInvoiceId: lacFactura.id, amount: Number(lacFactura.amount) }],
+    payments: [{ method: 'BANK_TRANSFER', amount: Number(lacFactura.amount), bankAccountId: banco.id, reference: 'Transf. 778120' }],
+  });
+  await api('POST', `/orden-pagos/${op.id}/pay`, {});
+
+  // Movimientos manuales de caja: fondo de cambio a la mañana y un retiro.
+  await api('POST', `/cash-registers/${caja.id}/cash-movements`, { type: 'IN', concept: 'FONDO_CAMBIO', amount: 20000, personName: 'Laura Méndez' });
+  await api('POST', `/cash-registers/${caja.id}/cash-movements`, { type: 'OUT', concept: 'RETIRO', amount: 15000, personName: 'Laura Méndez' });
+
+  // Pago a cuenta del bar: queda como saldo a favor.
+  const [bar] = list(await api('GET', `/customers?search=${encodeURIComponent('BAR EL FARO')}`));
+  if (bar) await api('POST', `/current-accounts/customer/${bar.id}/payment`, {
+    amount: 50000, paymentMethod: 'CASH', cashRegisterId: caja.id, description: 'Adelanto',
+  }).catch((e) => console.warn('  (pago a cuenta omitido)', e.message));
+
+  console.log('Compras, pagos y caja cargados.');
+}
+
+const round2 = (n) => Math.round(n * 100) / 100;
+const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
+const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
+
+async function main() {
+  await ensureCompany();
+  token = (await api('POST', '/auth/login', { username: DEMO.username, password: DEMO.password })).token;
+  const has = async (p) => list(await api('GET', p)).length > 0;
+  if (!(await has('/products?search=ALM-001&limit=1'))) await seedVentas();
+  else console.log('Etapa 1 (ventas) ya cargada.');
+  if (!(await has('/suppliers?limit=1'))) await seedCompras();
+  else console.log('Etapa 2 (compras) ya cargada.');
+
+  // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
+  for (const b of list(await api('GET', '/banks'))) {
+    const movs = list(await api('GET', `/banks/${b.id}/movements?limit=200`));
+    if (!movs.some((m) => m.description === 'Saldo inicial')) {
+      await api('POST', `/banks/${b.id}/movements`, { type: 'CREDIT', amount: 2500000, description: 'Saldo inicial', date: isoDays(-30) });
+      console.log('Saldo inicial agregado a la cuenta bancaria.');
+    }
+  }
+}
+
+main().catch((e) => { console.error(e.message || e); process.exit(1); });

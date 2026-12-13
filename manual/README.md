@@ -1,0 +1,89 @@
+# Manual de usuario — guía para quien lo escribe
+
+Sitio estático hecho con [VitePress](https://vitepress.dev). Cada página es un archivo Markdown.
+
+```bash
+cd manual
+npm install
+npm run dev      # vista previa en http://localhost:5174 (o el puerto que indique)
+npm run build    # genera el sitio estático en .vitepress/dist
+npm run preview  # sirve el build para revisarlo
+```
+
+Para publicarlo, subí el contenido de `.vitepress/dist` a cualquier hosting de archivos estáticos (Netlify, Vercel, S3 + CloudFront, GitHub Pages, nginx…). No necesita servidor ni base de datos.
+
+## Empresa de ejemplo y capturas
+
+Las capturas se sacan de la app real con una empresa ficticia, **Supermercado La Esquina** (productos de almacén, lácteos, bebidas, limpieza, frutas y verduras; marcas inventadas). Los ejemplos de los artículos usan esos mismos productos y clientes.
+
+```bash
+# con backend (:3000) y frontend (:5173) corriendo, contra la base LOCAL
+node manual/scripts/seed-demo.cjs        # crea la empresa una sola vez
+node manual/scripts/capturas.cjs         # saca o actualiza todas las capturas
+node manual/scripts/capturas.cjs cobro   # solo las que contienen «cobro»
+```
+
+- Usuario de la empresa demo: ver `scripts/demo-config.cjs`. El seed se niega a correr si la base no es `localhost`.
+- Las imágenes quedan en `public/capturas/<área>/`. Si cambia la interfaz, se vuelve a correr `capturas.cjs` y listo.
+- Para una captura nueva, se agrega una entrada en el objeto `shots` de `capturas.cjs`; si necesita datos, se suman al seed.
+
+## Cómo se organiza
+
+Por **tareas**, no por pantallas: «Cobrar una factura», no «Pantalla de recibos». Una carpeta por área (`ventas/`, `compras/`, `catalogo/`, `finanzas/`, `fiscal/`, `referencia/`). Para que una página aparezca en el menú hay que agregarla al `sidebar` en `.vitepress/config.mts`.
+
+## Plantilla de artículo
+
+```markdown
+# <Verbo + objeto: "Cobrar una factura">
+
+::: info Requiere
+Módulo X · permiso Y
+:::
+
+## Antes de empezar
+Qué tiene que existir o estar configurado.
+
+## Pasos
+1. Ruta del menú en **negrita**: **Ventas → Facturas**.
+2. Nombres de botones y campos tal cual aparecen en pantalla.
+
+## Qué pasa después
+Efectos que no se ven en la pantalla: stock, cuenta corriente, caja, ARCA.
+
+## Errores comunes
+**"Mensaje exacto que muestra el sistema"**
+: Por qué pasa y qué hacer.
+
+## Ver también
+```
+
+## Reglas de estilo
+
+- Voseo y segunda persona: «hacé clic», «elegí».
+- Textos de la interfaz **idénticos** a los de la pantalla; si cambian en el código, actualizar el artículo en el mismo PR.
+- Nada de nombres técnicos (`CUENTA_CORRIENTE`, `DISCOUNT`): usar lo que ve el usuario.
+- Las capturas van en `public/capturas/` y se referencian como `/capturas/archivo.png`.
+
+## Hoja de ruta
+
+Primeras 10 tareas (por frecuencia de uso):
+
+- [x] Facturar una venta
+- [x] Cobrar una factura
+- [x] Dar de alta un producto
+- [x] Actualizar precios en masa
+- [x] Ajustar stock / conteo físico
+- [x] Cargar una factura de compra
+- [x] Pagar a un proveedor (orden de pago)
+- [x] Movimientos y cierre de caja
+- [x] Consultar la cuenta corriente de un cliente
+- [x] Sacar el libro IVA
+
+Siguientes:
+
+- [ ] Emitir una nota de crédito
+- [ ] Remitos de venta y entrega de mercadería
+- [ ] Presupuestos y órdenes de pedido
+- [ ] Cheques (cartera, depósito, rechazo)
+- [ ] Transferir stock entre almacenes
+- [ ] Configuración inicial: empresa, ARCA y usuarios

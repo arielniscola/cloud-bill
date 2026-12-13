@@ -1,0 +1,87 @@
+import { defineConfig } from 'vitepress'
+
+// Manual de usuario de Cloud-Bill. Sitio estático: `npm run build` deja todo en
+// .vitepress/dist, listo para servir desde cualquier hosting de archivos.
+export default defineConfig({
+  lang: 'es-AR',
+  title: 'Cloud-Bill',
+  description: 'Manual de usuario de Cloud-Bill',
+  cleanUrls: true,
+  lastUpdated: true,
+  // README.md es la guía para quien escribe el manual, no una página del sitio.
+  srcExclude: ['README.md'],
+
+  themeConfig: {
+    siteTitle: 'Cloud-Bill · Ayuda',
+
+    nav: [
+      { text: 'Primeros pasos', link: '/primeros-pasos/' },
+      { text: 'Ventas', link: '/ventas/facturar-una-venta' },
+      { text: 'Compras', link: '/compras/factura-de-compra' },
+      { text: 'Catálogo y stock', link: '/catalogo/alta-de-producto' },
+      { text: 'Finanzas', link: '/finanzas/caja' },
+    ],
+
+    sidebar: [
+      {
+        text: 'Primeros pasos',
+        items: [{ text: 'Antes de empezar', link: '/primeros-pasos/' }],
+      },
+      {
+        text: 'Ventas',
+        items: [
+          { text: 'Facturar una venta', link: '/ventas/facturar-una-venta' },
+          { text: 'Cobrar una factura', link: '/ventas/cobrar-una-factura' },
+          { text: 'Cuenta corriente de un cliente', link: '/ventas/cuenta-corriente' },
+        ],
+      },
+      {
+        text: 'Compras',
+        items: [
+          { text: 'Cargar una factura de compra', link: '/compras/factura-de-compra' },
+          { text: 'Pagar a un proveedor', link: '/compras/orden-de-pago' },
+        ],
+      },
+      {
+        text: 'Catálogo y stock',
+        items: [
+          { text: 'Dar de alta un producto', link: '/catalogo/alta-de-producto' },
+          { text: 'Actualizar precios', link: '/catalogo/actualizar-precios' },
+          { text: 'Ajustar stock y conteo físico', link: '/stock/ajustar-stock' },
+        ],
+      },
+      {
+        text: 'Finanzas',
+        items: [
+          { text: 'Movimientos y cierre de caja', link: '/finanzas/caja' },
+          { text: 'Sacar el libro IVA', link: '/fiscal/libro-iva' },
+        ],
+      },
+      {
+        text: 'Referencia',
+        items: [{ text: 'Glosario', link: '/referencia/glosario' }],
+      },
+    ],
+
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: 'Buscar', buttonAriaLabel: 'Buscar' },
+          modal: {
+            noResultsText: 'Sin resultados para',
+            resetButtonTitle: 'Limpiar búsqueda',
+            footer: { selectText: 'elegir', navigateText: 'moverse', closeText: 'cerrar' },
+          },
+        },
+      },
+    },
+
+    outline: { level: [2, 3], label: 'En esta página' },
+    docFooter: { prev: 'Anterior', next: 'Siguiente' },
+    lastUpdated: { text: 'Actualizado' },
+    returnToTopLabel: 'Volver arriba',
+    sidebarMenuLabel: 'Menú',
+    darkModeSwitchLabel: 'Tema',
+  },
+})
