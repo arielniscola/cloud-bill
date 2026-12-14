@@ -95,12 +95,16 @@ Tanda 3 (uso diario):
 - [x] Recibir mercadería (remitos de compra y confirmación del depósito)
 - [x] Reportes: ventas, deudores, antigüedad, rentabilidad y valorización
 
+Tanda 4 (módulos):
+
+- [x] Cuentas bancarias
+- [x] Importar productos desde Excel
+- [x] Lista de precios; rubros, marcas, categorías y campos personalizados
+- [x] Lotes y vencimientos · Stock Inteligente
+- [x] Abonos (facturación recurrente)
+- [x] Retenciones y SICORE · Tarjetas y MercadoPago
+- [x] Roles, permisos y aprobaciones del Dueño
+
 Pendientes:
 
-- [ ] Bancos y cuentas bancarias
-- [ ] Importar productos desde Excel
-- [ ] Lista de precios, marcas, rubros y campos personalizados
-- [ ] Lotes y vencimientos · Stock Inteligente
-- [ ] Abonos (facturación recurrente)
-- [ ] Retenciones y SICORE · Tarjetas y MercadoPago
-- [ ] Roles, permisos y aprobaciones del dueño
+- [ ] Captura de MercadoPago (el plan de la empresa demo no lo incluye)

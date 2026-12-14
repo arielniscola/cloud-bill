@@ -82,9 +82,9 @@ En **Configuración → Usuarios** ves quién usa el sistema, con su rol, y abaj
 | **Vendedor** | Mostrador y ventas: facturas, presupuestos, clientes, productos y stock. |
 | **Finanzas** | Cajas, bancos, IVA, cuentas corrientes y reportes. |
 | **Compras** | Proveedores, facturas de compra y órdenes de pago. |
-| **Depósito** | Solo consulta: inventario, pedidos y facturas. |
+| **Depósito** | Remitos, recepción de mercadería y consulta de stock. |
 
-Si la empresa tiene un usuario **Dueño**, algunas acciones de los demás (anular un comprobante, devolver una nota de crédito) quedan pendientes hasta que el Dueño las aprueba.
+Si la empresa tiene un usuario **Dueño**, algunas acciones de los demás (anular un comprobante, devolver una nota de crédito) quedan pendientes hasta que el Dueño las aprueba. Ver [Roles, permisos y aprobaciones](/referencia/roles-y-permisos).
 
 ## Errores comunes
 

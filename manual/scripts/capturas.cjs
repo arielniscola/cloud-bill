@@ -138,6 +138,10 @@ async function main() {
     || list(await api('/purchase-invoices?limit=50')).find((i) => i.number === '0001-00019102');
   const reciboCobro = list(await api('/recibos?limit=50')).find((r) => r.status === 'EMITTED' && r.invoiceId && r.paymentMethod !== 'COMPENSACION');
   const etapa6 = kiosco && bar && recepcionPendiente && facturaSinRecibir && reciboCobro;
+  // Etapa 7: lotes, tarjetas, abono y retención.
+  const [cuentaBanco] = list(await api('/banks'));
+  const [abono] = list(await api('/recurring-invoices'));
+  const etapa7 = cuentaBanco && abono && list(await api('/cards')).length > 0;
 
 
 
@@ -523,7 +527,63 @@ async function main() {
       await sleep(1200);
       await shot('reportes/valorizacion');
     },
+    // ── Bancos ──
+    'finanzas/bancos-cuentas': async () => { await go('/banks'); await shot('finanzas/bancos-cuentas'); },
+    'finanzas/banco-cuenta-detalle': async () => { await go(`/banks/${cuentaBanco.id}`); await shot('finanzas/banco-cuenta-detalle'); },
+    'finanzas/banco-movimiento': async () => {
+      await go(`/banks/${cuentaBanco.id}`);
+      await clickText(page, 'Movimiento');
+      await shot('finanzas/banco-movimiento', { modal: true });
+    },
+    // ── Catálogo ──
+    'catalogo/importar-productos': async () => {
+      await go('/products');
+      await page.click('button[aria-label="Más acciones"]');
+      await sleep(400);
+      await clickText(page, 'Importar CSV');
+      await sleep(500);
+      await shot('catalogo/importar-productos');
+    },
+    'catalogo/lista-precios': async () => { await go('/products/price-list'); await shot('catalogo/lista-precios'); },
+    'catalogo/lista-precios-ajuste': async () => {
+      await go('/products/price-list');
+      await page.evaluate(() => { const c = document.querySelector('thead input[type="checkbox"]'); if (c) c.click(); });
+      await sleep(600);
+      await clickText(page, 'Ajustar en pesos');
+      await sleep(600);
+      await page.type('#adj-value', '8'); // aumento del 8 % para ver la vista previa
+      await sleep(800);
+      await shot('catalogo/lista-precios-ajuste', { modal: true });
+    },
+    'catalogo/categorias': async () => { await go('/categories'); await shot('catalogo/categorias'); },
+    // ── Stock ──
+    'stock/lotes': async () => { await go('/stock/lots'); await shot('stock/lotes'); },
+    'stock/inteligente': async () => { await go('/stock/intelligence'); await shot('stock/inteligente'); },
+    // ── Abonos ──
+    'ventas/abonos-lista': async () => { await go('/recurring-invoices'); await shot('ventas/abonos-lista'); },
+    'ventas/abono-formulario': async () => { await go(`/recurring-invoices/${abono.id}/edit`, 1000); await shot('ventas/abono-formulario'); },
+    // ── Retenciones y tarjetas ──
+    'compras/proveedor-retenciones': async () => {
+      await go(`/suppliers/${distribuidora.id}`);
+      await page.evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().startsWith('Retenciones'));
+        if (b) b.click();
+      });
+      await sleep(900);
+      await shot('compras/proveedor-retenciones');
+    },
+    'reportes/retenciones': async () => {
+      await go('/reports/retentions');
+      await clickText(page, 'Generar');
+      await sleep(1200);
+      await shot('reportes/retenciones');
+    },
+    'finanzas/tarjetas': async () => { await go('/cards'); await shot('finanzas/tarjetas'); },
   };
+  if (!etapa7) {
+    for (const k of Object.keys(shots)) if (/banco-cuenta|bancos-cuentas|banco-movimiento|importar-productos|lista-precios|categorias|lotes|inteligente|abono|retenciones|tarjetas/.test(k)) delete shots[k];
+    console.warn('Faltan datos de la etapa 7 (corré seed-demo.cjs): se omiten esas capturas.');
+  }
   if (!etapa6) {
     for (const k of Object.keys(shots)) if (/clientes\/|proveedor-|recibo-detalle|imputaciones|recepcion|remitos-compra|reportes\//.test(k)) delete shots[k];
     console.warn('Faltan datos de la etapa 6 (corré seed-demo.cjs): se omiten esas capturas.');

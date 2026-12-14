@@ -72,4 +72,5 @@ El recibo queda como cancelado (no se borra), la deuda vuelve a la cuenta corrie
 - [Cuenta corriente de un cliente](./cuenta-corriente): pagos a cuenta y saldo a favor.
 - [Emitir una nota de crédito](./nota-de-credito): devolver dinero o usar la NC como saldo a favor.
 - [Movimientos y cierre de caja](/finanzas/caja)
+- [Tarjetas y MercadoPago](/finanzas/tarjetas-y-mercadopago): recargos por cuotas y cobro con link o QR.
 - [Glosario](/referencia/glosario)

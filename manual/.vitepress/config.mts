@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Emitir una nota de crédito', link: '/ventas/nota-de-credito' },
           { text: 'Remitos y entrega de mercadería', link: '/ventas/remitos' },
           { text: 'Presupuestos y órdenes de pedido', link: '/ventas/presupuestos-y-pedidos' },
+          { text: 'Abonos: facturación recurrente', link: '/ventas/abonos' },
         ],
       },
       {
@@ -51,22 +52,30 @@ export default defineConfig({
           { text: 'Cargar una factura de compra', link: '/compras/factura-de-compra' },
           { text: 'Recibir mercadería', link: '/compras/recepcion-de-mercaderia' },
           { text: 'Pagar a un proveedor', link: '/compras/orden-de-pago' },
+          { text: 'Retenciones y SICORE', link: '/compras/retenciones' },
         ],
       },
       {
         text: 'Catálogo y stock',
         items: [
           { text: 'Dar de alta un producto', link: '/catalogo/alta-de-producto' },
+          { text: 'Importar productos desde Excel', link: '/catalogo/importar-productos' },
+          { text: 'Rubros, marcas y categorías', link: '/catalogo/clasificacion' },
           { text: 'Actualizar precios', link: '/catalogo/actualizar-precios' },
+          { text: 'Lista de precios', link: '/catalogo/lista-de-precios' },
           { text: 'Ajustar stock y conteo físico', link: '/stock/ajustar-stock' },
           { text: 'Transferir stock entre almacenes', link: '/stock/transferir-stock' },
+          { text: 'Lotes y vencimientos', link: '/stock/lotes-y-vencimientos' },
+          { text: 'Stock Inteligente: qué reponer', link: '/stock/stock-inteligente' },
         ],
       },
       {
         text: 'Finanzas',
         items: [
           { text: 'Movimientos y cierre de caja', link: '/finanzas/caja' },
+          { text: 'Cuentas bancarias', link: '/finanzas/bancos' },
           { text: 'Cheques: cartera, depósito y rechazo', link: '/finanzas/cheques' },
+          { text: 'Tarjetas y MercadoPago', link: '/finanzas/tarjetas-y-mercadopago' },
           { text: 'Sacar el libro IVA', link: '/fiscal/libro-iva' },
         ],
       },
@@ -76,7 +85,10 @@ export default defineConfig({
       },
       {
         text: 'Referencia',
-        items: [{ text: 'Glosario', link: '/referencia/glosario' }],
+        items: [
+          { text: 'Roles, permisos y aprobaciones', link: '/referencia/roles-y-permisos' },
+          { text: 'Glosario', link: '/referencia/glosario' },
+        ],
       },
     ],
 

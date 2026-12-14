@@ -525,6 +525,66 @@ async function seedRecepcionYReportes() {
   console.log('Deuda vencida, compra sin recibir y recepción pendiente cargadas.');
 }
 
+// ── Etapa 7: lotes, tarjetas, abono y retención ─────────────────────────────
+async function seedFinanzasYLotes() {
+  const warehouses = list(await api('GET', '/warehouses'));
+  const salon = warehouses.find((w) => w.name !== 'Depósito');
+  const prod = {};
+  for (const p of list(await api('GET', '/products?limit=100'))) prod[p.sku] = p;
+  const supplier = async (q) => list(await api('GET', `/suppliers?search=${encodeURIComponent(q)}`))[0];
+  const customer = async (q) => list(await api('GET', `/customers?search=${encodeURIComponent(q)}`))[0];
+
+  // Lotes: el queso y el yogur se controlan por lote y vencimiento.
+  for (const sku of ['FIA-001', 'LAC-002']) await api('PUT', `/products/${prod[sku].id}`, { trackLots: true });
+  const lacteos = await supplier('LÁCTEOS');
+  await api('POST', '/purchase-remitos', {
+    supplierId: lacteos.id, warehouseId: salon.id, notes: 'Remito 0001-00020455',
+    items: [
+      ['FIA-001', 8, 'Q-2611', isoDays(18)], ['FIA-001', 10, 'Q-2612', isoDays(75)],
+      ['LAC-002', 12, 'Y-0412', isoDays(-3)], ['LAC-002', 24, 'Y-0419', isoDays(25)],
+    ].map(([sku, quantity, lotNumber, expiresAt]) => ({ productId: prod[sku].id, description: prod[sku].name, quantity, lotNumber, expiresAt })),
+  });
+
+  // Tarjetas con recargo por cuotas.
+  await api('POST', '/cards', {
+    name: 'Visa', type: 'CREDIT', bank: 'Banco Galicia',
+    surcharges: [[1, 0], [3, 8], [6, 15], [12, 30]].map(([installments, surchargePercent]) => ({ installments, surchargePercent })),
+  });
+  await api('POST', '/cards', { name: 'Maestro', type: 'DEBIT', surcharges: [{ installments: 1, surchargePercent: 0 }] });
+
+  // Abono: reparto a domicilio mensual del almacén.
+  const almacen = await customer('DON PEPE');
+  const proximoMes = new Date(); proximoMes.setMonth(proximoMes.getMonth() + 1, 1);
+  await api('POST', '/recurring-invoices', {
+    name: 'Reparto a domicilio mensual', customerId: almacen.id, type: 'FACTURA_A', saleCondition: 'CUENTA_CORRIENTE',
+    paymentTerms: 'Cuenta corriente', frequency: 'MONTHLY', dayOfMonth: 1, useCurrentPrices: true,
+    startDate: proximoMes.toISOString().slice(0, 10),
+    items: [{ productId: prod['SRV-001'].id, quantity: 4, unitPrice: Number(prod['SRV-001'].price), taxRate: Number(prod['SRV-001'].taxRate) }],
+  });
+
+  // Retención de Ganancias a la distribuidora, practicada al pagarle.
+  const distribuidora = await supplier('DISTRIBUIDORA');
+  await api('POST', `/suppliers/${distribuidora.id}/retentions`, {
+    type: 'GANANCIAS', base: 'NETO', percentage: 2, arcaImpuesto: '217', arcaRegimen: '078', notes: 'RG 830 · bienes de cambio',
+  });
+  const [retencion] = list(await api('GET', `/suppliers/${distribuidora.id}/retentions`));
+  const factura = list(await api('GET', '/purchase-invoices?limit=50')).find((i) => i.supplierId === distribuidora.id && i.status !== 'PAID');
+  const [banco] = list(await api('GET', '/banks'));
+  if (factura && banco) {
+    const total = Number(factura.amount);
+    const neto = Number(factura.subtotal);
+    const retenido = round2(neto * 0.02);
+    const op = await api('POST', '/orden-pagos', {
+      supplierId: distribuidora.id, currency: 'ARS',
+      items: [{ purchaseInvoiceId: factura.id, amount: total }],
+      retenciones: [{ supplierRetentionId: retencion.id, type: 'GANANCIAS', base: 'NETO', baseAmount: neto, percentage: 2, amount: retenido, arcaImpuesto: '217', arcaRegimen: '078' }],
+      payments: [{ method: 'BANK_TRANSFER', amount: round2(total - retenido), bankAccountId: banco.id, reference: 'Transf. 781455' }],
+    });
+    await api('POST', `/orden-pagos/${op.id}/pay`, {});
+  }
+  console.log('Lotes, tarjetas, abono y retención cargados.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -545,6 +605,8 @@ async function main() {
   else console.log('Etapa 5 (cheques) ya cargada.');
   if (!(await has(`/customers?search=${encodeURIComponent('LA PARADA')}`))) await seedRecepcionYReportes();
   else console.log('Etapa 6 (deuda vencida y recepción pendiente) ya cargada.');
+  if (!(await has('/cards'))) await seedFinanzasYLotes();
+  else console.log('Etapa 7 (lotes, tarjetas, abono y retención) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

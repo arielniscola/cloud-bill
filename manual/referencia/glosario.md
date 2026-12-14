@@ -1,5 +1,8 @@
 # Glosario
 
+**Abono**
+: Factura que se genera sola cada semana, mes o año para el mismo cliente, en borrador. Ver [Abonos](/ventas/abonos).
+
 **Almacén**
 : Lugar físico donde está la mercadería (el salón, un depósito, una sucursal). Cada almacén tiene su propio stock; uno es el predeterminado. Ver [Transferir stock](/stock/transferir-stock).
 
@@ -27,6 +30,9 @@
 **Cuenta corriente (CC)**
 : Registro de lo que cada cliente debe y paga. Las ventas a cuenta corriente o a plazo suman deuda; los cobros la descuentan.
 
+**Dueño**
+: Rol que, además de manejar todo como un administrador, aprueba las anulaciones y devoluciones que piden los demás. Ver [Roles y permisos](/referencia/roles-y-permisos).
+
 **Imputación**
 : Aplicar un crédito (nota de crédito, pago a cuenta, saldo a favor) a una factura para cancelarla. No mueve dinero. Ver [Recibos e imputaciones](/ventas/recibos#imputaciones).
 
@@ -36,26 +42,29 @@
 **Libro IVA**
 : Listado mensual de comprobantes de venta y de compra con su neto, IVA y total, para liquidar el impuesto.
 
+**Lote**
+: Partida de un producto con su número y fecha de vencimiento. El stock se lleva por lote y se sabe a quién se entregó cada uno. Ver [Lotes y vencimientos](/stock/lotes-y-vencimientos).
+
 **Margen**
 : Ganancia calculada sobre el precio de venta sin IVA: precio = costo ÷ (1 − margen).
 
 **Nota de crédito (NC) / Nota de débito (ND)**
 : Comprobantes que corrigen una factura: la NC la reduce o anula, la ND agrega un cargo. Se generan desde el detalle de la factura de origen.
 
-**Orden de pedido**
-: Comprobante interno de venta, no fiscal. Descuenta o reserva stock desde que se crea, se cobra desde la propia orden y después se convierte en factura. Es el único comprobante que se puede cargar sin conexión.
-
 **Orden de pago (OP)**
 : Comprobante de un pago a proveedor. Se emite y después se marca como pagada; recién ahí sale el dinero.
+
+**Orden de pedido**
+: Comprobante interno de venta, no fiscal. Descuenta o reserva stock desde que se crea, se cobra desde la propia orden y después se convierte en factura. Es el único comprobante que se puede cargar sin conexión.
 
 **Pago a cuenta**
 : Pago que no se aplica a una factura puntual. Queda como saldo a favor para usarlo después.
 
-**Punto de venta (PdV)**
-: Número que ARCA le asigna a cada lugar o terminal desde donde se factura; forma parte del número de cada factura. En el sistema, cada usuario que factura tiene un punto de venta asignado. Ver [Configuración inicial](/primeros-pasos/configuracion-inicial#_2-puntos-de-venta).
-
 **Presupuesto**
 : Cotización para un cliente. No mueve stock ni cuenta corriente. Vence solo en la fecha «Válido hasta» y se convierte en orden de pedido.
+
+**Punto de venta (PdV)**
+: Número que ARCA le asigna a cada lugar o terminal desde donde se factura; forma parte del número de cada factura. En el sistema, cada usuario que factura tiene un punto de venta asignado. Ver [Configuración inicial](/primeros-pasos/configuracion-inicial#_2-puntos-de-venta).
 
 **Recibo**
 : Comprobante de un cobro. Se genera solo cada vez que registrás un cobro.
@@ -70,10 +79,13 @@
 : Mercadería vendida pero todavía no entregada. No está disponible para otra venta y se descuenta del stock al entregarla con un remito.
 
 **Retención**
-: Parte del pago a un proveedor que se descuenta y se ingresa al fisco en su nombre, si la empresa es agente de retención.
+: Parte del pago a un proveedor que se descuenta y se ingresa al fisco en su nombre, si la empresa es agente de retención. Ver [Retenciones y SICORE](/compras/retenciones).
 
 **Saldo a favor**
 : Crédito que tiene un cliente (por una nota de crédito o un pago a cuenta) y que se puede aplicar al cobrar una factura.
+
+**SICORE**
+: Aplicativo de ARCA donde se declaran las retenciones nacionales (Ganancias, IVA, SUSS). El sistema genera el archivo para importarlo.
 
 **SKU**
 : Código interno de un producto. Es único dentro de la empresa.

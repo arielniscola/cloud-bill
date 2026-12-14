@@ -19,7 +19,7 @@ Es el caso más común: la factura llegó antes (o junto) con la mercadería.
 2. Se abre el remito con los productos y cantidades de la factura. Debajo de cada cantidad, **pend.** indica lo que falta recibir.
 3. Corregí las cantidades si llegó menos. Lo que no llegó queda pendiente para un remito posterior.
 4. Elegí el **Almacén destino** y revisá la **Fecha**.
-5. Si el producto lleva lote o vencimiento, completalos. Sin lote, entra al stock como «S/L».
+5. Si el producto lleva lote o vencimiento, completalos. Sin lote, entra al stock como «S/L». Ver [Lotes y vencimientos](../stock/lotes-y-vencimientos).
 6. Hacé clic en **Registrar recepción**.
 
 ![Remito de compra desde la factura de Lácteos San José](/capturas/compras/recepcion-desde-factura.png)
@@ -78,3 +78,4 @@ Abrí el remito y hacé clic en **Cancelar remito**. **Se revierte el stock** qu
 - [Cargar una factura de compra](./factura-de-compra)
 - [Ajustar stock y conteo físico](../stock/ajustar-stock)
 - [Transferir stock entre almacenes](../stock/transferir-stock)
+- [Lotes y vencimientos](../stock/lotes-y-vencimientos)

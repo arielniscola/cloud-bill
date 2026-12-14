@@ -61,3 +61,4 @@ Los cierres anteriores quedan en el **Historial de cierres** de la caja, con el 
 
 - [Cobrar una factura](/ventas/cobrar-una-factura)
 - [Pagar a un proveedor](/compras/orden-de-pago)
+- [Cuentas bancarias](/finanzas/bancos): depósitos y extracciones.

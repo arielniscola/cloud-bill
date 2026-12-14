@@ -18,7 +18,7 @@ Los pagos a proveedores se registran con una **orden de pago (OP)**. Tiene dos m
 3. Marcá las facturas que pagás y, si pagás una parte, corregí el **Monto a pagar** de cada una.
    Sin facturas marcadas, la OP es un **pago a cuenta**: el importe queda como saldo a favor con el proveedor.
 4. Opcional:
-   - **Retenciones**: si sos agente de retención, con **Agregar retención** cargás el régimen, la base y el porcentaje. Se descuentan del pago.
+   - **Retenciones**: si sos agente de retención, las que tenga configuradas el proveedor se proponen solas; con **Agregar retención** cargás otra. Se descuentan del pago. Ver [Retenciones y SICORE](./retenciones).
    - **Excedente / notas**: si pagás de más, el excedente queda a cuenta del proveedor.
    - **Ajustes** (solo con el módulo de contabilidad): un **Descuento** (resta) o un **Interés** (suma) que acordaste con el proveedor.
 5. **Formas de pago**: elegí el medio de pago y el importe. Con **+ Agregar** podés combinar varios (por ejemplo, parte en efectivo y parte por transferencia):
@@ -64,3 +64,5 @@ Una OP no se edita: se **cancela** desde su detalle (botón **Cancelar**) y se e
 
 - [Cargar una factura de compra](./factura-de-compra)
 - [Movimientos y cierre de caja](/finanzas/caja)
+- [Retenciones y SICORE](./retenciones)
+- [Cuentas bancarias](/finanzas/bancos)

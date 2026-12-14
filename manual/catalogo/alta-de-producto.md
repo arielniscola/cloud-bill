@@ -31,7 +31,7 @@ Módulo **Catálogo** · permiso para crear productos.
    ![Ficha de la yerba mate: costo, margen, IVA e inventario](/capturas/catalogo/producto-formulario.png)
 6. **Inventario:**
    - **Controla stock**: dejalo activado para mercadería. Desactivalo para servicios, como el envío a domicilio, que no llevan inventario.
-   - **Maneja lotes y vencimientos**: activalo si necesitás saber de qué lote sale cada venta.
+   - **Maneja lotes y vencimientos**: activalo si necesitás saber de qué lote sale cada venta. Ver [Lotes y vencimientos](/stock/lotes-y-vencimientos).
 7. **Producto activo**: solo los productos activos aparecen al facturar, remitir y comprar.
 8. Hacé clic en **Crear producto**.
 
@@ -55,5 +55,7 @@ Módulo **Catálogo** · permiso para crear productos.
 ## Ver también
 
 - [Actualizar precios](./actualizar-precios)
+- [Importar productos desde Excel](./importar-productos)
+- [Rubros, marcas y categorías](./clasificacion)
 - [Facturar una venta](/ventas/facturar-una-venta)
 - [Glosario](/referencia/glosario): margen, SKU, lote.

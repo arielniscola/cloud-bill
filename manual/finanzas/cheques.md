@@ -99,3 +99,4 @@ Los cheques que no vienen de un cobro (por ejemplo, uno que te dieron por otra o
 - [Cuenta corriente de un cliente](/ventas/cuenta-corriente)
 - [Movimientos y cierre de caja](/finanzas/caja)
 - [Pagar a un proveedor](/compras/orden-de-pago)
+- [Cuentas bancarias](/finanzas/bancos)

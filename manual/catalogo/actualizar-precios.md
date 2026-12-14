@@ -57,5 +57,6 @@ Sirve, por ejemplo, cuando un proveedor manda una lista nueva: filtrás sus prod
 
 ## Ver también
 
+- [Lista de precios](./lista-de-precios): ajustes masivos, dólar del día y listas de proveedores.
 - [Dar de alta un producto](./alta-de-producto): cómo se calcula el precio desde el costo y el margen.
 - [Cargar una factura de compra](/compras/factura-de-compra): al cargarla, el sistema ofrece actualizar el costo de los productos.
