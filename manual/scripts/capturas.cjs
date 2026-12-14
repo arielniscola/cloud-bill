@@ -32,6 +32,16 @@ async function api(p) {
 const list = (d) => (Array.isArray(d) ? d : d.data || d.items || []);
 
 /** Hace clic en el primer botón cuyo texto visible coincida. */
+/** Como clickText, pero el texto del botón solo tiene que empezar así (botones con contador o ayuda). */
+async function clickStarts(page, text, selector = 'button') {
+  const ok = await page.evaluate((text, selector) => {
+    const el = [...document.querySelectorAll(selector)].find((b) => b.innerText.trim().startsWith(text) && b.offsetParent);
+    if (el) el.click();
+    return !!el;
+  }, text, selector);
+  if (!ok) throw new Error(`No encontré «${text}…»`);
+}
+
 async function clickText(page, text, selector = 'button') {
   const ok = await page.evaluate((text, selector) => {
     const el = [...document.querySelectorAll(selector)].find((b) => b.innerText.trim() === text && b.offsetParent);
@@ -141,6 +151,10 @@ async function main() {
   // Etapa 7: lotes, tarjetas, abono y retención.
   const [cuentaBanco] = list(await api('/banks'));
   const etapa7 = cuentaBanco && list(await api('/cards')).length > 0;
+  // Etapa 8: motivos de caja, notas internas y NC de proveedor.
+  const [ncProveedor] = list(await api('/purchase-invoices?search=0001-00000412'));
+  const [facturaMail] = list(await api('/invoices?limit=1'));
+  const etapa8 = ncProveedor && list(await api('/cash-movement-reasons')).length > 0;
 
 
 
@@ -576,7 +590,85 @@ async function main() {
       await shot('reportes/retenciones');
     },
     'finanzas/tarjetas': async () => { await go('/cards'); await shot('finanzas/tarjetas'); },
+    // ── Tanda 5: uso diario ──
+    'compras/nc-proveedor': async () => { await go(`/purchase-invoices/${ncProveedor.id}`); await shot('compras/nc-proveedor'); },
+    'compras/nc-proveedor-formulario': async () => {
+      await go('/purchase-invoices/new', 700);
+      await clickText(page, 'N. crédito');
+      await sleep(500);
+      await shot('compras/nc-proveedor-formulario');
+    },
+    'ventas/notas-internas': async () => { await go('/internal-notes'); await shot('ventas/notas-internas'); },
+    'ventas/nota-interna-nueva': async () => {
+      await go('/internal-notes?entity=CUSTOMER');
+      await clickText(page, 'Nueva nota');
+      await sleep(600);
+      await shot('ventas/nota-interna-nueva', { modal: true });
+    },
+    'finanzas/motivos-caja': async () => { await go('/cash-movement-reasons'); await shot('finanzas/motivos-caja'); },
+    'ventas/ventas-pendientes': async () => { await go('/ventas-pendientes'); await shot('ventas/ventas-pendientes'); },
+    'inicio/inicio': async () => { await go('/'); await shot('inicio/inicio'); },
+    'inicio/estadisticas': async () => { await go('/dashboard', 1400); await shot('inicio/estadisticas'); },
+    // ── Tanda 5: impresión y envío ──
+    'config/impresion': async () => {
+      await go('/settings', 1250);
+      await clickText(page, 'Operaciones');
+      await sleep(800);
+      await clickStarts(page, 'Impresión');
+      await sleep(1000);
+      await shot('config/impresion');
+    },
+    'config/recargo-horario': async () => {
+      await go('/settings', 800);
+      await clickText(page, 'Operaciones');
+      await sleep(800);
+      await clickStarts(page, 'Recargo por horario');
+      await sleep(1000);
+      await shot('config/recargo-horario');
+    },
+    'config/correo': async () => {
+      await go('/settings', 800);
+      await clickText(page, 'Correo');
+      await sleep(1000);
+      await shot('config/correo');
+    },
+    'ventas/enviar-correo': async () => {
+      await go(`/invoices/${facturaMail.id}`);
+      await clickText(page, 'Enviar');
+      await sleep(600);
+      await shot('ventas/enviar-correo', { modal: true });
+    },
+    // ── Tanda 5: fiscal ──
+    'fiscal/modo-fiscal': async () => {
+      await go('/invoices');
+      await page.keyboard.down('Control'); await page.keyboard.press('KeyM'); await page.keyboard.up('Control');
+      await sleep(700);
+      await shot('fiscal/modo-fiscal');
+      await page.keyboard.press('Escape');
+    },
+    'fiscal/pendientes-arca': async () => {
+      await go('/invoices');
+      await clickStarts(page, 'Pendientes de ARCA');
+      await sleep(1200);
+      await page.evaluate(() => { const c = document.querySelectorAll('tbody input[type="checkbox"]'); [...c].slice(0, 2).forEach((x) => x.click()); });
+      await sleep(500);
+      await shot('fiscal/pendientes-arca');
+    },
+    'fiscal/lote-arca': async () => {
+      await go('/invoices');
+      await clickStarts(page, 'Pendientes de ARCA');
+      await sleep(1200);
+      await page.evaluate(() => { const c = document.querySelectorAll('tbody input[type="checkbox"]'); [...c].slice(0, 2).forEach((x) => x.click()); });
+      await sleep(500);
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().startsWith('Emitir ante ARCA')); if (b) b.click(); });
+      await sleep(800);
+      await shot('fiscal/lote-arca', { modal: true }); // solo el paso de confirmación: no se emite nada
+    },
   };
+  if (!etapa8) {
+    for (const k of ['compras/nc-proveedor', 'compras/nc-proveedor-formulario', 'ventas/notas-internas', 'ventas/nota-interna-nueva', 'finanzas/motivos-caja']) delete shots[k];
+    console.warn('Faltan datos de la etapa 8 (corré seed-demo.cjs): se omiten esas capturas.');
+  }
   if (!etapa7) {
     for (const k of Object.keys(shots)) if (/banco-cuenta|bancos-cuentas|banco-movimiento|importar-productos|lista-precios|categorias|lotes|inteligente|abono|retenciones|tarjetas/.test(k)) delete shots[k];
     console.warn('Faltan datos de la etapa 7 (corré seed-demo.cjs): se omiten esas capturas.');

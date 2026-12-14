@@ -585,6 +585,44 @@ async function seedFinanzasYLotes() {
   console.log('Lotes, tarjetas, abono y retención cargados.');
 }
 
+// ── Etapa 8: motivos de caja, notas internas y NC de proveedor ─────────────
+async function seedNotasYMotivos() {
+  const motivos = {};
+  for (const [name, type] of [['Combustible', 'OUT'], ['Viáticos', 'OUT'], ['Aporte del dueño', 'IN'], ['Diferencia de caja', 'BOTH']]) {
+    motivos[name] = await api('POST', '/cash-movement-reasons', { name, type });
+  }
+  const [caja] = list(await api('GET', '/cash-registers'));
+  if (caja) {
+    await api('POST', `/cash-registers/${caja.id}/cash-movements`, {
+      type: 'OUT', concept: 'RETIRO', amount: 12000, personName: 'Martín Gómez', reasonId: motivos.Combustible.id,
+    });
+  }
+
+  // Notas internas: interés por mora al kiosco y bonificación de la distribuidora.
+  const [kiosco] = list(await api('GET', `/customers?search=${encodeURIComponent('LA PARADA')}`));
+  if (kiosco) await api('POST', '/internal-notes', {
+    type: 'DEBIT', customerId: kiosco.id, currency: 'ARS', amount: 4500, reason: 'Interés por mora', notes: 'Facturas vencidas hace más de 90 días',
+  });
+  const [distribuidora] = list(await api('GET', `/suppliers?search=${encodeURIComponent('DISTRIBUIDORA')}`));
+  if (distribuidora) await api('POST', '/internal-notes', {
+    type: 'CREDIT', supplierId: distribuidora.id, currency: 'ARS', amount: 7500, reason: 'Bonificación por volumen',
+  });
+
+  // NC de Lácteos por 6 yogures vencidos, vinculada a su factura.
+  const [lacteos] = list(await api('GET', `/suppliers?search=${encodeURIComponent('LÁCTEOS')}`));
+  const facturas = lacteos ? list(await api('GET', `/purchase-invoices?supplierId=${lacteos.id}&limit=50`)) : [];
+  const origen = facturas.find((f) => f.number === '0001-00019102');
+  if (origen) {
+    const neto = 6 * 1400;
+    await api('POST', '/purchase-invoices', {
+      supplierId: lacteos.id, type: 'NOTA_CREDITO_A', number: '0001-00000412', saleCondition: 'CUENTA_CORRIENTE',
+      subtotal: neto, taxRate: 21, taxAmount: round2(neto * 0.21), amount: round2(neto * 1.21),
+      originInvoiceId: origen.id, notes: 'Yogur vencido (6 u.)',
+    });
+  }
+  console.log('Motivos de caja, notas internas y NC de proveedor cargados.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -607,6 +645,8 @@ async function main() {
   else console.log('Etapa 6 (deuda vencida y recepción pendiente) ya cargada.');
   if (!(await has('/cards'))) await seedFinanzasYLotes();
   else console.log('Etapa 7 (lotes, tarjetas, abono y retención) ya cargada.');
+  if (!(await has('/cash-movement-reasons'))) await seedNotasYMotivos();
+  else console.log('Etapa 8 (motivos de caja, notas internas y NC de proveedor) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

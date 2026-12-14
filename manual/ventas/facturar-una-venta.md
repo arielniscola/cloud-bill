@@ -95,4 +95,6 @@ Los atajos de teclado figuran debajo de la lista: F1 buscar, F2 cliente, F3 cat�
 - [Emitir una nota de crédito](./nota-de-credito): para corregir o anular una factura ya emitida.
 - [Remitos y entrega de mercadería](./remitos): entregar una venta con stock reservado.
 - [Presupuestos y órdenes de pedido](./presupuestos-y-pedidos)
+- [Emitir facturas ante ARCA](/fiscal/emitir-a-arca): pedir el CAE después, una o varias juntas.
+- [Impresión y envío por correo](/configuracion/impresion-y-correo)
 - [Glosario](/referencia/glosario): CAE, cuenta corriente, reserva de stock.

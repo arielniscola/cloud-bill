@@ -77,5 +77,6 @@ Mientras cargás, el formulario se guarda solo («Borrador guardado · se restau
 
 ## Ver también
 
+- [Notas de crédito y débito de proveedores](./notas-de-credito-y-debito)
 - [Pagar a un proveedor](./orden-de-pago)
 - [Actualizar precios](/catalogo/actualizar-precios)

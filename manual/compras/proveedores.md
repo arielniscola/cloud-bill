@@ -80,6 +80,7 @@ Queda registrado como una nota interna en la cuenta del proveedor.
 
 ## Ver también
 
+- [Notas de crédito y débito de proveedores](./notas-de-credito-y-debito)
 - [Cargar una factura de compra](./factura-de-compra)
 - [Pagar a un proveedor](./orden-de-pago)
 - [Recibir mercadería](./recepcion-de-mercaderia)

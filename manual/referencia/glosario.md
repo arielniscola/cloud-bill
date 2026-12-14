@@ -45,8 +45,14 @@
 **Margen**
 : Ganancia calculada sobre el precio de venta sin IVA: precio = costo ÷ (1 − margen).
 
+**Modo fiscal**
+: Contexto en el que se carga cada comprobante: formal (declarado, con CAE) o informal (no informado). Se cambia con Ctrl + M. Ver [Modo formal e informal](/fiscal/modo-fiscal).
+
 **Nota de crédito (NC) / Nota de débito (ND)**
 : Comprobantes que corrigen una factura: la NC la reduce o anula, la ND agrega un cargo. Se generan desde el detalle de la factura de origen.
+
+**Nota interna**
+: Ajuste del saldo de la cuenta corriente de un cliente o proveedor sin comprobante fiscal: un interés, una bonificación o una corrección. Ver [Notas internas](/ventas/notas-internas).
 
 **Orden de pago (OP)**
 : Comprobante de un pago a proveedor. Se emite y después se marca como pagada; recién ahí sale el dinero.

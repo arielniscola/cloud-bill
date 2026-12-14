@@ -8,7 +8,7 @@ No todos los usuarios ven las mismas pantallas:
 
 - **Módulos.** Algunas funciones se activan por empresa (por ejemplo cuentas corrientes, MercadoPago, imágenes de producto o agroquímicos). Si una opción del manual no aparece en tu menú, probablemente el módulo no está activo.
 - **Rol.** Cada usuario tiene un rol (administrador, vendedor, finanzas, compras, depósito…) que define qué puede ver y hacer. Por ejemplo, el rol de depósito no ve los recibos ni las cuentas corrientes.
-- **Modo fiscal.** Si tu empresa trabaja en modo formal e informal, en modo informal no se puede facturar en ARCA.
+- **Modo fiscal.** Si tu empresa trabaja en modo formal e informal, en modo informal no se puede facturar en ARCA. Se cambia con **Ctrl + M**. Ver [Modo formal e informal](/fiscal/modo-fiscal).
 
 Cada artículo empieza con un recuadro **Requiere** que indica el módulo y el permiso necesarios.
 

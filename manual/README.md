@@ -105,6 +105,13 @@ Tanda 4 (módulos):
 - [x] Retenciones y SICORE · Tarjetas y MercadoPago
 - [x] Roles, permisos y aprobaciones del Dueño
 
+Tanda 5 (uso diario, impresión y fiscal):
+
+- [x] Notas de crédito y débito de proveedores; notas internas; motivos de caja
+- [x] Vender sin conexión; Inicio y Estadísticas
+- [x] Impresión y envío por correo; recargo por horario, mayúsculas y aviso de precios
+- [x] Emitir ante ARCA (individual y en lote); modo formal e informal; IVA Digital
+
 Pendientes:
 
 - [ ] Captura de MercadoPago (el plan de la empresa demo no lo incluye)

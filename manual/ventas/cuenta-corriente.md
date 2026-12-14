@@ -58,6 +58,7 @@ Los clientes que lo superan aparecen en el indicador **Límite excedido** del li
 
 ## Ver también
 
+- [Notas internas](./notas-internas): intereses, bonificaciones y correcciones de saldo.
 - [Facturar una venta](./facturar-una-venta)
 - [Cobrar una factura](./cobrar-una-factura)
 - [Recibos, saldos a favor e imputaciones](./recibos)

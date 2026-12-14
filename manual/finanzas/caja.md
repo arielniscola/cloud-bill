@@ -33,6 +33,18 @@ Para todo lo que entra o sale de la caja sin ser una venta ni un pago a proveedo
 
 ![Ventana de retiro o ingreso de caja](/capturas/finanzas/caja-retiro.png)
 
+### Motivos de caja
+
+Los motivos son una lista tuya para clasificar los retiros e ingresos (combustible, viáticos, sueldos…). Se arman en **Finanzas → Motivos de caja**:
+
+1. Escribí el nombre en **Nuevo motivo**.
+2. En **Se usa en**, elegí **Retiros**, **Ingresos** o **Retiros e ingresos**. Al registrar un movimiento solo se ofrecen los motivos de ese sentido.
+3. Hacé clic en **Agregar**.
+
+![Motivos de caja del supermercado](/capturas/finanzas/motivos-caja.png)
+
+Cada motivo muestra cuántos movimientos lo usan. Un motivo con movimientos no se borra: al eliminarlo queda **desactivado**, conserva su historia y deja de ofrecerse.
+
 ## Cerrar la caja
 
 1. En la caja, hacé clic en **Cerrar caja**.
@@ -53,6 +65,12 @@ Los cierres anteriores quedan en el **Historial de cierres** de la caja, con el 
 
 **No puedo anular un retiro**
 : Ya entró en un cierre de caja. Registrá un movimiento contrario.
+
+**«El motivo "…" es para retiros»** (o para ingresos)
+: Elegiste un motivo del otro sentido. Elegí otro o cambiá en **Motivos de caja** dónde se usa.
+
+**«El motivo "…" está desactivado»**
+: Reactivalo en **Finanzas → Motivos de caja** o elegí otro.
 
 **Al cobrar dice que no hay cajas**
 : No hay ninguna caja activa. Un administrador puede crearla o reactivarla en **Finanzas → Cajas**.

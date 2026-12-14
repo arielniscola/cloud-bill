@@ -123,6 +123,7 @@ El saldo se sigue cobrando con **Registrar pago** en la orden o con **Registrar 
 
 ## Ver también
 
+- [Vender sin conexión](./ventas-sin-conexion)
 - [Facturar una venta](./facturar-una-venta)
 - [Remitos y entrega de mercadería](./remitos)
 - [Cobrar una factura](./cobrar-una-factura)

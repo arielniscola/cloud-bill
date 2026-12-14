@@ -30,6 +30,7 @@ export default defineConfig({
         items: [
           { text: 'Antes de empezar', link: '/primeros-pasos/' },
           { text: 'Configuración inicial', link: '/primeros-pasos/configuracion-inicial' },
+          { text: 'Inicio y Estadísticas', link: '/primeros-pasos/inicio-y-estadisticas' },
         ],
       },
       {
@@ -43,6 +44,8 @@ export default defineConfig({
           { text: 'Emitir una nota de crédito', link: '/ventas/nota-de-credito' },
           { text: 'Remitos y entrega de mercadería', link: '/ventas/remitos' },
           { text: 'Presupuestos y órdenes de pedido', link: '/ventas/presupuestos-y-pedidos' },
+          { text: 'Notas internas', link: '/ventas/notas-internas' },
+          { text: 'Vender sin conexión', link: '/ventas/ventas-sin-conexion' },
         ],
       },
       {
@@ -50,6 +53,7 @@ export default defineConfig({
         items: [
           { text: 'Proveedores y su cuenta corriente', link: '/compras/proveedores' },
           { text: 'Cargar una factura de compra', link: '/compras/factura-de-compra' },
+          { text: 'Notas de crédito y débito de proveedores', link: '/compras/notas-de-credito-y-debito' },
           { text: 'Recibir mercadería', link: '/compras/recepcion-de-mercaderia' },
           { text: 'Pagar a un proveedor', link: '/compras/orden-de-pago' },
           { text: 'Retenciones y SICORE', link: '/compras/retenciones' },
@@ -76,7 +80,21 @@ export default defineConfig({
           { text: 'Cuentas bancarias', link: '/finanzas/bancos' },
           { text: 'Cheques: cartera, depósito y rechazo', link: '/finanzas/cheques' },
           { text: 'Tarjetas y MercadoPago', link: '/finanzas/tarjetas-y-mercadopago' },
+        ],
+      },
+      {
+        text: 'Fiscal',
+        items: [
+          { text: 'Emitir facturas ante ARCA', link: '/fiscal/emitir-a-arca' },
+          { text: 'Modo formal e informal', link: '/fiscal/modo-fiscal' },
           { text: 'Sacar el libro IVA', link: '/fiscal/libro-iva' },
+        ],
+      },
+      {
+        text: 'Configuración',
+        items: [
+          { text: 'Impresión y envío por correo', link: '/configuracion/impresion-y-correo' },
+          { text: 'Recargo por horario, mayúsculas y precios', link: '/configuracion/opciones-de-venta' },
         ],
       },
       {
