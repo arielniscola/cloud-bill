@@ -86,7 +86,10 @@ export const resolveReciboCancel: ApprovalResolver = async (req) => {
 export const resolveCashMovementCancel: ApprovalResolver = async (req) => {
   const rows = await prisma.$queryRaw<DocRow[]>`
     SELECT number FROM "cash_movements"
-    WHERE id = ${req.params.movementId} AND "cashRegisterId" = ${req.params.id} AND "companyId" = ${req.companyId} LIMIT 1
+    WHERE id = ${req.params.movementId} AND "cashRegisterId" = ${req.params.id} AND "companyId" = ${req.companyId}
+      -- Los de cheques no se anulan (el repositorio lo rechaza): no se pide aprobación.
+      AND concept NOT IN ('CHEQUE_DEPOSITADO', 'CHEQUE_RECHAZADO')
+    LIMIT 1
   `;
   if (!rows[0]) return null;
   return {

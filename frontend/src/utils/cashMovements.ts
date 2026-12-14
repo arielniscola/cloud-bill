@@ -8,7 +8,12 @@ export const CASH_CONCEPT_LABELS: Record<CashMovementConcept, string> = {
   FONDO_CAMBIO: 'Fondo de cambio',
   EXTRACCION_BANCARIA: 'Extracción bancaria',
   OTRO: 'Otro',
+  CHEQUE_DEPOSITADO: 'Cheque depositado',
+  CHEQUE_RECHAZADO: 'Cheque rechazado',
 };
+
+/** Movimientos que genera el sistema al operar cheques: se revierten desde Banco de Cheques, no se anulan a mano. */
+export const isChequeConcept = (c: CashMovementConcept) => c === 'CHEQUE_DEPOSITADO' || c === 'CHEQUE_RECHAZADO';
 
 /** Conceptos válidos según el sentido (igual que en el backend). */
 export const CASH_CONCEPTS_BY_TYPE: Record<CashMovementDirection, CashMovementConcept[]> = {

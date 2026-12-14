@@ -28,6 +28,9 @@ export const CASH_CONCEPT_LABELS: Record<string, string> = {
   FONDO_CAMBIO: 'Fondo de cambio',
   EXTRACCION_BANCARIA: 'Extracción bancaria',
   OTRO: 'Otro',
+  // Los genera el sistema al depositar en caja un cheque y al rechazarlo.
+  CHEQUE_DEPOSITADO: 'Cheque depositado',
+  CHEQUE_RECHAZADO: 'Cheque rechazado',
 };
 
 @injectable()
@@ -417,6 +420,11 @@ export class PrismaCashRegisterRepository implements ICashRegisterRepository {
    * (el cierre guarda los totales y quedaría descuadrado). Revierte el banco.
    */
   async cancelCashMovement(movement: CashMovement): Promise<CashMovement> {
+    // Los movimientos de cheques los genera el depósito / rechazo: anularlos a
+    // mano descuadraría la caja respecto del estado del cheque.
+    if (movement.concept === 'CHEQUE_DEPOSITADO' || movement.concept === 'CHEQUE_RECHAZADO') {
+      throw new AppError('Este movimiento lo generó un cheque: se revierte desde Banco de Cheques', 400);
+    }
     await this.prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<{ status: string; createdAt: Date }[]>`
         SELECT status, "createdAt" FROM "cash_movements" WHERE id = ${movement.id} FOR UPDATE

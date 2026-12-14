@@ -5,6 +5,7 @@ import { IBankRepository } from '../../../domain/repositories/IBankRepository';
 import { IReciboRepository } from '../../../domain/repositories/IReciboRepository';
 import { IActivityLogRepository } from '../../../domain/repositories/IActivityLogRepository';
 import { NotFoundError, AppError } from '../../../shared/errors/AppError';
+import { depositReciboCheck } from '../../services/ChequeDepositService';
 
 const createAccountSchema = z.object({
   name:          z.string().min(1),
@@ -103,41 +104,21 @@ export class BankController {
     } catch (error) { next(error); }
   }
 
-  /** Deposit a received check (recibo) to this bank account */
+  /** Deposita en esta cuenta un cheque recibido (recibo) que está en cartera. */
   async depositCheck(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const bankRepo   = container.resolve<IBankRepository>('BankRepository');
-      const reciboRepo = container.resolve<IReciboRepository>('ReciboRepository');
-      const logRepo    = container.resolve<IActivityLogRepository>('ActivityLogRepository');
-
-      const recibo = await reciboRepo.findById(req.params.reciboId, req.companyId);
-      if (!recibo) throw new NotFoundError('Recibo');
-      if ((recibo as any).paymentMethod !== 'CHECK') throw new AppError('El recibo no es de tipo cheque', 400);
-      if ((recibo as any).status === 'CANCELLED')    throw new AppError('El recibo está cancelado', 400);
-      if ((recibo as any).checkStatus === 'CLEARED') throw new AppError('El cheque ya fue acreditado', 400);
-      if ((recibo as any).checkStatus === 'EGRESADO') throw new AppError('El cheque fue egresado de cartera: anulá el egreso para volver a operarlo', 400);
-
-      const account = await bankRepo.findAccountById(req.params.id, req.companyId!);
-      if (!account) throw new NotFoundError('Cuenta bancaria');
-
-      await bankRepo.addMovement({
-        bankAccountId: req.params.id,
-        type:          'CREDIT',
-        amount:        Number((recibo as any).amount),
-        description:   `Depósito cheque ${(recibo as any).number}`,
-        reciboId:      recibo.id,
-        companyId:     req.companyId!,
-        fiscalMode:    (recibo as any).fiscalMode ?? req.fiscalMode ?? 'FORMAL',
+      const logRepo = container.resolve<IActivityLogRepository>('ActivityLogRepository');
+      const result = await depositReciboCheck({
+        reciboId: req.params.reciboId, companyId: req.companyId!, userId: req.user!.userId,
+        destination: { bankAccountId: req.params.id },
       });
-
-      await reciboRepo.updateCheckStatus(recibo.id, 'DEPOSITED');
 
       await logRepo.create({
         userId:      req.user!.userId,
         action:      'UPDATE',
         entity:      'Recibo',
-        entityId:    recibo.id,
-        description: `Cheque ${(recibo as any).number} depositado en cuenta ${account.name}`,
+        entityId:    req.params.reciboId,
+        description: `Cheque ${result.number} depositado en cuenta ${result.destinationName}`,
       });
 
       res.json({ status: 'success' });

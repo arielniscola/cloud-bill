@@ -45,7 +45,8 @@ export interface CashRegisterMovement {
 export type CashMovementDirection = 'IN' | 'OUT';
 export type CashMovementStatus = 'ACTIVE' | 'CANCELLED';
 export type CashMovementConcept =
-  | 'RETIRO' | 'DEPOSITO_BANCARIO' | 'GASTO' | 'APORTE' | 'FONDO_CAMBIO' | 'EXTRACCION_BANCARIA' | 'OTRO';
+  | 'RETIRO' | 'DEPOSITO_BANCARIO' | 'GASTO' | 'APORTE' | 'FONDO_CAMBIO' | 'EXTRACCION_BANCARIA' | 'OTRO'
+  | 'CHEQUE_DEPOSITADO' | 'CHEQUE_RECHAZADO';
 
 export interface CashMovement {
   id: string;

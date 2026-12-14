@@ -14,7 +14,7 @@ import { useAuthStore } from '../../stores';
 import { formatCurrency, formatDate, formatDateTime } from '../../utils/formatters';
 import { DEFAULT_PAGE_SIZE } from '../../utils/constants';
 import { loadPrintContext, printBlob } from '../../utils/printContext';
-import { CASH_CONCEPT_LABELS, CASH_CONCEPTS_BY_TYPE, isBankConcept } from '../../utils/cashMovements';
+import { CASH_CONCEPT_LABELS, CASH_CONCEPTS_BY_TYPE, isBankConcept, isChequeConcept } from '../../utils/cashMovements';
 import CashMovementPDF from '../../components/pdf/CashMovementPDF';
 import type {
   CashRegister,
@@ -542,7 +542,7 @@ export default function CashRegisterDetailPage() {
                 <ShieldAlert className="w-3.5 h-3.5" />
                 Anulación pendiente
               </button>
-            ) : canCancelManual && mov.cashMovement.status === 'ACTIVE' && (
+            ) : canCancelManual && mov.cashMovement.status === 'ACTIVE' && !isChequeConcept(mov.cashMovement.concept) && (
               <button
                 type="button"
                 title="Anular"

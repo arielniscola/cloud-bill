@@ -10,6 +10,20 @@ import { NotFoundError, AppError } from '../../../shared/errors/AppError';
 import { reciboQuerySchema, reciboCheckQuerySchema, updateCheckStatusSchema } from '../../../application/dtos/recibo.dto';
 import { recordChequeBounceMovement, ChequeBounceResult } from '../../services/ChequeBounceService';
 import prisma from '../../database/prisma';
+import { depositReciboCheck, setReciboCheckStatus } from '../../services/ChequeDepositService';
+
+/** Estados a los que puede pasar el cheque de un recibo (DEPOSITED solo depositando). */
+const RECIBO_CHECK_TRANSITIONS: Record<string, string[]> = {
+  PENDING:   ['RETURNED', 'BOUNCED'],
+  DEPOSITED: ['CLEARED', 'BOUNCED'],
+  CLEARED:   [],
+  BOUNCED:   ['PENDING'],
+  RETURNED:  ['PENDING'],
+};
+const CHECK_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'En cartera', DEPOSITED: 'Depositado', CLEARED: 'Acreditado',
+  BOUNCED: 'Rechazado', RETURNED: 'Devuelto', EGRESADO: 'Egresado',
+};
 import { recalcInvoiceStatus, reverseReciboMovements } from '../../services/CustomerSettlementService';
 
 export class ReciboController {
@@ -88,8 +102,22 @@ export class ReciboController {
       if (recibo.status === 'CANCELLED') throw new AppError('El recibo está cancelado', 400);
 
       if ((recibo as any).checkStatus === 'EGRESADO') throw new AppError('El cheque fue egresado de cartera: anulá el egreso para volver a operarlo', 400);
-      const oldStatus = (recibo as any).checkStatus;
+      const oldStatus = (recibo as any).checkStatus ?? null;
       const { checkStatus, bounceMode } = updateCheckStatusSchema.parse(req.body);
+
+      // Depositar mueve plata (banco o caja): va por sus endpoints, no por acá.
+      if (checkStatus === 'DEPOSITED') {
+        throw new AppError('Para depositar el cheque elegí la cuenta bancaria o la caja (botón Depositar)', 400);
+      }
+      const from = oldStatus ?? 'PENDING';
+      if (!(RECIBO_CHECK_TRANSITIONS[from] ?? []).includes(checkStatus)) {
+        const label = (s: string) => CHECK_STATUS_LABELS[s] ?? s;
+        const allowed = (RECIBO_CHECK_TRANSITIONS[from] ?? []).map(label).join(', ');
+        throw new AppError(
+          `Transición de estado inválida (${label(from)} → ${label(checkStatus)}).${allowed ? ` Desde ${label(from)} solo se puede pasar a: ${allowed}.` : ` ${label(from)} es un estado final.`}`,
+          400
+        );
+      }
 
       // Débito al cliente cuando el cheque de cobranza se rechaza (nota interna o
       // Nota de Débito, a elección del usuario) y reversión si vuelve atrás.
@@ -112,7 +140,13 @@ export class ReciboController {
         });
       }
 
-      const updated = await repo.updateCheckStatus(req.params.id, checkStatus);
+      // Si el cheque ya estaba depositado, el rechazo devuelve el importe al
+      // banco o a la caja donde se depositó.
+      await setReciboCheckStatus({
+        reciboId: req.params.id, companyId: req.companyId!, userId: req.user!.userId,
+        fromStatus: oldStatus, toStatus: checkStatus,
+      });
+      const updated = await repo.findById(req.params.id, req.companyId);
 
       await activityLogRepo.create({
         userId: req.user!.userId,
@@ -130,73 +164,25 @@ export class ReciboController {
     }
   }
 
-  /** Deposit a check to a cash register: link cashRegisterId + set DEPOSITED + create cash movement */
+  /** Deposita en una caja un cheque en cartera: ingreso en la caja, sin tocar la cuenta corriente. */
   async depositCheckToCash(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const reciboRepo  = container.resolve<IReciboRepository>('ReciboRepository');
-      const cashRepo    = container.resolve<ICashRegisterRepository>('CashRegisterRepository');
-      const logRepo     = container.resolve<IActivityLogRepository>('ActivityLogRepository');
-      const currentAccountRepo = container.resolve<ICurrentAccountRepository>('CurrentAccountRepository');
+      const reciboRepo = container.resolve<IReciboRepository>('ReciboRepository');
+      const logRepo    = container.resolve<IActivityLogRepository>('ActivityLogRepository');
+      const { cashRegisterId } = req.body as { cashRegisterId?: string };
+      if (!cashRegisterId) throw new AppError('Elegí la caja', 400);
 
-      const recibo = await reciboRepo.findById(req.params.id, req.companyId);
-      if (!recibo) throw new NotFoundError('Recibo');
-      if ((recibo as any).paymentMethod !== 'CHECK') throw new AppError('El recibo no es de tipo cheque', 400);
-      if ((recibo as any).status === 'CANCELLED')    throw new AppError('El recibo está cancelado', 400);
-      if ((recibo as any).checkStatus === 'CLEARED') throw new AppError('El cheque ya fue acreditado', 400);
-      if ((recibo as any).checkStatus === 'EGRESADO') throw new AppError('El cheque fue egresado de cartera: anulá el egreso para volver a operarlo', 400);
-
-      const { cashRegisterId } = req.body as { cashRegisterId: string };
-      if (!cashRegisterId) throw new AppError('cashRegisterId requerido', 400);
-      const cashRegister = await cashRepo.findById(cashRegisterId, req.companyId);
-      if (!cashRegister) throw new NotFoundError('Caja');
-
-      // Link recibo to cash register + set DEPOSITED
-      await prisma.$executeRaw`
-        UPDATE recibos SET "cashRegisterId" = ${cashRegisterId}, "checkStatus" = 'DEPOSITED', "updatedAt" = NOW()
-        WHERE id = ${req.params.id}
-      `;
-
-      // Create or update the cash register AccountMovement
-      const existingMovement = await prisma.accountMovement.findFirst({
-        where: { reciboId: recibo.id },
+      const result = await depositReciboCheck({
+        reciboId: req.params.id, companyId: req.companyId!, userId: req.user!.userId,
+        destination: { cashRegisterId },
       });
-
-      if (existingMovement) {
-        // Movement already exists (CUENTA_CORRIENTE): just attach the cashRegisterId
-        await prisma.accountMovement.update({
-          where: { id: existingMovement.id },
-          data: { cashRegisterId },
-        });
-      } else {
-        // No movement yet (CONTADO): find or create current account and create CREDIT movement
-        const customerId = (recibo as any).customerId;
-        const currency   = (recibo as any).currency ?? 'ARS';
-        let currentAccount = await currentAccountRepo.findByCustomerId(customerId, currency, req.fiscalMode);
-        if (!currentAccount) {
-          currentAccount = await currentAccountRepo.createForCustomer(customerId, currency, undefined, req.fiscalMode);
-        }
-        const movement = await currentAccountRepo.addMovement({
-          currentAccountId: currentAccount.id,
-          type: 'CREDIT',
-          amount: Number((recibo as any).amount),
-          description: `Depósito cheque ${(recibo as any).number} en caja ${cashRegister.name}`,
-          invoiceId: (recibo as any).invoiceId ?? undefined,
-          cashRegisterId,
-        });
-        if (movement?.id) {
-          await prisma.accountMovement.update({
-            where: { id: movement.id },
-            data: { reciboId: recibo.id },
-          });
-        }
-      }
 
       await logRepo.create({
         userId:      req.user!.userId,
         action:      'UPDATE',
         entity:      'Recibo',
-        entityId:    recibo.id,
-        description: `Cheque ${(recibo as any).number} depositado en caja ${cashRegister.name}`,
+        entityId:    req.params.id,
+        description: `Cheque ${result.number} depositado en caja ${result.destinationName}`,
       });
 
       const updated = await reciboRepo.findById(req.params.id, req.companyId);
