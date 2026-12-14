@@ -80,7 +80,7 @@ const ROLE_CARDS: RoleCard[] = [
   {
     value: 'WAREHOUSE_CLERK',
     label: 'Depósito',
-    description: 'Solo lectura del sistema',
+    description: 'Remitos, recepción de mercadería y consulta de stock',
     capabilities: ['Ver inventario y almacenes', 'Ver facturas y remitos', 'Ver órdenes', 'Sin modificaciones'],
     icon: EyeIcon,
     color: 'text-slate-600 dark:text-slate-400',

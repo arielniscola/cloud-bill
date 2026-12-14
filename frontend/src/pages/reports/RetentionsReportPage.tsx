@@ -13,7 +13,7 @@ import {
   type RetentionsReportFilters,
 } from '../../services/reports.service';
 import { suppliersService } from '../../services/suppliers.service';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatDate } from '../../utils/formatters';
 import { exportToExcel } from '../../utils/excelExport';
 import { RETENTION_TYPE_OPTIONS, RETENTION_BASE_OPTIONS } from '../../utils/constants';
 import { buildSicoreTxt, downloadSicoreTxt, isSicoreType } from '../../utils/sicoreTxt';
@@ -312,7 +312,7 @@ export default function RetentionsReportPage() {
                 <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
                   {data.map((r) => (
                     <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/20">
-                      <td className="px-3 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">{r.date}</td>
+                      <td className="px-3 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">{formatDate(r.date)}</td>
                       <td className="px-3 py-3 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{r.certificate ?? '—'}</td>
                       <td className="px-3 py-3">
                         <div className="font-medium text-slate-900 dark:text-white">{r.supplierName}</div>

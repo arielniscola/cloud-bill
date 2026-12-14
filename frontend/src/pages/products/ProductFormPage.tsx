@@ -616,7 +616,7 @@ export default function ProductFormPage() {
   ], [brands]);
 
   const categoryOptions = useMemo(() => [
-    { value: '', label: 'Sin category' },
+    { value: '', label: 'Sin categoría' },
     ...categories.map((r) => ({ value: r.id, label: r.name })),
   ], [categories]);
 
@@ -630,9 +630,9 @@ export default function ProductFormPage() {
   const variantsDisabledReason = !variantsModuleEnabled
     ? 'El módulo de variantes no está habilitado para esta empresa.'
     : !selectedCategory
-    ? 'Asigná un category al producto para habilitar variantes.'
+    ? 'Asigná una categoría al producto para habilitar variantes.'
     : !variantsCategoryEnabled
-    ? `El category "${selectedCategory.name}" no admite variantes. Activá "Admite variantes" en el category.`
+    ? `La categoría "${selectedCategory.name}" no admite variantes. Activá "Admite variantes" en la categoría.`
     : undefined;
 
   if (isFetching) {

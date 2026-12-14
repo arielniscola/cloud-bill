@@ -135,7 +135,7 @@ export default function RecurringInvoicesPage() {
                         {rec.dayOfMonth ? <span className="text-xs text-slate-400 dark:text-slate-500"> · día {rec.dayOfMonth}</span> : null}
                       </td>
                       <td className={`px-4 py-3 tabular-nums whitespace-nowrap ${overdue ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-slate-700 dark:text-slate-300'}`}>
-                        {rec.isActive ? formatDate(rec.nextRunAt) : '—'}
+                        {rec.isActive ? formatDate(String(rec.nextRunAt).slice(0, 10)) : '—'}
                       </td>
                       <td className="px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {rec.lastRunAt ? formatDate(rec.lastRunAt) : '—'}
