@@ -1275,7 +1275,7 @@ export default function SupplierAccountDetailPage() {
                 className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                   adjustType === 'DEBIT' ? 'border-red-300 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400' : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400'
                 }`}>
-                Débito (nos deben más)
+                Débito (le debemos más)
               </button>
               <button type="button" onClick={() => setAdjustType('CREDIT')}
                 className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${

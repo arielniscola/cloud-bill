@@ -377,7 +377,7 @@ export default function AccountsReceivableReportPage() {
                   <tfoot className="bg-slate-50 dark:bg-slate-700/30 border-t-2 border-slate-200 dark:border-slate-600">
                     <tr>
                       <td colSpan={4} className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
-                        Total al {new Date(asOf).toLocaleDateString('es-AR')}
+                        Total al {fmtDate(asOf)}
                       </td>
                       {BUCKETS.map((b) => (
                         <td key={b.key} className={`px-3 py-3 text-right text-xs font-semibold tabular-nums ${b.cls}`}>

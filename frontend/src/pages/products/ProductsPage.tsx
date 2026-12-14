@@ -1029,6 +1029,9 @@ export default function ProductsPage() {
               aria-label="Seleccionar todos"
               className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
             />}
+            <div className="w-[120px] flex-shrink-0">
+              <SortHeader label="SKU" sortKey="sku" current={sortBy} order={sortOrder} onSort={handleSort} />
+            </div>
             <div className="flex-1 min-w-0">
               <SortHeader label="Producto" sortKey="name" current={sortBy} order={sortOrder} onSort={handleSort} />
             </div>
@@ -1125,6 +1128,10 @@ export default function ProductsPage() {
                       className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500/30 flex-shrink-0"
                     />}
 
+                    <span className="w-[120px] flex-shrink-0 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 truncate" title={p.sku}>
+                      {p.sku}
+                    </span>
+
                     {imagesEnabled && (
                       <div className="w-9 h-9 flex-shrink-0 rounded-lg border border-slate-100 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
                         {p.imageUrl ? (
@@ -1138,10 +1145,7 @@ export default function ProductsPage() {
                     )}
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded flex-shrink-0">
-                          {p.sku}
-                        </span>
+                      <div className="flex items-center gap-2 mb-0.5 empty:hidden">
                         {p.brand && (
                           <span className="text-[11px] font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800 px-1.5 py-0.5 rounded-full truncate max-w-[100px]">
                             {p.brand.name}
