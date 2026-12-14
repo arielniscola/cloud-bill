@@ -16,6 +16,10 @@ Cada artículo empieza con un recuadro **Requiere** que indica el módulo y el p
 
 El menú de la izquierda agrupa las pantallas por área: **Ventas**, **Compras**, **Catálogo**, **Finanzas**, etc. En este manual las rutas se escriben así: **Ventas → Facturas** significa «abrí el menú Ventas y entrá en Facturas».
 
+## Si recién empezás
+
+Si sos quien administra el sistema, empezá por [Configuración inicial](/primeros-pasos/configuracion-inicial): datos de ARCA, puntos de venta, caja y almacenes.
+
 ## Si algo no coincide
 
 El sistema se actualiza seguido. Si una pantalla no se ve como la describe el manual, avisale al administrador del sistema.

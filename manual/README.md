@@ -85,5 +85,5 @@ Siguientes:
 - [x] Remitos de venta y entrega de mercadería
 - [x] Presupuestos y órdenes de pedido
 - [ ] Cheques (cartera, depósito, rechazo)
-- [ ] Transferir stock entre almacenes
-- [ ] Configuración inicial: empresa, ARCA y usuarios
+- [x] Transferir stock entre almacenes
+- [x] Configuración inicial: empresa, ARCA y usuarios

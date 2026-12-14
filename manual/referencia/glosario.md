@@ -1,5 +1,8 @@
 # Glosario
 
+**Almacén**
+: Lugar físico donde está la mercadería (el salón, un depósito, una sucursal). Cada almacén tiene su propio stock; uno es el predeterminado. Ver [Transferir stock](/stock/transferir-stock).
+
 **ARCA**
 : Agencia de Recaudación y Control Aduanero (ex AFIP). Autoriza las facturas electrónicas.
 
@@ -41,6 +44,9 @@
 
 **Pago a cuenta**
 : Pago que no se aplica a una factura puntual. Queda como saldo a favor para usarlo después.
+
+**Punto de venta (PdV)**
+: Número que ARCA le asigna a cada lugar o terminal desde donde se factura; forma parte del número de cada factura. En el sistema, cada usuario que factura tiene un punto de venta asignado. Ver [Configuración inicial](/primeros-pasos/configuracion-inicial#_2-puntos-de-venta).
 
 **Presupuesto**
 : Cotización para un cliente. No mueve stock ni cuenta corriente. Vence solo en la fecha «Válido hasta» y se convierte en orden de pedido.

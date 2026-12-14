@@ -356,6 +356,63 @@ async function seedDocumentos() {
   console.log('Notas de crédito, remitos, presupuestos y órdenes de pedido cargados.');
 }
 
+// ── Etapa 4: equipo, puntos de venta y segundo almacén ──────────────────────
+// Usuarios de ejemplo para la pantalla de Usuarios: el alta es solo de
+// SUPER_ADMIN, así que van directo a la base. Su contraseña es aleatoria: no
+// sirven para iniciar sesión, solo para que la lista no tenga un único usuario.
+const TEAM = [
+  ['martin_caja',     'Martín Sosa',   'SELLER'],
+  ['rocio_finanzas',  'Rocío Paz',     'FINANCES'],
+  ['diego_deposito',  'Diego Herrera', 'WAREHOUSE_CLERK'],
+];
+
+async function seedEquipo() {
+  const prisma = new PrismaClient();
+  const ids = {};
+  try {
+    const [{ companyId }] = await prisma.$queryRaw`SELECT "companyId" FROM users WHERE username = ${DEMO.username}`;
+    for (const [username, name, role] of TEAM) {
+      const found = await prisma.$queryRaw`SELECT id FROM users WHERE username = ${username}`;
+      if (found.length) { ids[username] = found[0].id; continue; }
+      const id = require('crypto').randomUUID();
+      const hash = await bcrypt.hash(require('crypto').randomBytes(24).toString('hex'), 10);
+      await prisma.$executeRaw`
+        INSERT INTO users (id, username, password, name, role, "companyId", "updatedAt")
+        VALUES (${id}, ${username}, ${hash}, ${name}, ${role}::"UserRole", ${companyId}, NOW())`;
+      ids[username] = id;
+    }
+    const [laura] = await prisma.$queryRaw`SELECT id FROM users WHERE username = ${DEMO.username}`;
+    ids[DEMO.username] = laura.id;
+  } finally {
+    await prisma.$disconnect();
+  }
+
+  // Puntos de venta: el mostrador con las dos personas que facturan.
+  const mostrador = await api('POST', '/pdv', { number: 1, name: 'Mostrador' });
+  await api('POST', '/pdv', { number: 2, name: 'Pedidos y reparto' });
+  for (const u of [DEMO.username, 'martin_caja']) {
+    await api('POST', `/pdv/${mostrador.id}/assign`, { userId: ids[u] });
+  }
+
+  // Segundo almacén: el depósito del fondo, con mercadería de reposición.
+  const [salon] = list(await api('GET', '/warehouses'));
+  const deposito = await api('POST', '/warehouses', { name: 'Depósito', address: 'Av. San Martín 1450 (fondo)' });
+  const bySku = async (sku) => list(await api('GET', `/products?search=${sku}&limit=1`))[0];
+  for (const [sku, qty] of [['BEB-001', 60], ['BEB-002', 96], ['ALM-001', 40], ['LIM-002', 48]]) {
+    const p = await bySku(sku);
+    await api('POST', '/stock/movement', {
+      productId: p.id, warehouseId: deposito.id, type: 'ADJUSTMENT_IN', quantity: qty, reason: 'Stock inicial',
+    });
+  }
+  // Reposición de góndola: del depósito al salón.
+  const gaseosa = await bySku('BEB-001');
+  await api('POST', '/stock/transfer', {
+    productId: gaseosa.id, fromWarehouseId: deposito.id, toWarehouseId: salon.id, quantity: 24, reason: 'Reposición de góndola',
+  });
+
+  console.log('Usuarios, puntos de venta y depósito cargados.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -370,6 +427,8 @@ async function main() {
   else console.log('Etapa 2 (compras) ya cargada.');
   if (!(await has('/budgets?limit=1'))) await seedDocumentos();
   else console.log('Etapa 3 (NC, remitos, presupuestos y pedidos) ya cargada.');
+  if (!(await has('/pdv'))) await seedEquipo();
+  else console.log('Etapa 4 (usuarios, puntos de venta y depósito) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

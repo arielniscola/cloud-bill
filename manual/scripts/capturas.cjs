@@ -238,6 +238,53 @@ async function main() {
       await sleep(500);
       await shot('stock/conteo-fisico');
     },
+    'stock/transferencia': async () => {
+      await go('/stock/transfer');
+      await clickText(page, 'Buscar producto…', 'button span');
+      await page.type('input[placeholder="Buscar por SKU, nombre, marca…"]', 'BEB-002');
+      await sleep(1500);
+      await page.evaluate(() => {
+        const opt = [...document.querySelectorAll('[role="option"]')].find((o) => o.innerText.includes('Agua mineral'));
+        if (!opt) throw new Error('No encontré el producto');
+        opt.click();
+      });
+      await sleep(500);
+      await pickListbox(page, 'Origen *', 'Depósito');
+      await pickListbox(page, 'Destino *', 'Salón de ventas');
+      await sleep(1000);
+      await page.type('input[name="quantity"]', '24');
+      await page.type('input[name="reason"]', 'Reposición de góndola');
+      await sleep(400);
+      await shot('stock/transferencia');
+    },
+    'stock/por-deposito': async () => {
+      await go('/stock');
+      await clickText(page, 'Por depósito');
+      await sleep(1000);
+      await shot('stock/por-deposito');
+    },
+    'stock/movimientos-transferencia': async () => {
+      await go('/stock/movements');
+      await shot('stock/movimientos-transferencia');
+    },
+    'config/empresa': async () => {
+      await go('/settings', 1250);
+      await clickText(page, 'Empresa');
+      await sleep(1000);
+      await shot('config/empresa');
+    },
+    'config/cobros-facturacion': async () => {
+      await go('/settings', 1050);
+      await clickText(page, 'Operaciones');
+      await sleep(1000);
+      await shot('config/cobros-facturacion');
+    },
+    'config/usuarios': async () => {
+      await go('/settings', 1000);
+      await clickText(page, 'Usuarios');
+      await sleep(1000);
+      await shot('config/usuarios');
+    },
     'compras/facturas-lista': async () => { await go('/purchase-invoices'); await shot('compras/facturas-lista'); },
     'compras/factura-compra': async () => {
       await go(`/purchase-invoices/${facturaDistribuidora.id}/edit`, 1000);

@@ -25,7 +25,10 @@ export default defineConfig({
     sidebar: [
       {
         text: 'Primeros pasos',
-        items: [{ text: 'Antes de empezar', link: '/primeros-pasos/' }],
+        items: [
+          { text: 'Antes de empezar', link: '/primeros-pasos/' },
+          { text: 'Configuración inicial', link: '/primeros-pasos/configuracion-inicial' },
+        ],
       },
       {
         text: 'Ventas',
@@ -51,6 +54,7 @@ export default defineConfig({
           { text: 'Dar de alta un producto', link: '/catalogo/alta-de-producto' },
           { text: 'Actualizar precios', link: '/catalogo/actualizar-precios' },
           { text: 'Ajustar stock y conteo físico', link: '/stock/ajustar-stock' },
+          { text: 'Transferir stock entre almacenes', link: '/stock/transferir-stock' },
         ],
       },
       {
