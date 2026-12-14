@@ -38,10 +38,10 @@ const chequesService = {
 
   /** `bounce`: al rechazar, cómo se documenta el débito al cliente/proveedor. */
   async updateStatus(
-    id: string, status: ChequeStatus, bounce?: ChequeBounceOptions,
+    id: string, status: ChequeStatus, bounce?: ChequeBounceOptions, bankAccountId?: string,
   ): Promise<{ data: Cheque; bounce: ChequeBounceResult | null }> {
     const res = await api.patch<{ data: Cheque; bounce?: ChequeBounceResult | null }>(
-      `/cheques/${id}/status`, { status, ...(bounce ?? {}) },
+      `/cheques/${id}/status`, { status, ...(bounce ?? {}), ...(bankAccountId ? { bankAccountId } : {}) },
     );
     return { data: res.data.data, bounce: res.data.bounce ?? null };
   },

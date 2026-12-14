@@ -157,7 +157,7 @@ export default function StockTransferPage() {
                           ? <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
                           : <CheckCircle2  className="w-3.5 h-3.5 flex-shrink-0" />
                         }
-                        <span className="tabular-nums font-bold">{formatNumber(currentStock!, 0)}</span>
+                        <span className="tabular-nums font-bold">{formatNumber(currentStock!, Number.isInteger(currentStock) ? 0 : 2)}</span>
                         <span className="opacity-70">disponibles</span>
                       </div>
                     ) : null}
@@ -209,8 +209,9 @@ export default function StockTransferPage() {
                 <Input
                   label="Cantidad a transferir *"
                   type="number"
-                  step="1"
-                  min="1"
+                  // Decimales: los productos por kilo o litro se transfieren fraccionados.
+                  step="any"
+                  min="0"
                   placeholder="0"
                   {...register('quantity')}
                   error={errors.quantity?.message}
@@ -218,7 +219,7 @@ export default function StockTransferPage() {
                 {stockInsufficient && (
                   <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-500 dark:text-red-400">
                     <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                    Stock insuficiente · disponibles: {formatNumber(currentStock!, 0)} unidades
+                    Stock insuficiente · disponibles: {formatNumber(currentStock!, 2)}
                   </p>
                 )}
                 {pickedProduct?.id === productId && pickedProduct.trackLots && fromWarehouseId && (
@@ -242,7 +243,7 @@ export default function StockTransferPage() {
 
           {/* ── Actions ── */}
           <div className="flex gap-3">
-            <Button type="submit" isLoading={isLoading}>
+            <Button type="submit" isLoading={isLoading} disabled={stockInsufficient}>
               <ArrowRight className="w-4 h-4 mr-2" />
               Realizar transferencia
             </Button>

@@ -72,4 +72,37 @@ describe('Transferencia de stock entre almacenes', () => {
     expect(res.status).toBe(400);
     expect(await stockIn(fromId)).toBe(5);
   });
+  it('no transfiere lo reservado para entregas pendientes', async () => {
+    const p = await api.post('/api/products').set(auth(ADMIN_A)).send({
+      sku: `TRF-R-${Date.now()}`, name: 'Producto reservado (test)', cost: 10, price: 20, taxRate: 21,
+    });
+    expectStatus(p, 201);
+    const pid = p.body.data.id as string;
+    expectStatus(await api.post('/api/stock/movement').set(auth(ADMIN_A)).send({
+      productId: pid, warehouseId: fromId, type: 'ADJUSTMENT_IN', quantity: 10,
+    }), 201);
+    const customer = await api.post('/api/customers').set(auth(ADMIN_A)).send({ name: `Cliente reserva ${Date.now()}` });
+    expectStatus(customer, 201);
+    // Una orden de pedido con reserva retiene 6 de las 10 unidades.
+    expectStatus(await api.post('/api/orden-pedidos').set(auth(ADMIN_A)).send({
+      customerId: customer.body.data.id, saleCondition: 'CONTADO', stockBehavior: 'RESERVE', warehouseId: fromId,
+      items: [{ productId: pid, description: 'Producto reservado (test)', quantity: 6, unitPrice: 20, taxRate: 21, subtotal: 120, taxAmount: 25.2, total: 145.2 }],
+    }), 201);
+
+    const transfer = (quantity: number) => api.post('/api/stock/transfer').set(auth(ADMIN_A)).send({
+      productId: pid, fromWarehouseId: fromId, toWarehouseId: toId, quantity,
+    });
+    const blocked = await transfer(5);
+    expect(blocked.status).toBe(400);
+    expect(blocked.body.message).toMatch(/disponible 4 \(6 reservado/);
+    expect((await transfer(4)).status).toBe(200);
+  });
+
+  it('transfiere cantidades con decimales (productos por kilo)', async () => {
+    const res = await api.post('/api/stock/transfer').set(auth(ADMIN_A)).send({
+      productId, fromWarehouseId: fromId, toWarehouseId: toId, quantity: 1.5,
+    });
+    expect(res.status).toBe(200);
+    expect(await stockIn(fromId)).toBe(3.5);
+  });
 });

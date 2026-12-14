@@ -126,4 +126,42 @@ describe('Flujo crítico: depósito y rechazo de cheques de cobranzas', () => {
     expectStatus(await setStatus(reciboId, 'RETURNED'), 200);
     expectStatus(await setStatus(reciboId, 'PENDING'), 200);
   });
+  describe('cheques cargados a mano (ingreso)', () => {
+    let n = 0;
+    const nuevoCheque = async () => {
+      n += 1;
+      const res = await api.post('/api/cheques').set(auth(A)).send({
+        type: 'INGRESO', checkNumber: `0011-0320-9${tag}${n}`, bank: 'Banco Nación', amount: 5000, issuer: 'Librador manual (test)', dueDate: '2099-12-31',
+      });
+      expectStatus(res, 201);
+      return res.body.data.id as string;
+    };
+    const setManual = (id: string, status: string, extra: Record<string, unknown> = {}) =>
+      api.patch(`/api/cheques/${id}/status`).set(auth(A)).send({ status, ...extra });
+
+    it('depositar acredita en la cuenta; rechazado ya depositado se debita; vuelto a cartera se re-deposita', async () => {
+      const id = await nuevoCheque();
+      const antes = await bankBalance();
+      expectStatus(await setManual(id, 'DEPOSITED'), 400); // falta la cuenta
+      expectStatus(await setManual(id, 'CLEARED'), 400);   // no se acredita sin depositar
+      expectStatus(await setManual(id, 'DEPOSITED', { bankAccountId: bankId }), 200);
+      expect(await bankBalance()).toBe(antes + 5000);
+      expectStatus(await setManual(id, 'DEPOSITED', { bankAccountId: bankId }), 400); // dos veces no
+
+      expectStatus(await setManual(id, 'BOUNCED'), 200);
+      expect(await bankBalance()).toBe(antes);
+      expectStatus(await setManual(id, 'PENDING'), 200);
+      expectStatus(await setManual(id, 'DEPOSITED', { bankAccountId: bankId }), 200);
+      expectStatus(await setManual(id, 'CLEARED'), 200);
+      expect(await bankBalance()).toBe(antes + 5000);
+    });
+
+    it('un cheque depositado antes del cambio (sin crédito en el banco) no se debita al rechazarlo', async () => {
+      const id = await nuevoCheque();
+      await prisma.$executeRaw`UPDATE cheques SET status = 'DEPOSITED', "bankAccountId" = ${bankId} WHERE id = ${id}`;
+      const antes = await bankBalance();
+      expectStatus(await setManual(id, 'BOUNCED'), 200);
+      expect(await bankBalance()).toBe(antes);
+    });
+  });
 });

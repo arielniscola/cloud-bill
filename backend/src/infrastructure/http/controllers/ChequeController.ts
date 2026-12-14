@@ -7,6 +7,7 @@ import { IActivityLogRepository } from '../../../domain/repositories/IActivityLo
 import { NotFoundError, AppError } from '../../../shared/errors/AppError';
 import { recordChequeBounceMovement, ChequeBounceResult } from '../../services/ChequeBounceService';
 import prisma from '../../database/prisma';
+import { setManualChequeStatus } from '../../services/ChequeDepositService';
 
 const createChequeSchema = z.object({
   type:           z.enum(['INGRESO', 'EGRESO']),
@@ -131,6 +132,12 @@ export class ChequeController {
       if (!existing) throw new NotFoundError('Cheque');
       const oldStatus = existing.status;
 
+      if (existing.type === 'INGRESO' && oldStatus === 'PENDING' && status === 'CLEARED') {
+        throw new AppError('Primero depositá el cheque: al acreditarlo sin depositar no entraría a ninguna cuenta', 400);
+      }
+      if (existing.type === 'INGRESO' && status === 'DEPOSITED' && bankAccountId) {
+        await assertBankAccountInCompany(bankAccountId, req.companyId);
+      }
       if (!(CHEQUE_TRANSITIONS[oldStatus] ?? []).includes(status)) {
         const from = CHEQUE_STATUS_LABELS[oldStatus] ?? oldStatus;
         const to = CHEQUE_STATUS_LABELS[status] ?? status;
@@ -141,15 +148,6 @@ export class ChequeController {
           `Transición de estado inválida (${from} → ${to}).${allowed ? ` Desde ${from} solo se puede pasar a: ${allowed}.` : ` ${from} es un estado final.`}`,
           400
         );
-      }
-
-      // Al depositar se puede indicar (o corregir) la cuenta bancaria destino.
-      if (status === 'DEPOSITED' && bankAccountId) {
-        await assertBankAccountInCompany(bankAccountId, req.companyId);
-        await prisma.$executeRaw`
-          UPDATE "cheques" SET "bankAccountId" = ${bankAccountId}, "updatedAt" = NOW()
-          WHERE id = ${req.params.id} AND "companyId" = ${req.companyId!}
-        `;
       }
 
       // Débito al cliente/proveedor cuando el cheque se rechaza (nota interna o
@@ -177,7 +175,12 @@ export class ChequeController {
         });
       }
 
-      const cheque = await repo.updateStatus(req.params.id, status, req.companyId!);
+      // Cheque recibido: depositarlo lo acredita en el banco y, si se rechaza ya
+      // depositado, se debita lo acreditado.
+      await setManualChequeStatus({
+        chequeId: req.params.id, companyId: req.companyId!, fromStatus: oldStatus, toStatus: status, bankAccountId,
+      });
+      const cheque = (await repo.findById(req.params.id, req.companyId!))!;
 
       if (enteringBounced) {
         const doc = bounce?.kind === 'SALES_DEBIT_NOTE' || bounce?.kind === 'PURCHASE_DEBIT_NOTE'

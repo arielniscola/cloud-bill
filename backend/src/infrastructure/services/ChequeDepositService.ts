@@ -209,3 +209,105 @@ async function insertCashMovement(
 
 /** Conceptos de caja que genera el sistema al operar cheques: no se anulan a mano. */
 export const CHEQUE_CASH_CONCEPTS = ['CHEQUE_DEPOSITADO', 'CHEQUE_RECHAZADO'];
+
+// ── Cheques cargados a mano (tabla `cheques`) ───────────────────────────────
+
+interface LockedCheque {
+  id: string;
+  number: string;
+  type: string;
+  checkNumber: string | null;
+  amount: Prisma.Decimal;
+  currency: string;
+  status: string;
+  bankAccountId: string | null;
+  fiscalMode: string | null;
+}
+
+/** Descripciones de los movimientos bancarios de un cheque manual: identifican depósito y rechazo. */
+const manualDepositDesc = (c: LockedCheque) => `Depósito cheque ${c.checkNumber || c.number} · ${c.number}`;
+const manualBounceDesc = (c: LockedCheque) => `Rechazo cheque ${c.checkNumber || c.number} · ${c.number}`;
+
+/**
+ * Cambia el estado de un cheque manual. Si es de INGRESO (recibido):
+ * - al depositarlo se acredita en la cuenta bancaria elegida;
+ * - si se rechaza ya depositado, se debita lo acreditado.
+ * Los de EGRESO (propios) no mueven el banco desde acá.
+ * El cheque se toma con FOR UPDATE y se revalida el estado de origen.
+ */
+export async function setManualChequeStatus(params: {
+  chequeId: string;
+  companyId: string;
+  fromStatus: string;
+  toStatus: string;
+  bankAccountId?: string | null;
+}): Promise<void> {
+  const { chequeId, companyId, fromStatus, toStatus } = params;
+  await prisma.$transaction(async (tx) => {
+    const [c] = await tx.$queryRaw<LockedCheque[]>`
+      SELECT id, number, type, "checkNumber", amount, currency, status, "bankAccountId", "fiscalMode"
+      FROM cheques WHERE id = ${chequeId} AND "companyId" = ${companyId}
+      FOR UPDATE
+    `;
+    if (!c) throw new NotFoundError('Cheque');
+    if (c.status !== fromStatus) {
+      throw new AppError('El cheque cambió de estado mientras tanto: actualizá la pantalla y volvé a intentar', 409);
+    }
+    const amount = new Decimal(c.amount);
+    const fiscalMode = c.fiscalMode ?? 'FORMAL';
+    const isIngreso = c.type === 'INGRESO';
+    let bankAccountId = c.bankAccountId;
+
+    if (isIngreso && toStatus === 'DEPOSITED') {
+      bankAccountId = params.bankAccountId ?? c.bankAccountId;
+      if (!bankAccountId) throw new AppError('Elegí la cuenta bancaria donde depositás el cheque', 400);
+      const [account] = await tx.$queryRaw<{ isActive: boolean; currency: string }[]>`
+        SELECT "isActive", currency FROM bank_accounts
+        WHERE id = ${bankAccountId} AND "companyId" = ${companyId}
+        FOR UPDATE
+      `;
+      if (!account) throw new NotFoundError('Cuenta bancaria');
+      if (!account.isActive) throw new AppError('La cuenta bancaria está inactiva', 400);
+      if (account.currency !== c.currency) {
+        throw new AppError(`El cheque es en ${c.currency} y la cuenta en ${account.currency}: elegí una cuenta en ${c.currency}`, 400);
+      }
+      await addBankMovement(tx, { bankAccountId, type: 'CREDIT', amount, description: manualDepositDesc(c), companyId, fiscalMode });
+    }
+
+    if (isIngreso && toStatus === 'BOUNCED' && fromStatus === 'DEPOSITED' && bankAccountId) {
+      // Solo si hay un depósito sin revertir (los depositados antes de este
+      // cambio no acreditaron nada y no hay que debitarlos).
+      const [counts] = await tx.$queryRaw<{ credits: number; debits: number }[]>`
+        SELECT COUNT(*) FILTER (WHERE type = 'CREDIT' AND description = ${manualDepositDesc(c)})::int AS credits,
+               COUNT(*) FILTER (WHERE type = 'DEBIT'  AND description = ${manualBounceDesc(c)})::int  AS debits
+        FROM bank_movements WHERE "bankAccountId" = ${bankAccountId} AND "companyId" = ${companyId}
+      `;
+      if (counts.credits > counts.debits) {
+        await addBankMovement(tx, { bankAccountId, type: 'DEBIT', amount, description: manualBounceDesc(c), companyId, fiscalMode });
+      }
+    }
+
+    await tx.$executeRaw`
+      UPDATE cheques SET status = ${toStatus}, "bankAccountId" = ${bankAccountId}, "updatedAt" = NOW()
+      WHERE id = ${c.id}
+    `;
+  });
+}
+
+async function addBankMovement(
+  tx: Prisma.TransactionClient,
+  m: { bankAccountId: string; type: 'CREDIT' | 'DEBIT'; amount: Decimal; description: string; companyId: string; fiscalMode: string }
+): Promise<void> {
+  await tx.$executeRaw`
+    INSERT INTO bank_movements (
+      id, "bankAccountId", type, amount, description, date, "companyId", "fiscalMode", "createdAt", "updatedAt"
+    ) VALUES (
+      gen_random_uuid()::text, ${m.bankAccountId}, ${m.type}, ${m.amount},
+      ${m.description}, NOW(), ${m.companyId}, ${m.fiscalMode}, NOW(), NOW()
+    )
+  `;
+  const delta = m.type === 'CREDIT' ? m.amount : m.amount.negated();
+  await tx.$executeRaw`
+    UPDATE bank_accounts SET balance = balance + ${delta}, "updatedAt" = NOW() WHERE id = ${m.bankAccountId}
+  `;
+}

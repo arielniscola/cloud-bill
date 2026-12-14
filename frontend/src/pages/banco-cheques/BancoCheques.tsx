@@ -145,6 +145,45 @@ function DepositModal({
   );
 }
 
+/* ── Deposit modal (cheques manuales recibidos): solo cuenta bancaria ── */
+function ManualDepositModal({
+  cheque, bankAccounts, onClose, onConfirm,
+}: {
+  cheque: Cheque;
+  bankAccounts: BankAccount[];
+  onClose: () => void;
+  onConfirm: (bankAccountId: string) => Promise<void>;
+}) {
+  const sameCurrency = bankAccounts.filter((b) => (b.currency ?? 'ARS') === (cheque.currency ?? 'ARS'));
+  const [bankId, setBankId] = useState(cheque.bankAccountId ?? '');
+  const [saving, setSaving] = useState(false);
+
+  const handleConfirm = async () => {
+    if (!bankId) { toast.error('Seleccioná una cuenta bancaria'); return; }
+    setSaving(true);
+    try { await onConfirm(bankId); } finally { setSaving(false); }
+  };
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      size="sm"
+      title="Depositar cheque"
+      description={<>{formatChequeNumber(cheque.checkNumber ?? '') || cheque.number} · {formatCurrency(Number(cheque.amount), (cheque.currency ?? 'ARS') as 'ARS' | 'USD')}</>}
+    >
+      {sameCurrency.length > 0
+        ? <Select label="Cuenta bancaria" value={bankId} onChange={setBankId}
+            options={[{ value: '', label: 'Seleccionar...' }, ...sameCurrency.map((b) => ({ value: b.id, label: `${b.name} — ${b.bank}` }))]} />
+        : <p className="text-xs text-amber-600 dark:text-amber-400">No hay cuentas bancarias en {cheque.currency ?? 'ARS'}. <a href="/banks" className="underline">Crear una</a></p>}
+      <div className="flex justify-end gap-3 mt-5">
+        <Button variant="outline" onClick={onClose}>Cancelar</Button>
+        <Button isLoading={saving} onClick={handleConfirm}>Depositar</Button>
+      </div>
+    </Modal>
+  );
+}
+
 /* ── Bounce modal: elegir cómo se documenta el débito ────────────── */
 interface BounceTarget {
   kind:       'recibo' | 'cheque';
@@ -561,7 +600,9 @@ function ManualChequesTab({
         <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
           {cheques.map((ch) => {
             const overdue = ch.status === 'PENDING' && ch.dueDate && new Date(ch.dueDate) < new Date();
-            const nextActions = CHEQUE_NEXT_STATUSES[ch.status] ?? [];
+            // Un cheque recibido se deposita antes de acreditarse (al depositar entra al banco).
+            const nextActions = (CHEQUE_NEXT_STATUSES[ch.status] ?? [])
+              .filter((a) => !(ch.type === 'INGRESO' && ch.status === 'PENDING' && a.value === 'CLEARED'));
             const isUpdating = updatingId === ch.id;
 
             return (
@@ -1017,6 +1058,7 @@ export default function BancoCheques() {
   const [suppliers,     setSuppliers]     = useState<Supplier[]>([]);
   const [bankAccounts,  setBankAccounts]  = useState<BankAccount[]>([]);
   const [cashRegisters, setCashRegisters] = useState<{ id: string; name: string }[]>([]);
+  const [depositManual, setDepositManual] = useState<Cheque | null>(null);
 
   // ── Load recibos checks ────────────────────────────────────────
   const loadRecibos = useCallback(async () => {
@@ -1127,6 +1169,10 @@ export default function BancoCheques() {
 
   // ── Manual cheques actions ─────────────────────────────────────
   const handleManualStatusChange = async (id: string, status: ChequeStatus) => {
+    if (status === 'DEPOSITED') {
+      const ch = manualCheques.find((c) => c.id === id);
+      if (ch?.type === 'INGRESO') { setDepositManual(ch); return; }
+    }
     if (status === 'BOUNCED') {
       const ch = manualCheques.find((c) => c.id === id);
       if (ch && (ch.customerId || ch.supplierId)) {
@@ -1146,10 +1192,10 @@ export default function BancoCheques() {
     await applyManualStatus(id, status).catch(() => { /* ya avisado */ });
   };
 
-  const applyManualStatus = async (id: string, status: ChequeStatus, bounce?: ChequeBounceOptions) => {
+  const applyManualStatus = async (id: string, status: ChequeStatus, bounce?: ChequeBounceOptions, bankAccountId?: string) => {
     setUpdatingManId(id);
     try {
-      const { data: updated, bounce: result } = await chequesService.updateStatus(id, status, bounce);
+      const { data: updated, bounce: result } = await chequesService.updateStatus(id, status, bounce, bankAccountId);
       setManualCheques((prev) => prev.map((c) => (c.id === id ? updated : c)));
       bounceToast(result);
     } catch (error) {
@@ -1545,6 +1591,20 @@ export default function BancoCheques() {
           target={bounceTarget}
           onClose={() => setBounceTarget(null)}
           onConfirm={handleBounceConfirm}
+        />
+      )}
+
+      {depositManual && (
+        <ManualDepositModal
+          cheque={depositManual}
+          bankAccounts={bankAccounts}
+          onClose={() => setDepositManual(null)}
+          onConfirm={async (bankAccountId) => {
+            try {
+              await applyManualStatus(depositManual.id, 'DEPOSITED', undefined, bankAccountId);
+              setDepositManual(null);
+            } catch { /* el error ya se mostró; el modal queda abierto */ }
+          }}
         />
       )}
 

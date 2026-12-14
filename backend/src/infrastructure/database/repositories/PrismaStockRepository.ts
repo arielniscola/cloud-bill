@@ -6,7 +6,7 @@ import { randomUUID } from 'crypto';
 import { IStockRepository, BulkAdjustItem } from '../../../domain/repositories/IWarehouseRepository';
 import { Stock, StockMovement, CreateStockMovementInput } from '../../../domain/entities/Stock';
 import { PaginationParams, PaginatedResult } from '../../../shared/types';
-import { InsufficientStockError } from '../../../shared/errors/AppError';
+import { InsufficientStockError, AppError } from '../../../shared/errors/AppError';
 import prisma from '../prisma';
 import { applyLotMovement, tracksLots, LotAllocation } from './stockLots';
 
@@ -590,6 +590,32 @@ export class PrismaStockRepository implements IStockRepository {
     // un texto en castellano (antes quedaba siempre «Transfer to warehouse»).
     const motivo = reason?.trim() || null;
     await this.prisma.$transaction(async (tx) => {
+      // Lo reservado para entregas pendientes no se transfiere: la guarda de
+      // _addMovementWithTx mira el stock total, y dejaba mover mercadería que
+      // después faltaba en el origen al entregar. Mismo lock que el movimiento
+      // (pg_advisory_xact_lock es reentrante dentro de la transacción).
+      await tx.$executeRaw`
+        SELECT pg_advisory_xact_lock(hashtext(${`stock:${productId}:${v ?? ''}:${fromWarehouseId}`})::bigint)
+      `;
+      const [origin] = await tx.$queryRaw<{ quantity: string; reservedQuantity: string; name: string }[]>`
+        SELECT s.quantity, s."reservedQuantity", p.name
+        FROM "stocks" s JOIN "products" p ON p.id = s."productId"
+        WHERE s."productId" = ${productId} AND s."warehouseId" = ${fromWarehouseId}
+          AND s."variantId" IS NOT DISTINCT FROM ${v}
+        LIMIT 1
+      `;
+      if (origin) {
+        const reserved = new Decimal(origin.reservedQuantity ?? 0);
+        const available = new Decimal(origin.quantity).minus(reserved);
+        if (reserved.greaterThan(0) && available.lessThan(quantity)) {
+          throw new AppError(
+            `Stock disponible insuficiente para "${origin.name}" en el origen: disponible ${available.toNumber()} ` +
+            `(${reserved.toNumber()} reservado para entregas pendientes), solicitado ${quantity}`,
+            400
+          );
+        }
+      }
+
       const out = await this._addMovementWithTx(tx, {
         productId,
         variantId: v,
