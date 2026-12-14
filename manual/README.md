@@ -101,7 +101,7 @@ Tanda 4 (módulos):
 - [x] Importar productos desde Excel
 - [x] Lista de precios; rubros, marcas, categorías y campos personalizados
 - [x] Lotes y vencimientos · Stock Inteligente
-- [x] Abonos (facturación recurrente)
+- [x] Abonos (facturación recurrente). Oculto por ahora, igual que en la app: se excluye del sitio con `srcExclude`.
 - [x] Retenciones y SICORE · Tarjetas y MercadoPago
 - [x] Roles, permisos y aprobaciones del Dueño
 

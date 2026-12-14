@@ -9,7 +9,8 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   // README.md es la guía para quien escribe el manual, no una página del sitio.
-  srcExclude: ['README.md'],
+  // ventas/abonos.md: los abonos están ocultos en la app por ahora.
+  srcExclude: ['README.md', 'ventas/abonos.md'],
 
   themeConfig: {
     siteTitle: 'Cloud-Bill · Ayuda',
@@ -42,7 +43,6 @@ export default defineConfig({
           { text: 'Emitir una nota de crédito', link: '/ventas/nota-de-credito' },
           { text: 'Remitos y entrega de mercadería', link: '/ventas/remitos' },
           { text: 'Presupuestos y órdenes de pedido', link: '/ventas/presupuestos-y-pedidos' },
-          { text: 'Abonos: facturación recurrente', link: '/ventas/abonos' },
         ],
       },
       {

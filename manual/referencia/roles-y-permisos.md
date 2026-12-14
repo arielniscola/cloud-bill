@@ -7,7 +7,7 @@ Cada usuario tiene un **rol**, y el rol define qué menús ve y qué puede hacer
 | Menú | Dueño y Administrador | Vendedor | Finanzas | Compras | Depósito |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Ventas: facturas, pedidos, presupuestos, remitos y clientes | ✓ | ✓ | ✓ | | ✓ |
-| Recibos, cuentas corrientes, abonos y notas internas | ✓ | ✓ | ✓ | | |
+| Recibos, cuentas corrientes y notas internas | ✓ | ✓ | ✓ | | |
 | Productos, inventario, transferencias, conteo y lotes | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Lista de precios, rubros, marcas, categorías, movimientos y Stock Inteligente | ✓ | ✓ | ✓ | ✓ | |
 | Compras: proveedores, facturas, remitos de compra, retenciones y órdenes de pago | ✓ | | ✓ | ✓ | |

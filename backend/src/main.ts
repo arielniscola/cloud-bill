@@ -16,7 +16,9 @@ const server = app.listen(env.PORT, () => {
 // Corre al arrancar (30s después, para no competir con el boot) y cada hora.
 // Genera facturas EN BORRADOR de los abonos vencidos; es idempotente (claim
 // atómico de cada corrida), así que un reinicio o doble corrida no duplica.
-if (env.NODE_ENV !== 'test') {
+// Los abonos están ocultos en la interfaz por ahora: el generador queda
+// apagado salvo que se active con RECURRING_INVOICES_ENABLED=true.
+if (env.NODE_ENV !== 'test' && process.env.RECURRING_INVOICES_ENABLED === 'true') {
   const runRecurring = async () => {
     try {
       const { generated, errors } = await recurringInvoiceService.generateDueInvoices();

@@ -1,8 +1,5 @@
 # Glosario
 
-**Abono**
-: Factura que se genera sola cada semana, mes o año para el mismo cliente, en borrador. Ver [Abonos](/ventas/abonos).
-
 **Almacén**
 : Lugar físico donde está la mercadería (el salón, un depósito, una sucursal). Cada almacén tiene su propio stock; uno es el predeterminado. Ver [Transferir stock](/stock/transferir-stock).
 

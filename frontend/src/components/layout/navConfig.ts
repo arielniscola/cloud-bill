@@ -73,7 +73,8 @@ export const navModules: NavModule[] = [
       { name: "Ventas pendientes", href: "/ventas-pendientes",  icon: CloudOff, requiredRoles: NOT_WAREHOUSE_ROLES },
       { name: "Presupuestos",      href: "/budgets",            icon: Calculator },
       { name: "Facturas",          href: "/invoices",           icon: FileText },
-      { name: "Abonos",            href: "/recurring-invoices", icon: Repeat, requiredRoles: NOT_WAREHOUSE_ROLES },
+      // Abonos ocultos por ahora (2026-12-14): código y datos se conservan.
+      // { name: "Abonos",            href: "/recurring-invoices", icon: Repeat, requiredRoles: NOT_WAREHOUSE_ROLES },
       { name: "Remitos",           href: "/remitos",            icon: ClipboardList },
       { name: "Recibos",           href: "/recibos",            icon: Receipt, requiredRoles: ["ADMIN", "SELLER", "FINANCES"] },
       { name: "Clientes",          href: "/customers",          icon: Users },

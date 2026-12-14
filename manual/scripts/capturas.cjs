@@ -140,8 +140,7 @@ async function main() {
   const etapa6 = kiosco && bar && recepcionPendiente && facturaSinRecibir && reciboCobro;
   // Etapa 7: lotes, tarjetas, abono y retención.
   const [cuentaBanco] = list(await api('/banks'));
-  const [abono] = list(await api('/recurring-invoices'));
-  const etapa7 = cuentaBanco && abono && list(await api('/cards')).length > 0;
+  const etapa7 = cuentaBanco && list(await api('/cards')).length > 0;
 
 
 
@@ -559,9 +558,7 @@ async function main() {
     // ── Stock ──
     'stock/lotes': async () => { await go('/stock/lots'); await shot('stock/lotes'); },
     'stock/inteligente': async () => { await go('/stock/intelligence'); await shot('stock/inteligente'); },
-    // ── Abonos ──
-    'ventas/abonos-lista': async () => { await go('/recurring-invoices'); await shot('ventas/abonos-lista'); },
-    'ventas/abono-formulario': async () => { await go(`/recurring-invoices/${abono.id}/edit`, 1000); await shot('ventas/abono-formulario'); },
+    // Abonos: ocultos en la app por ahora (sin rutas), no se capturan.
     // ── Retenciones y tarjetas ──
     'compras/proveedor-retenciones': async () => {
       await go(`/suppliers/${distribuidora.id}`);

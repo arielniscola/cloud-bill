@@ -29,8 +29,9 @@ import StockPhysicalCountPage from '../pages/stock/StockPhysicalCountPage';
 import StockLotsPage from '../pages/stock/StockLotsPage';
 import StockIntelligencePage from '../pages/stock/StockIntelligencePage';
 import InvoicesPage from '../pages/invoices/InvoicesPage';
-import RecurringInvoicesPage from '../pages/recurring-invoices/RecurringInvoicesPage';
-import RecurringInvoiceFormPage from '../pages/recurring-invoices/RecurringInvoiceFormPage';
+// Abonos ocultos por ahora: las páginas se conservan, sin rutas.
+// import RecurringInvoicesPage from '../pages/recurring-invoices/RecurringInvoicesPage';
+// import RecurringInvoiceFormPage from '../pages/recurring-invoices/RecurringInvoiceFormPage';
 import InvoiceFormPage from '../pages/invoices/InvoiceFormPage';
 import InvoiceDetailPage from '../pages/invoices/InvoiceDetailPage';
 import CurrentAccountsPage from '../pages/current-accounts/CurrentAccountsPage';
@@ -179,7 +180,7 @@ export default function AppRoutes() {
           <Route element={<FeatureRouteGuard feature="stock_intelligence" />}>
             <Route path="/stock/intelligence" element={<StockIntelligencePage />} />
           </Route>
-          <Route path="/recurring-invoices" element={<RecurringInvoicesPage />} />
+          {/* Abonos ocultos por ahora: <Route path="/recurring-invoices" element={<RecurringInvoicesPage />} /> */}
           <Route element={<FeatureRouteGuard feature="current_accounts" />}>
             <Route path="/current-accounts" element={<CurrentAccountsPage />} />
             <Route path="/current-accounts/:customerId" element={<AccountDetailPage />} />
@@ -208,8 +209,7 @@ export default function AppRoutes() {
           <Route path="/warehouses/:id/edit" element={<WarehouseFormPage />} />
           <Route path="/invoices/new" element={<InvoiceFormPage />} />
           <Route path="/invoices/:id/edit" element={<InvoiceFormPage />} />
-          <Route path="/recurring-invoices/new" element={<RecurringInvoiceFormPage />} />
-          <Route path="/recurring-invoices/:id/edit" element={<RecurringInvoiceFormPage />} />
+          {/* Abonos ocultos por ahora: /recurring-invoices/new y /recurring-invoices/:id/edit */}
         </Route>
 
         {/* Finances & System — ADMIN only */}
