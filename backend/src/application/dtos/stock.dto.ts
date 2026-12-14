@@ -40,6 +40,7 @@ export const stockTransferSchema = z.object({
   quantity: z.number().positive('Quantity must be positive'),
   variantId: z.string().uuid().optional().nullable(),
   lots: lotSpecsSchema,
+  reason: z.string().trim().max(500).optional().nullable(),
 });
 
 export const setMinQuantitySchema = z.object({

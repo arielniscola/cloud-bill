@@ -54,7 +54,8 @@ export interface IStockRepository {
     quantity: number,
     userId?: string,
     variantId?: string | null,
-    lots?: CreateStockMovementInput['lots']
+    lots?: CreateStockMovementInput['lots'],
+    reason?: string | null
   ): Promise<void>;
   adjustBulk(
     warehouseId: string,

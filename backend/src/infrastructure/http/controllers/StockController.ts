@@ -107,7 +107,8 @@ export class StockController {
         req.body.quantity,
         req.user?.userId,
         req.body.variantId ?? null,
-        req.body.lots
+        req.body.lots,
+        req.body.reason ?? null
       );
 
       const activityLogRepo = container.resolve<IActivityLogRepository>('ActivityLogRepository');

@@ -582,9 +582,13 @@ export class PrismaStockRepository implements IStockRepository {
     quantity: number,
     userId?: string,
     variantId?: string | null,
-    lots?: CreateStockMovementInput['lots']
+    lots?: CreateStockMovementInput['lots'],
+    reason?: string | null
   ): Promise<void> {
     const v = variantId ?? null;
+    // El motivo que escribe el usuario va en los dos movimientos; sin motivo,
+    // un texto en castellano (antes quedaba siempre «Transfer to warehouse»).
+    const motivo = reason?.trim() || null;
     await this.prisma.$transaction(async (tx) => {
       const out = await this._addMovementWithTx(tx, {
         productId,
@@ -592,7 +596,7 @@ export class PrismaStockRepository implements IStockRepository {
         warehouseId: fromWarehouseId,
         type: 'TRANSFER_OUT',
         quantity,
-        reason: 'Transfer to warehouse',
+        reason: motivo ?? 'Transferencia a otro almacén',
         userId,
         relatedWarehouseId: toWarehouseId,
         lots,
@@ -604,7 +608,7 @@ export class PrismaStockRepository implements IStockRepository {
         warehouseId: toWarehouseId,
         type: 'TRANSFER_IN',
         quantity,
-        reason: 'Transfer from warehouse',
+        reason: motivo ?? 'Transferencia desde otro almacén',
         userId,
         relatedWarehouseId: fromWarehouseId,
         // Los lotes viajan con la mercadería: mismo número y vencimiento en destino.
