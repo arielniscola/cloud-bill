@@ -9,6 +9,8 @@ import { PageHeader, ConfirmDialog, PaymentModal, RecibosList, SendEmailModal, D
 import type { TimelineEvent, RelatedDocGroup } from '../../components/shared';
 import MercadoPagoPayModal from '../../components/shared/MercadoPagoPayModal';
 import { ordenPedidosService, recibosService, remitosService, appSettingsService, budgetsService } from '../../services';
+import { getDefaultInvoiceType } from '../../utils/getDefaultInvoiceType';
+import type { DefaultInvoiceType } from '../../types/app-settings.types';
 import { formatCurrency, formatDate, formatCuit, formatBuyerDocument } from '../../utils/formatters';
 import {
   ORDEN_PEDIDO_STATUSES,
@@ -56,6 +58,9 @@ export default function OrdenPedidoDetailPage() {
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
   const [selectedInvoiceType, setSelectedInvoiceType] = useState('FACTURA_B');
+  const [invoiceTypeSettings, setInvoiceTypeSettings] = useState<{ companyTaxCondition: string; configured: DefaultInvoiceType | null }>(
+    { companyTaxCondition: 'RESPONSABLE_INSCRIPTO', configured: null }
+  );
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [recibos, setRecibos] = useState<Recibo[]>([]);
   const [remitos, setRemitos] = useState<Remito[]>([]);
@@ -104,13 +109,23 @@ export default function OrdenPedidoDetailPage() {
       .then((s) => {
         const fmt = (s.printFormatOrdenPedido ?? s.printFormat ?? 'THERMAL_80MM') as 'A4' | 'THERMAL_80MM';
         setPrintFormat(fmt);
-        // Tipo de factura preseleccionado al convertir la orden.
-        if (s.defaultInvoiceType && s.defaultInvoiceType !== 'AUTO') {
-          setSelectedInvoiceType(s.defaultInvoiceType);
-        }
+        setInvoiceTypeSettings({ companyTaxCondition: s.companyTaxCondition ?? 'RESPONSABLE_INSCRIPTO', configured: s.defaultInvoiceType ?? null });
       })
       .catch(() => {});
   }, []);
+
+  // Tipo de factura preseleccionado al convertir: el mismo criterio que la
+  // pantalla de factura (configuración de la empresa, o condición fiscal de
+  // empresa y cliente). Antes venía siempre Factura B, aunque al cliente RI
+  // le correspondiera la A.
+  useEffect(() => {
+    if (!op?.customerId) return;
+    setSelectedInvoiceType(getDefaultInvoiceType(
+      op.customer?.taxCondition ?? null,
+      invoiceTypeSettings.companyTaxCondition,
+      invoiceTypeSettings.configured,
+    ));
+  }, [op?.customerId, op?.customer?.taxCondition, invoiceTypeSettings]);
 
   const handlePrint = () => {
     if (!op) return;
@@ -234,7 +249,8 @@ export default function OrdenPedidoDetailPage() {
   const isDraft = op.status === 'DRAFT';
   const canConvert = op.status !== 'CONVERTED' && op.status !== 'CANCELLED';
   const isTerminal = op.status === 'CONVERTED' || op.status === 'CANCELLED';
-  const canPay = op.status === 'CONFIRMED' || op.status === 'PARTIALLY_PAID';
+  // Una orden facturada con saldo se sigue cobrando acá (el recibo va también a la factura).
+  const canPay = op.status === 'CONFIRMED' || op.status === 'PARTIALLY_PAID' || op.status === 'CONVERTED';
   const activeRecibos = recibos.filter((r) => r.status === 'EMITTED');
   const paidAmount = activeRecibos.reduce((sum, r) => sum + Number(r.amount), 0);
   const remaining = Math.max(0, Number(op.total) - paidAmount);
@@ -244,7 +260,7 @@ export default function OrdenPedidoDetailPage() {
   if (op.status !== 'CANCELLED' && op.status !== 'CONVERTED') {
     nextStatuses.push({ value: 'CANCELLED', label: 'Cancelar orden' });
   }
-  if (canPay && remaining > 0) {
+  if (canPay && remaining > 0 && op.status !== 'CONVERTED') {
     nextStatuses.push({ value: 'PAID', label: 'Registrar pago', isPay: true });
   }
 
@@ -394,7 +410,7 @@ export default function OrdenPedidoDetailPage() {
               </Button>
             )}
 
-            {canPay && remaining > 0 && (
+            {canPay && remaining > 0 && op.status !== 'CONVERTED' && (
               <Button variant="outline" onClick={() => setShowMpModal(true)}>
                 <Smartphone className="w-4 h-4 mr-2" />
                 Cobrar con MP

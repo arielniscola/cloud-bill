@@ -1,5 +1,5 @@
 import { api, auth, expectStatus, ensureDefaultWarehouse, getStockQty } from '../helpers';
-import { ADMIN_A } from '../fixtures';
+import { ADMIN_A, OWNER_A } from '../fixtures';
 
 /**
  * Flujo crítico: orden de pedido → conversión a factura.
@@ -160,6 +160,70 @@ describe('Flujo crítico: orden de pedido → factura', () => {
       .send({ status: 'CANCELLED' });
     expectStatus(cancelled, 200);
 
+    expect(await getStockQty(A, productId, warehouseId)).toBe(stockBefore);
+  });
+  it('generar la OP desde un presupuesto lo pasa a Convertido', async () => {
+    const item = {
+      productId, description: 'Producto OP (test)', quantity: 2, unitPrice: 800,
+      taxRate: 21, subtotal: 1600, taxAmount: 336, total: 1936,
+    };
+    const budget = await api.post('/api/budgets').set(auth(A)).send({ customerId, items: [item] });
+    expectStatus(budget, 201);
+    const budgetId = budget.body.data.id;
+    expectStatus(await api.patch(`/api/budgets/${budgetId}/status`).set(auth(A)).send({ status: 'ACCEPTED' }), 200);
+
+    const created = await api
+      .post('/api/orden-pedidos')
+      .set(auth(A))
+      .send({ customerId, budgetId, saleCondition: 'CONTADO', stockBehavior: 'DISCOUNT', items: [item] });
+    expectStatus(created, 201);
+
+    const after = await api.get(`/api/budgets/${budgetId}`).set(auth(A));
+    expectStatus(after, 200);
+    expect(after.body.data.status).toBe('CONVERTED');
+  });
+  it('una OP facturada con saldo se sigue cobrando y el cobro salda la factura', async () => {
+    const item = {
+      productId, description: 'Producto OP (test)', quantity: 1, unitPrice: 800,
+      taxRate: 21, subtotal: 800, taxAmount: 168, total: 968,
+    };
+    const created = await api.post('/api/orden-pedidos').set(auth(A))
+      .send({ customerId, saleCondition: 'CONTADO', stockBehavior: 'DISCOUNT', items: [item] });
+    expectStatus(created, 201);
+    const opId = created.body.data.id;
+    expectStatus(await api.patch(`/api/orden-pedidos/${opId}/status`).set(auth(A)).send({ status: 'CONFIRMED' }), 200);
+    expectStatus(await api.post(`/api/orden-pedidos/${opId}/pay`).set(auth(A)).send({ amount: 500, paymentMethod: 'MERCADO_PAGO' }), 200);
+
+    const converted = await api.post(`/api/orden-pedidos/${opId}/convert`).set(auth(A)).send({ invoiceType: 'FACTURA_B' });
+    expect([200, 201]).toContain(converted.status);
+    const invoiceId = converted.body.data.id;
+    expect(converted.body.data.status).toBe('PARTIALLY_PAID');
+
+    // El saldo se cobra por la orden; no puede superar lo pendiente.
+    expect((await api.post(`/api/orden-pedidos/${opId}/pay`).set(auth(A)).send({ amount: 500, paymentMethod: 'MERCADO_PAGO' })).status).toBe(400);
+    expectStatus(await api.post(`/api/orden-pedidos/${opId}/pay`).set(auth(A)).send({ amount: 468, paymentMethod: 'MERCADO_PAGO' }), 200);
+
+    const invoice = await api.get(`/api/invoices/${invoiceId}`).set(auth(A));
+    expect(invoice.body.data.status).toBe('PAID');
+    const op = await api.get(`/api/orden-pedidos/${opId}`).set(auth(A));
+    expect(op.body.data.status).toBe('CONVERTED');
+  });
+
+  it('el remito automático de una OP con descuento inmediato no se cancela suelto', async () => {
+    const item = {
+      productId, description: 'Producto OP (test)', quantity: 1, unitPrice: 800,
+      taxRate: 21, subtotal: 800, taxAmount: 168, total: 968,
+    };
+    const created = await api.post('/api/orden-pedidos').set(auth(A))
+      .send({ customerId, saleCondition: 'CONTADO', stockBehavior: 'DISCOUNT', items: [item] });
+    expectStatus(created, 201);
+    const remitos = await api.get(`/api/remitos?ordenPedidoId=${created.body.data.id}`).set(auth(A));
+    const remito = (remitos.body.data.data ?? remitos.body.data).find((r: any) => r.ordenPedidoId === created.body.data.id);
+    expect(remito).toBeDefined();
+    const stockBefore = await getStockQty(A, productId, warehouseId);
+
+    const cancel = await api.post(`/api/remitos/${remito.id}/cancel`).set(auth(OWNER_A)).send({});
+    expect(cancel.status).toBe(400);
     expect(await getStockQty(A, productId, warehouseId)).toBe(stockBefore);
   });
 });

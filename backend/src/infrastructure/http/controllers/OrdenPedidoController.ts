@@ -239,6 +239,12 @@ export class OrdenPedidoController {
         try {
           await prisma.$executeRaw`UPDATE "orden_pedidos" SET "budgetId" = ${data.budgetId} WHERE id = ${op.id}`;
         } catch { /* migración 20260714120000 pendiente: el vínculo se pierde, nada más */ }
+        // El presupuesto pasa a Convertido acá: el PATCH de estado no admite
+        // CONVERTED, así que el intento que hacía el frontend fallaba en silencio.
+        await prisma.$executeRaw`
+          UPDATE "budgets" SET status = 'CONVERTED'::"BudgetStatus", "updatedAt" = NOW()
+          WHERE id = ${data.budgetId} AND "companyId" = ${req.companyId}
+            AND status::text IN ('DRAFT', 'SENT', 'ACCEPTED')`;
       }
 
       // Handle stock for items with productId
@@ -599,10 +605,18 @@ export class OrdenPedidoController {
       if (!op) throw new NotFoundError('Orden de pedido');
 
       if (op.status === 'DRAFT') throw new AppError('Debe confirmar la orden antes de registrar un pago', 400);
-      if (op.status === 'CANCELLED' || op.status === 'CONVERTED') {
-        throw new AppError('No se puede registrar un pago en esta orden', 400);
+      if (op.status === 'CANCELLED') {
+        throw new AppError('No se puede registrar un pago en una orden cancelada', 400);
       }
       if (op.status === 'PAID') throw new AppError('La orden ya está pagada', 400);
+      // Orden ya facturada: el saldo que quedó se sigue cobrando por acá (la
+      // factura que sale de una orden no se cobra por su cuenta). El recibo
+      // queda ligado también a la factura, que recalcula su estado.
+      const convertedInvoiceId: string | null =
+        op.status === 'CONVERTED' ? ((op as any).invoiceId ?? null) : null;
+      if (op.status === 'CONVERTED' && !convertedInvoiceId) {
+        throw new AppError('No se encontró la factura de esta orden', 400);
+      }
 
       const paymentData = createReciboSchema.parse(req.body);
 
@@ -628,6 +642,7 @@ export class OrdenPedidoController {
       const alreadyPaid = activeRecibos.reduce((sum: number, r: any) => sum + Number(r.amount), 0);
       const total = Number(op.total);
       const remaining = total - alreadyPaid;
+      if (remaining <= 0.001) throw new AppError('La orden ya está pagada', 400);
 
       if (isBankTransfer) await assertBankAccountInCompany((paymentData as any).bankAccountId, req.companyId);
 
@@ -726,10 +741,15 @@ export class OrdenPedidoController {
           });
         }
 
-        await tx.$executeRaw`
-          UPDATE "orden_pedidos" SET status = ${newStatus}, "updatedAt" = NOW()
-          WHERE id = ${req.params.id}
-        `;
+        if (convertedInvoiceId) {
+          await tx.$executeRaw`UPDATE "recibos" SET "invoiceId" = ${convertedInvoiceId} WHERE id = ${recibo.id}`;
+          await recalcInvoiceStatus(convertedInvoiceId, tx, req.user!.userId);
+        } else {
+          await tx.$executeRaw`
+            UPDATE "orden_pedidos" SET status = ${newStatus}, "updatedAt" = NOW()
+            WHERE id = ${req.params.id}
+          `;
+        }
       });
 
       const updated = await opRepo.findById(req.params.id, req.companyId);

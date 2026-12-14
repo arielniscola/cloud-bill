@@ -428,6 +428,15 @@ export class RemitoController {
       }
 
       const isLinkedRemito = !!(remito.invoiceId || remito.budgetId || (remito as any).ordenPedidoId);
+      // El remito automático de una venta con descuento inmediato no movió
+      // stock: lo movió su comprobante. Cancelarlo solo dejaría el remito
+      // desfasado de la factura u orden; la reversa es anular ese comprobante.
+      if (isLinkedRemito && remito.stockBehavior !== 'RESERVE') {
+        throw new AppError(
+          'Este remito salió de una factura u orden de pedido que ya descontó el stock: para revertirlo, anulá ese comprobante o hacé una nota de crédito.',
+          400
+        );
+      }
 
       if (remito.stockBehavior === 'RESERVE') {
         for (const item of remito.items) {

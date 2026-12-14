@@ -16,7 +16,7 @@ import { attachItemDetails, saveItemDetail } from '../itemDetail';
 import { readBuyer } from '../partyExtras';
 
 const includeWithoutItems = {
-  customer: { select: { id: true, name: true, taxId: true, email: true, address: true } },
+  customer: { select: { id: true, name: true, taxId: true, email: true, address: true, taxCondition: true } },
   user: { select: { id: true, name: true } },
   invoice: { select: { id: true, number: true, status: true } },
   cashRegister: { select: { id: true, name: true } },

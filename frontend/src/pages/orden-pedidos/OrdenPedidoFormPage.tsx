@@ -12,7 +12,7 @@ import { PageHeader, BarcodeProductInput, ProductSearchSelect, ProductCatalogMod
 import { unitPriceFromFinal, unitPriceFromLineTotal } from '../../utils/finalPrice';
 import type { BarcodeProductInputHandle, SubmitSplitOption } from '../../components/shared';
 import { useFormKeyboardShortcuts } from '../../hooks/useFormKeyboardShortcuts';
-import { ordenPedidosService, customersService, productsService, appSettingsService, stockService, budgetsService, warehousesService, productVariantsService, cashRegistersService, bankService } from '../../services';
+import { ordenPedidosService, customersService, productsService, appSettingsService, stockService, warehousesService, productVariantsService, cashRegistersService, bankService } from '../../services';
 import type { ProductVariant } from '../../types/product-variant.types';
 import type { Budget, AppSettings, Warehouse, OrdenPedido, CashRegister } from '../../types';
 import type { BankAccount } from '../../types/bank.types';
@@ -1095,12 +1095,9 @@ export default function OrdenPedidoFormPage() {
         if (isEditing) {
           op = await ordenPedidosService.update(id, payload);
         } else {
-          // budgetId solo al crear: deja navegable la cadena presupuesto → OP
+          // budgetId solo al crear: deja navegable la cadena presupuesto → OP,
+          // y el backend pasa el presupuesto a Convertido.
           op = await ordenPedidosService.create({ ...payload, budgetId: fromBudget?.id ?? null });
-          // If created from a budget, mark it as CONVERTED
-          if (fromBudget) {
-            await budgetsService.updateStatus(fromBudget.id, { status: 'CONVERTED' }).catch(() => null);
-          }
         }
         if (isLocalDraftMode) clearLocalDraft(draftKey);
       } catch (error: unknown) {

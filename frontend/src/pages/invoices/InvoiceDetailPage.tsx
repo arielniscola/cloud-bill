@@ -263,7 +263,10 @@ export default function InvoiceDetailPage() {
     if (!id) return;
     setIsPayLoading(true);
     try {
-      await invoicesService.pay(id, data);
+      // La factura que salió de una orden de pedido se cobra a través de la
+      // orden: ella lleva la cuenta corriente y los cobros que ya tenía.
+      if (invoice?.ordenPedidoId) await ordenPedidosService.pay(invoice.ordenPedidoId, data);
+      else await invoicesService.pay(id, data);
       toast.success('Pago registrado correctamente');
       setShowPayModal(false);
       await loadData();
@@ -442,7 +445,9 @@ export default function InvoiceDetailPage() {
     return days > 0 ? days : null;
   })();
 
-  const canRegisterPayment = canMarkAsPaid && remaining > 0 && !invoice.ordenPedidoId;
+  const canRegisterPayment = canMarkAsPaid && remaining > 0;
+  // Cobro vía la orden de pedido: sin saldo a favor ni descuento/recargo (la orden no los maneja).
+  const fromOrden = !!invoice.ordenPedidoId;
 
   /**
    * Una sola acción primaria, la que corresponde al estado. Antes había hasta
@@ -469,7 +474,7 @@ export default function InvoiceDetailPage() {
       disabled: !isInternetOnline,
       disabledReason: 'Sin conexión a internet — ARCA no disponible',
     }] : []),
-    ...(canRegisterPayment && !isCreditNote ? [{ label: 'Cobrar con MercadoPago', icon: Smartphone, onClick: () => setShowMpModal(true) }] : []),
+    ...(canRegisterPayment && !isCreditNote && !fromOrden ? [{ label: 'Cobrar con MercadoPago', icon: Smartphone, onClick: () => setShowMpModal(true) }] : []),
     ...(canGenerateRemito ? [{ label: 'Generar remito', icon: ClipboardList, onClick: () => navigate(`/remitos/new?invoiceId=${invoice.id}`) }] : []),
     { label: `Imprimir (${printFormat === 'THERMAL_80MM' ? '80mm' : 'A4'})`, icon: Printer, onClick: handlePrint },
     ...(canGenerateNC ? [{ label: 'Generar nota de crédito', icon: RotateCcw, onClick: () => navigate('/invoices/new', { state: { creditNoteFrom: invoice } }) }] : []),
@@ -1080,8 +1085,8 @@ export default function InvoiceDetailPage() {
         isLoading={isPayLoading}
         defaultCashRegisterId={undefined}
         mode={isCreditNote ? 'refund' : 'payment'}
-        customerId={isCreditNote ? null : invoice.customerId}
-        allowAdjustments={!isCreditNote}
+        customerId={isCreditNote || fromOrden ? null : invoice.customerId}
+        allowAdjustments={!isCreditNote && !fromOrden}
       />
 
       <ConfirmDialog

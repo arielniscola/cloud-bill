@@ -375,6 +375,7 @@ export default function InvoiceFormPage() {
   const isService = watch('isService');
   const originInvoiceId = watch('originInvoiceId');
   const isNcNd = type.startsWith('NOTA_CREDITO_') || type.startsWith('NOTA_DEBITO_');
+  const isCreditNoteType = type.startsWith('NOTA_CREDITO_');
   // El mostrador cobra: no aplica a NC/ND (eso es una devolución).
   // La factura de remitos va siempre en el clásico: es el que bloquea las líneas.
   const effectiveLayout: FormLayout = remitoLock || (layout === 'counter' && isNcNd) ? 'classic' : layout;
@@ -1261,7 +1262,7 @@ export default function InvoiceFormPage() {
     setIsPaymentLoading(true);
     try {
       await invoicesService.pay(createdInvoiceId, data);
-      toast.success('Pago registrado');
+      toast.success(isCreditNoteType ? 'Devolución registrada' : 'Pago registrado');
       const counterSale = pendingCounterSaleRef.current;
       if (counterSale) {
         startNewSale(counterSale);
@@ -1408,7 +1409,7 @@ export default function InvoiceFormPage() {
         checked={registerPayment}
         onChange={(e) => setRegisterPayment(e.target.checked)}
       />
-      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Registrar pago al crear</span>
+      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{isCreditNoteType ? 'Registrar devolución al crear' : 'Registrar pago al crear'}</span>
     </label>
   ) : null;
 
@@ -2145,7 +2146,8 @@ export default function InvoiceFormPage() {
         remaining={grandTotal}
         currency="ARS"
         isLoading={isPaymentLoading}
-        title="Registrar pago"
+        // En una NC el "pago" es la devolución al cliente: el modal lo dice así.
+        mode={isCreditNoteType ? 'refund' : 'payment'}
         defaultPaymentMethod={paymentDefaultMethod}
       />
 

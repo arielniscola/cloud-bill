@@ -171,13 +171,16 @@ export default function RemitoDetailPage() {
   }
 
   const canDeliver = remito.status === 'PENDING' || remito.status === 'PARTIALLY_DELIVERED';
-  const canCancel = remito.status !== 'CANCELLED' && remito.status !== 'DELIVERED';
   const isCancelled = remito.status === 'CANCELLED';
   const isReserve = remito.stockBehavior === 'RESERVE';
   // Solo el remito libre se factura después; el que salió de una factura,
   // presupuesto u orden ya está cubierto por su documento de origen.
   const isStandalone = !remito.invoiceId && !remito.budgetId && !remito.ordenPedidoId;
   const canBill = isStandalone && !isCancelled && !remito.billedInvoice;
+  // Se cancela el remito libre (aunque esté entregado: la mercadería vuelve al
+  // depósito) y el que reserva mientras tenga entregas pendientes. El remito
+  // automático de una factura u orden se revierte anulando ese comprobante.
+  const canCancel = !isCancelled && (isStandalone || (isReserve && remito.status !== 'DELIVERED'));
 
   const pendingItems = remito.items.filter(
     (item) => Number(item.quantity) - Number(item.deliveredQuantity) > 0
