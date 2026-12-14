@@ -33,6 +33,9 @@ export default defineConfig({
           { text: 'Facturar una venta', link: '/ventas/facturar-una-venta' },
           { text: 'Cobrar una factura', link: '/ventas/cobrar-una-factura' },
           { text: 'Cuenta corriente de un cliente', link: '/ventas/cuenta-corriente' },
+          { text: 'Emitir una nota de crédito', link: '/ventas/nota-de-credito' },
+          { text: 'Remitos y entrega de mercadería', link: '/ventas/remitos' },
+          { text: 'Presupuestos y órdenes de pedido', link: '/ventas/presupuestos-y-pedidos' },
         ],
       },
       {

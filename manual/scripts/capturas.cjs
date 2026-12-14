@@ -107,6 +107,16 @@ async function main() {
   const [caja] = list(await api('/cash-registers'));
   const almacen = list(await api(`/customers?search=${encodeURIComponent('DON PEPE')}`))[0];
   if (!facturaDistribuidora || !ordenPago || !caja || !almacen) throw new Error('Faltan datos de compras: corré seed-demo.cjs');
+  // Etapa 3: notas de crédito, remitos, presupuestos y órdenes de pedido.
+  const ncMaria = invoices.find((i) => i.type === 'NOTA_CREDITO_B');
+  const remitos = list(await api('/remitos?limit=50'));
+  const remitoReserva = remitos.find((r) => r.status === 'PENDING');
+  const remitoLibre = remitos.find((r) => !r.invoiceId && !r.ordenPedidoId && !r.budgetId && r.status !== 'CANCELLED' && !r.billedInvoice);
+  const budgets = list(await api('/budgets?limit=20'));
+  const presupuestoEnviado = budgets.find((b) => b.status === 'SENT');
+  const presupuestoBorrador = budgets.find((b) => b.status === 'DRAFT');
+  const ordenPedido = list(await api('/orden-pedidos?limit=10')).find((o) => o.status === 'PARTIALLY_PAID');
+  const etapa3 = ncMaria && remitoReserva && remitoLibre && presupuestoEnviado && presupuestoBorrador && ordenPedido;
 
 
 
@@ -266,7 +276,94 @@ async function main() {
     'ventas/cuentas-corrientes': async () => { await go('/current-accounts'); await shot('ventas/cuentas-corrientes'); },
     'ventas/cuenta-corriente-cliente': async () => { await go(`/current-accounts/${almacen.id}`); await shot('ventas/cuenta-corriente-cliente'); },
     'fiscal/libro-iva': async () => { await go('/iva'); await shot('fiscal/libro-iva'); },
+
+    // ── Notas de crédito ──
+    'ventas/nc-formulario': async () => {
+      const nc = await api(`/invoices/${ncMaria.id}`);
+      await go(`/invoices/${nc.originInvoiceId}`, 1000);
+      await clickText(page, 'Más');
+      await clickText(page, 'Generar nota de crédito', '[role="menuitem"]');
+      await sleep(1500);
+      // La NC sale con todos los ítems de la factura: se devuelven solo 2 yogures.
+      const rowOf = (sku) => page.evaluateHandle((sku) => {
+        let el = [...document.querySelectorAll('span, div')].find((e) => e.textContent.trim() === sku && !e.children.length);
+        while (el && el.querySelectorAll('input').length < 3) el = el.parentElement;
+        return el;
+      }, sku);
+      for (const sku of ['LIM-001', 'ALM-007']) {
+        const row = await rowOf(sku);
+        await row.evaluate((r) => { const b = [...r.querySelectorAll('button')].pop(); b.click(); });
+        await sleep(400);
+      }
+      const yogur = await rowOf('LAC-002');
+      const qty = await yogur.$('input');
+      await qty.click({ clickCount: 3 });
+      await qty.type('2');
+      await page.mouse.click(700, 960); // fuera de la tabla: Tab agregaría una fila vacía
+      await sleep(500);
+      await shot('ventas/nc-formulario');
+    },
+    'ventas/nc-detalle': async () => { await go(`/invoices/${ncMaria.id}`); await shot('ventas/nc-detalle'); },
+    'ventas/nc-devolucion': async () => {
+      await go(`/invoices/${ncMaria.id}`);
+      await clickText(page, 'Registrar devolución');
+      await sleep(800);
+      await shot('ventas/nc-devolucion', { modal: true });
+    },
+
+    // ── Remitos ──
+    'ventas/remitos-lista': async () => { await go('/remitos'); await shot('ventas/remitos-lista'); },
+    'ventas/remito-formulario': async () => {
+      await go('/remitos/new');
+      await clickText(page, 'Buscar cliente…', 'button span');
+      await page.type('input[placeholder="Buscar por nombre o CUIT…"]', 'FARO');
+      await sleep(1200);
+      await clickText(page, 'BAR EL FARO', 'button p');
+      await page.type('input[placeholder="Ej: Transporte propio"]', 'Reparto propio');
+      const scan = 'input[placeholder^="Escanear código"]';
+      for (const code of ['12*BEB-001', '12*BEB-002', '6*ALM-008']) {
+        await page.click(scan);
+        await page.type(scan, code);
+        await page.keyboard.press('Enter');
+        await sleep(900);
+      }
+      await shot('ventas/remito-formulario');
+    },
+    'ventas/remito-entrega': async () => {
+      await go(`/remitos/${remitoReserva.id}`);
+      await shot('ventas/remito-reserva');
+      await clickText(page, 'Registrar entrega');
+      await sleep(600);
+      await shot('ventas/remito-entrega', { modal: true });
+    },
+    'ventas/remitos-facturar': async () => {
+      await go(`/remitos/${remitoLibre.id}`);
+      await clickText(page, 'Facturar');
+      await sleep(1000);
+      await page.evaluate(() => document.querySelectorAll('[role="dialog"] input[type="checkbox"]').forEach((c) => { if (!c.checked) c.click(); }));
+      await sleep(400);
+      await shot('ventas/remitos-facturar', { modal: true });
+    },
+
+    // ── Presupuestos y órdenes de pedido ──
+    'ventas/presupuesto-formulario': async () => { await go(`/budgets/${presupuestoBorrador.id}/edit`, 1000); await shot('ventas/presupuesto-formulario'); },
+    'ventas/presupuesto-detalle': async () => {
+      await go(`/budgets/${presupuestoEnviado.id}`);
+      await clickText(page, 'Cambiar estado');
+      await shot('ventas/presupuesto-detalle');
+    },
+    'ventas/orden-pedido-detalle': async () => { await go(`/orden-pedidos/${ordenPedido.id}`, 1000); await shot('ventas/orden-pedido-detalle'); },
+    'ventas/orden-pedido-facturar': async () => {
+      await go(`/orden-pedidos/${ordenPedido.id}`);
+      await clickText(page, 'Generar factura');
+      await sleep(600);
+      await shot('ventas/orden-pedido-facturar', { modal: true });
+    },
   };
+  if (!etapa3) {
+    for (const k of Object.keys(shots)) if (/nc-|remito|presupuesto|orden-pedido/.test(k)) delete shots[k];
+    console.warn('Faltan datos de la etapa 3 (corré seed-demo.cjs): se omiten esas capturas.');
+  }
 
   let failed = 0;
   for (const [name, fn] of Object.entries(shots)) {

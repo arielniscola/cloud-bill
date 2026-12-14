@@ -81,9 +81,9 @@ Primeras 10 tareas (por frecuencia de uso):
 
 Siguientes:
 
-- [ ] Emitir una nota de crédito
-- [ ] Remitos de venta y entrega de mercadería
-- [ ] Presupuestos y órdenes de pedido
+- [x] Emitir una nota de crédito
+- [x] Remitos de venta y entrega de mercadería
+- [x] Presupuestos y órdenes de pedido
 - [ ] Cheques (cartera, depósito, rechazo)
 - [ ] Transferir stock entre almacenes
 - [ ] Configuración inicial: empresa, ARCA y usuarios

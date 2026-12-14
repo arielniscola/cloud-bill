@@ -30,7 +30,7 @@ Módulo **Ventas** · permiso para crear facturas · para facturar en ARCA: conf
 7. **Descuento** (opcional): un porcentaje o un monto sobre el total.
 8. **Descontar stock al crear:**
    - Tildado: el stock se descuenta en el momento.
-   - Destildado: el stock queda **reservado** y se descuenta cuando se entrega la mercadería con un remito.
+   - Destildado: el stock queda **reservado** y se descuenta cuando se entrega la mercadería con un remito. Ver [Remitos y entrega de mercadería](./remitos).
 
    Si tenés más de un depósito, elegí de cuál sale en **Depósito de stock**.
 9. **Condición de venta:**
@@ -92,4 +92,7 @@ Los atajos de teclado figuran debajo de la lista: F1 buscar, F2 cliente, F3 cat�
 
 - [Cobrar una factura](./cobrar-una-factura)
 - [Cuenta corriente de un cliente](./cuenta-corriente)
+- [Emitir una nota de crédito](./nota-de-credito): para corregir o anular una factura ya emitida.
+- [Remitos y entrega de mercadería](./remitos): entregar una venta con stock reservado.
+- [Presupuestos y órdenes de pedido](./presupuestos-y-pedidos)
 - [Glosario](/referencia/glosario): CAE, cuenta corriente, reserva de stock.

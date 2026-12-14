@@ -33,17 +33,23 @@
 **Nota de crédito (NC) / Nota de débito (ND)**
 : Comprobantes que corrigen una factura: la NC la reduce o anula, la ND agrega un cargo. Se generan desde el detalle de la factura de origen.
 
+**Orden de pedido**
+: Comprobante interno de venta, no fiscal. Descuenta o reserva stock desde que se crea, se cobra desde la propia orden y después se convierte en factura. Es el único comprobante que se puede cargar sin conexión.
+
 **Orden de pago (OP)**
 : Comprobante de un pago a proveedor. Se emite y después se marca como pagada; recién ahí sale el dinero.
 
 **Pago a cuenta**
 : Pago que no se aplica a una factura puntual. Queda como saldo a favor para usarlo después.
 
+**Presupuesto**
+: Cotización para un cliente. No mueve stock ni cuenta corriente. Vence solo en la fecha «Válido hasta» y se convierte en orden de pedido.
+
 **Recibo**
 : Comprobante de un cobro. Se genera solo cada vez que registrás un cobro.
 
 **Remito**
-: Comprobante de entrega de mercadería. No es una factura.
+: Comprobante de entrega de mercadería. No es una factura. Puede salir de una factura, de una orden de pedido o hacerse solo (remito libre, que después se factura).
 
 **Remito de compra**
 : Comprobante con el que entra al stock la mercadería que manda un proveedor. La factura de compra no mueve stock.

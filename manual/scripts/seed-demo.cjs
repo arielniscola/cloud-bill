@@ -253,6 +253,109 @@ async function seedCompras() {
   console.log('Compras, pagos y caja cargados.');
 }
 
+// ── Etapa 3: notas de crédito, remitos, presupuestos y órdenes de pedido ───
+async function seedDocumentos() {
+  const [warehouse] = list(await api('GET', '/warehouses'));
+  const banks = list(await api('GET', '/banks'));
+  const prod = {};
+  for (const p of list(await api('GET', '/products?limit=100'))) prod[p.sku] = p;
+  const customer = async (name) => list(await api('GET', `/customers?search=${encodeURIComponent(name)}`))[0];
+  const almacen = await customer('DON PEPE');
+  const bar = await customer('BAR EL FARO');
+  const maria = await customer('MARÍA GÓMEZ') || await customer('MARIA GOMEZ');
+  const [caja] = list(await api('GET', '/cash-registers'));
+
+  const line = (sku, quantity) => ({
+    productId: prod[sku].id, quantity, unitPrice: Number(prod[sku].price), discountPct: 0, taxRate: Number(prod[sku].taxRate),
+  });
+  // Ítems de presupuesto y orden de pedido: llevan descripción e importes calculados.
+  const docLine = (sku, quantity) => {
+    const unitPrice = Number(prod[sku].price);
+    const taxRate = Number(prod[sku].taxRate);
+    const subtotal = round2(unitPrice * quantity);
+    const taxAmount = round2(subtotal * taxRate / 100);
+    return { productId: prod[sku].id, description: prod[sku].name, quantity, unitPrice, discountPct: 0, taxRate, subtotal, taxAmount, total: round2(subtotal + taxAmount) };
+  };
+  const invoice = async (body) => {
+    const inv = await api('POST', '/invoices', { currency: 'ARS', stockBehavior: 'DISCOUNT', warehouseId: warehouse.id, ...body });
+    await api('PATCH', `/invoices/${inv.id}/status`, { status: 'ISSUED' });
+    return inv;
+  };
+
+  // Nota de crédito sobre una venta ya cobrada: 2 yogures vencidos. Queda con
+  // saldo para devolver (la captura muestra «Registrar devolución»).
+  const ventaMaria = await invoice({
+    type: 'FACTURA_B', customerId: maria.id, saleCondition: 'CONTADO', paymentTerms: 'Contado',
+    items: [line('LAC-002', 4), line('ALM-007', 1), line('LIM-001', 2)],
+  });
+  await api('POST', `/invoices/${ventaMaria.id}/pay`, { amount: Number(ventaMaria.total), paymentMethod: 'CASH', cashRegisterId: caja.id });
+  await invoice({
+    type: 'NOTA_CREDITO_B', customerId: maria.id, saleCondition: 'CONTADO', paymentTerms: 'Contado',
+    originInvoiceId: ventaMaria.id, notes: `NC por Factura B ${ventaMaria.number}: yogur vencido`,
+    items: [line('LAC-002', 2)],
+  });
+
+  // NC sobre la venta a 30 días del bar (todavía impaga): se aplica sola a la factura.
+  const facturaBar = list(await api('GET', `/invoices?customerId=${bar.id}&limit=10`)).find((i) => i.type === 'FACTURA_A');
+  if (facturaBar) {
+    await invoice({
+      type: 'NOTA_CREDITO_A', customerId: bar.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: '30 días',
+      originInvoiceId: facturaBar.id, notes: `NC por Factura A ${facturaBar.number}: 4 gaseosas con envase dañado`,
+      items: [line('BEB-001', 4)],
+    });
+  }
+
+  // Remitos libres al bar (reparto semanal), para facturarlos juntos después.
+  for (const items of [[['BEB-001', 12], ['BEB-002', 12]], [['BEB-002', 18], ['ALM-008', 6]]]) {
+    await api('POST', '/remitos', {
+      customerId: bar.id, warehouseId: warehouse.id, transport: 'Reparto propio',
+      items: items.map(([sku, quantity]) => ({ productId: prod[sku].id, quantity })),
+    });
+  }
+
+  // Venta con stock reservado: el almacén retira la mercadería en dos veces.
+  const reserva = await invoice({
+    type: 'FACTURA_A', customerId: almacen.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: 'Cuenta Corriente',
+    stockBehavior: 'RESERVE', items: [line('ALM-002', 20), line('ALM-003', 30), line('ALM-006', 15)],
+  });
+  await api('POST', '/remitos', {
+    customerId: almacen.id, invoiceId: reserva.id, notes: 'Retira el lunes con camioneta propia',
+    items: [['ALM-002', 20], ['ALM-003', 30], ['ALM-006', 15]].map(([sku, quantity]) => ({ productId: prod[sku].id, quantity })),
+  });
+
+  // Presupuestos: uno enviado, uno en borrador y uno aceptado que pasa a orden de pedido.
+  const validUntil = isoDays(15);
+  const enviado = await api('POST', '/budgets', {
+    type: 'FACTURA_A', customerId: bar.id, validUntil, paymentTerms: '30 días', notes: 'Bebidas para el evento de fin de año',
+    items: [docLine('BEB-001', 48), docLine('BEB-002', 48), docLine('FIA-001', 3)],
+  });
+  await api('PATCH', `/budgets/${enviado.id}/status`, { status: 'SENT' });
+  await api('POST', '/budgets', {
+    type: 'FACTURA_A', customerId: almacen.id, validUntil, paymentTerms: 'Cuenta Corriente', notes: 'Reposición mensual de almacén',
+    items: [docLine('ALM-001', 24), docLine('ALM-005', 20), docLine('ALM-004', 12), docLine('LIM-001', 12)],
+  });
+  const aceptado = await api('POST', '/budgets', {
+    type: 'FACTURA_A', customerId: bar.id, validUntil, paymentTerms: 'Contado', notes: 'Pedido de limpieza para el local',
+    items: [docLine('LIM-001', 10), docLine('LIM-002', 12), docLine('PER-001', 6)],
+  });
+  await api('PATCH', `/budgets/${aceptado.id}/status`, { status: 'SENT' });
+  await api('PATCH', `/budgets/${aceptado.id}/status`, { status: 'ACCEPTED' });
+
+  const op = await api('POST', '/orden-pedidos', {
+    customerId: bar.id, budgetId: aceptado.id, currency: 'ARS', saleCondition: 'CONTADO', paymentTerms: 'Contado',
+    stockBehavior: 'DISCOUNT', warehouseId: warehouse.id, notes: 'Pedido de limpieza para el local',
+    items: [docLine('LIM-001', 10), docLine('LIM-002', 12), docLine('PER-001', 6)],
+  });
+  await api('PATCH', `/orden-pedidos/${op.id}/status`, { status: 'CONFIRMED' });
+  if (banks[0]) {
+    await api('POST', `/orden-pedidos/${op.id}/pay`, {
+      amount: 20000, paymentMethod: 'BANK_TRANSFER', bankAccountId: banks[0].id, reference: 'Transf. 120934',
+    });
+  }
+
+  console.log('Notas de crédito, remitos, presupuestos y órdenes de pedido cargados.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -265,6 +368,8 @@ async function main() {
   else console.log('Etapa 1 (ventas) ya cargada.');
   if (!(await has('/suppliers?limit=1'))) await seedCompras();
   else console.log('Etapa 2 (compras) ya cargada.');
+  if (!(await has('/budgets?limit=1'))) await seedDocumentos();
+  else console.log('Etapa 3 (NC, remitos, presupuestos y pedidos) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

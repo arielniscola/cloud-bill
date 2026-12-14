@@ -11,7 +11,7 @@ Módulo **Ventas** · rol con acceso a cobros (administrador, vendedor o finanza
 - Para cobrar por **transferencia** tiene que haber al menos una cuenta bancaria cargada.
 
 ::: tip Si la factura salió de una Orden de Pedido
-Esas facturas no muestran el botón de cobro: se cobran desde la propia Orden de Pedido.
+El cobro se registra igual, pero queda asentado también en la orden, que es la que lleva la venta. Esas facturas no ofrecen **Saldo a favor**, **Descuento o recargo** ni **Cobrar con MercadoPago**.
 :::
 
 ## Pasos
@@ -58,7 +58,7 @@ El recibo queda como cancelado (no se borra), la deuda vuelve a la cuenta corrie
 ## Errores comunes
 
 **No aparece el botón «Registrar cobro»**
-: La factura es un borrador, ya está pagada, está anulada o salió de una Orden de Pedido.
+: La factura es un borrador, ya está pagada o está anulada.
 
 **«No hay una caja abierta para registrar el efectivo»**
 : No hay ninguna caja activa. Creá o reactivá una en **Finanzas → Cajas**, o elegí otro medio de pago.
@@ -70,5 +70,6 @@ El recibo queda como cancelado (no se borra), la deuda vuelve a la cuenta corrie
 
 - [Facturar una venta](./facturar-una-venta): incluye cómo cobrar en el mismo paso al crear la factura.
 - [Cuenta corriente de un cliente](./cuenta-corriente): pagos a cuenta y saldo a favor.
+- [Emitir una nota de crédito](./nota-de-credito): devolver dinero o usar la NC como saldo a favor.
 - [Movimientos y cierre de caja](/finanzas/caja)
 - [Glosario](/referencia/glosario)
