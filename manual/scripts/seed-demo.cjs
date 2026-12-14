@@ -464,6 +464,67 @@ async function seedCheques() {
   console.log('Cheques de cobranzas cargados.');
 }
 
+// ── Etapa 6: deuda vencida, compra sin recibir y recepción pendiente ────────
+// Datos para los artículos de clientes, recepción de mercadería y reportes.
+async function seedRecepcionYReportes() {
+  const warehouses = list(await api('GET', '/warehouses'));
+  const deposito = warehouses.find((w) => w.name === 'Depósito');
+  const prod = {};
+  for (const p of list(await api('GET', '/products?limit=100'))) prod[p.sku] = p;
+  const line = (sku, quantity) => ({
+    productId: prod[sku].id, quantity, unitPrice: Number(prod[sku].price), discountPct: 0, taxRate: Number(prod[sku].taxRate),
+  });
+
+  // Un kiosco que compra a cuenta y paga tarde: deuda en varios tramos de antigüedad.
+  const kiosco = await api('POST', '/customers', {
+    name: 'Kiosco La Parada', taxId: cuit('20', 29444555), taxCondition: 'MONOTRIBUTISTA', saleCondition: 'CUENTA_CORRIENTE',
+    address: 'Av. Colón 2150', city: 'Córdoba', phone: '351 612-3344',
+  });
+  for (const [dias, items] of [[-100, [['BEB-002', 6], ['LIM-002', 4]]], [-45, [['BEB-002', 6], ['ALM-001', 4]]], [-10, [['LIM-002', 6], ['BEB-001', 6]]]]) {
+    const inv = await api('POST', '/invoices', {
+      type: 'FACTURA_A', customerId: kiosco.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: 'Cuenta corriente',
+      currency: 'ARS', stockBehavior: 'DISCOUNT', warehouseId: deposito.id, dueDate: isoDays(dias),
+      items: items.map(([sku, q]) => line(sku, q)),
+    });
+    await api('PATCH', `/invoices/${inv.id}/status`, { status: 'ISSUED' });
+  }
+
+  // Factura de lácteos con productos, todavía sin mercadería recibida.
+  const [lacteos] = list(await api('GET', `/suppliers?search=${encodeURIComponent('LÁCTEOS')}`));
+  const pedido = [['LAC-001', 48, 950], ['LAC-002', 24, 1400]].filter(([sku]) => prod[sku]);
+  const neto = pedido.reduce((a, [, q, c]) => a + q * c, 0);
+  await api('POST', '/purchase-invoices', {
+    supplierId: lacteos.id, type: 'FACTURA_A', number: '0001-00019102', saleCondition: 'CUENTA_CORRIENTE',
+    subtotal: neto, taxRate: 21, taxAmount: round2(neto * 0.21), amount: round2(neto * 1.21), dueDate: isoDays(20),
+    items: pedido.map(([sku, quantity, unitPrice]) => ({ productId: prod[sku].id, description: prod[sku].name, quantity, unitPrice, taxRate: 21 })),
+  });
+
+  // Recepción cargada por el depósito: queda pendiente de confirmación.
+  // Se inicia sesión como Diego con una contraseña temporal y después se
+  // vuelve a una aleatoria (el usuario de ejemplo no sirve para entrar).
+  const [distribuidora] = list(await api('GET', `/suppliers?search=${encodeURIComponent('DISTRIBUIDORA')}`));
+  const prisma = new PrismaClient();
+  const crypto = require('crypto');
+  const temp = crypto.randomBytes(16).toString('hex');
+  try {
+    await prisma.$executeRaw`UPDATE users SET password = ${await bcrypt.hash(temp, 10)} WHERE username = 'diego_deposito'`;
+    const { token: diego } = await api('POST', '/auth/login', { username: 'diego_deposito', password: temp });
+    const res = await fetch(`${API}/purchase-remitos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${diego}` },
+      body: JSON.stringify({
+        supplierId: distribuidora.id, warehouseId: deposito.id, notes: 'Remito 0002-00007788 · Transporte Sur',
+        items: [['ALM-001', 30], ['ALM-004', 24], ['ALM-007', 12]].map(([sku, quantity]) => ({ productId: prod[sku].id, description: prod[sku].name, quantity })),
+      }),
+    });
+    if (!res.ok) throw new Error(`Recepción del depósito → ${res.status} ${(await res.text()).slice(0, 300)}`);
+  } finally {
+    await prisma.$executeRaw`UPDATE users SET password = ${await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10)} WHERE username = 'diego_deposito'`;
+    await prisma.$disconnect();
+  }
+  console.log('Deuda vencida, compra sin recibir y recepción pendiente cargadas.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -482,6 +543,8 @@ async function main() {
   else console.log('Etapa 4 (usuarios, puntos de venta y depósito) ya cargada.');
   if (!(await has('/recibos/checks/list?limit=1'))) await seedCheques();
   else console.log('Etapa 5 (cheques) ya cargada.');
+  if (!(await has(`/customers?search=${encodeURIComponent('LA PARADA')}`))) await seedRecepcionYReportes();
+  else console.log('Etapa 6 (deuda vencida y recepción pendiente) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

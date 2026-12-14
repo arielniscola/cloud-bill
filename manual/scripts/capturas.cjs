@@ -129,6 +129,15 @@ async function main() {
   const presupuestoBorrador = budgets.find((b) => b.status === 'DRAFT');
   const ordenPedido = list(await api('/orden-pedidos?limit=10')).find((o) => o.status === 'PARTIALLY_PAID');
   const etapa3 = ncMaria && remitoReserva && remitoLibre && presupuestoEnviado && presupuestoBorrador && ordenPedido;
+  // Etapa 6: deuda vencida, compra sin recibir y recepción pendiente.
+  const kiosco = list(await api(`/customers?search=${encodeURIComponent('LA PARADA')}`))[0];
+  const bar = list(await api(`/customers?search=${encodeURIComponent('BAR EL FARO')}`))[0];
+  const remitosCompra = list(await api('/purchase-remitos?limit=20'));
+  const recepcionPendiente = remitosCompra.find((r) => r.status === 'PENDING_CONFIRMATION');
+  const facturaSinRecibir = purchaseInvoices.find((i) => i.number === '0001-00019102')
+    || list(await api('/purchase-invoices?limit=50')).find((i) => i.number === '0001-00019102');
+  const reciboCobro = list(await api('/recibos?limit=50')).find((r) => r.status === 'EMITTED' && r.invoiceId && r.paymentMethod !== 'COMPENSACION');
+  const etapa6 = kiosco && bar && recepcionPendiente && facturaSinRecibir && reciboCobro;
 
 
 
@@ -462,7 +471,63 @@ async function main() {
       await sleep(600);
       await shot('ventas/orden-pedido-facturar', { modal: true });
     },
+    // ── Clientes y proveedores ──
+    'clientes/clientes-lista': async () => { await go('/customers'); await shot('clientes/clientes-lista'); },
+    'clientes/cliente-formulario': async () => { await go('/customers/new', 1000); await shot('clientes/cliente-formulario'); },
+    'clientes/cliente-ficha': async () => { await go(`/customers/${kiosco.id}`); await shot('clientes/cliente-ficha'); },
+    'compras/proveedor-ficha': async () => { await go(`/suppliers/${distribuidora.id}`); await shot('compras/proveedor-ficha'); },
+    'compras/proveedor-cuenta': async () => { await go(`/supplier-accounts/${distribuidora.id}`); await shot('compras/proveedor-cuenta'); },
+    // ── Recibos e imputaciones ──
+    'ventas/recibo-detalle': async () => { await go(`/recibos/${reciboCobro.id}`); await shot('ventas/recibo-detalle'); },
+    'ventas/imputaciones': async () => {
+      await go(`/current-accounts/${bar.id}`);
+      // El panel arranca abierto: solo se baja hasta él.
+      await page.evaluate(() => {
+        const h = [...document.querySelectorAll('h3')].find((x) => x.innerText.includes('Imputaciones realizadas'));
+        if (h) h.scrollIntoView({ block: 'start' });
+      });
+      await sleep(500);
+      await shot('ventas/imputaciones');
+    },
+    // ── Recepción de mercadería ──
+    'compras/remitos-compra-lista': async () => { await go('/purchase-remitos'); await shot('compras/remitos-compra-lista'); },
+    'compras/recepcion-desde-factura': async () => {
+      await go(`/purchase-invoices/${facturaSinRecibir.id}`);
+      await page.evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().startsWith('Registrar mercadería'));
+        if (b) b.click();
+      });
+      await sleep(1800);
+      await shot('compras/recepcion-desde-factura');
+    },
+    'compras/recepcion-pendiente': async () => { await go(`/purchase-remitos/${recepcionPendiente.id}`); await shot('compras/recepcion-pendiente'); },
+    // ── Reportes ──
+    'reportes/indice': async () => { await go('/reports'); await shot('reportes/indice'); },
+    'reportes/ventas': async () => { await go('/reports/sales'); await shot('reportes/ventas'); },
+    'reportes/deudores': async () => {
+      await go('/reports/accounts-receivable');
+      await clickText(page, 'Generar');
+      await sleep(1200);
+      await shot('reportes/deudores');
+    },
+    'reportes/antiguedad': async () => { await go('/reports/cc-aging'); await shot('reportes/antiguedad'); },
+    'reportes/rentabilidad': async () => {
+      await go('/reports/profitability');
+      await clickText(page, 'Generar');
+      await sleep(1200);
+      await shot('reportes/rentabilidad');
+    },
+    'reportes/valorizacion': async () => {
+      await go('/reports/stock-valuation');
+      await clickText(page, 'Generar');
+      await sleep(1200);
+      await shot('reportes/valorizacion');
+    },
   };
+  if (!etapa6) {
+    for (const k of Object.keys(shots)) if (/clientes\/|proveedor-|recibo-detalle|imputaciones|recepcion|remitos-compra|reportes\//.test(k)) delete shots[k];
+    console.warn('Faltan datos de la etapa 6 (corré seed-demo.cjs): se omiten esas capturas.');
+  }
   if (!etapa3) {
     for (const k of Object.keys(shots)) if (/nc-|remito|presupuesto|orden-pedido/.test(k)) delete shots[k];
     console.warn('Faltan datos de la etapa 3 (corré seed-demo.cjs): se omiten esas capturas.');

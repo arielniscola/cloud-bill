@@ -20,6 +20,7 @@ export default defineConfig({
       { text: 'Compras', link: '/compras/factura-de-compra' },
       { text: 'Catálogo y stock', link: '/catalogo/alta-de-producto' },
       { text: 'Finanzas', link: '/finanzas/caja' },
+      { text: 'Reportes', link: '/reportes/' },
     ],
 
     sidebar: [
@@ -33,9 +34,11 @@ export default defineConfig({
       {
         text: 'Ventas',
         items: [
+          { text: 'Dar de alta un cliente', link: '/ventas/clientes' },
           { text: 'Facturar una venta', link: '/ventas/facturar-una-venta' },
           { text: 'Cobrar una factura', link: '/ventas/cobrar-una-factura' },
           { text: 'Cuenta corriente de un cliente', link: '/ventas/cuenta-corriente' },
+          { text: 'Recibos e imputaciones', link: '/ventas/recibos' },
           { text: 'Emitir una nota de crédito', link: '/ventas/nota-de-credito' },
           { text: 'Remitos y entrega de mercadería', link: '/ventas/remitos' },
           { text: 'Presupuestos y órdenes de pedido', link: '/ventas/presupuestos-y-pedidos' },
@@ -44,7 +47,9 @@ export default defineConfig({
       {
         text: 'Compras',
         items: [
+          { text: 'Proveedores y su cuenta corriente', link: '/compras/proveedores' },
           { text: 'Cargar una factura de compra', link: '/compras/factura-de-compra' },
+          { text: 'Recibir mercadería', link: '/compras/recepcion-de-mercaderia' },
           { text: 'Pagar a un proveedor', link: '/compras/orden-de-pago' },
         ],
       },
@@ -64,6 +69,10 @@ export default defineConfig({
           { text: 'Cheques: cartera, depósito y rechazo', link: '/finanzas/cheques' },
           { text: 'Sacar el libro IVA', link: '/fiscal/libro-iva' },
         ],
+      },
+      {
+        text: 'Reportes',
+        items: [{ text: 'Reportes de gestión', link: '/reportes/' }],
       },
       {
         text: 'Referencia',

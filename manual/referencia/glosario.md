@@ -27,6 +27,9 @@
 **Cuenta corriente (CC)**
 : Registro de lo que cada cliente debe y paga. Las ventas a cuenta corriente o a plazo suman deuda; los cobros la descuentan.
 
+**Imputación**
+: Aplicar un crédito (nota de crédito, pago a cuenta, saldo a favor) a una factura para cancelarla. No mueve dinero. Ver [Recibos e imputaciones](/ventas/recibos#imputaciones).
+
 **Imputación (fecha de)**
 : En una factura de compra, el mes en que se computa para el libro IVA, si es distinto de la fecha del comprobante.
 

@@ -26,7 +26,7 @@ Cuando llega el pedido, cargá el remito para que el stock suba:
 4. Guardalo: el stock sube en ese almacén.
 
 ::: tip Usuarios de depósito
-Si el remito lo carga alguien con rol de depósito, queda **pendiente de confirmación** y el stock entra cuando un administrador lo confirma.
+Si el remito lo carga alguien con rol de depósito, queda **pendiente de confirmación** y el stock entra cuando un administrador lo confirma. Ver [Recibir mercadería](./recepcion-de-mercaderia).
 :::
 
 ## Pasos para la factura

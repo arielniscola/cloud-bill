@@ -60,3 +60,5 @@ Los clientes que lo superan aparecen en el indicador **Límite excedido** del li
 
 - [Facturar una venta](./facturar-una-venta)
 - [Cobrar una factura](./cobrar-una-factura)
+- [Recibos, saldos a favor e imputaciones](./recibos)
+- [Reportes: deudores y antigüedad](../reportes/#deudores)

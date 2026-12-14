@@ -87,3 +87,20 @@ Siguientes:
 - [x] Cheques (cartera, depósito, rechazo)
 - [x] Transferir stock entre almacenes
 - [x] Configuración inicial: empresa, ARCA y usuarios
+
+Tanda 3 (uso diario):
+
+- [x] Dar de alta clientes; proveedores y su cuenta corriente
+- [x] Recibos, saldos a favor e imputaciones
+- [x] Recibir mercadería (remitos de compra y confirmación del depósito)
+- [x] Reportes: ventas, deudores, antigüedad, rentabilidad y valorización
+
+Pendientes:
+
+- [ ] Bancos y cuentas bancarias
+- [ ] Importar productos desde Excel
+- [ ] Lista de precios, marcas, rubros y campos personalizados
+- [ ] Lotes y vencimientos · Stock Inteligente
+- [ ] Abonos (facturación recurrente)
+- [ ] Retenciones y SICORE · Tarjetas y MercadoPago
+- [ ] Roles, permisos y aprobaciones del dueño
