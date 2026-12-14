@@ -44,7 +44,7 @@ El cobro se registra igual, pero queda asentado también en la orden, que es la 
   ![Listado de recibos](/capturas/ventas/recibos-lista.png)
 - La factura pasa a **Pagada** o a **Parcialmente Pagada** si quedó saldo.
 - Si la factura era a cuenta corriente, el cobro **descuenta la deuda** de la cuenta del cliente.
-- El dinero ingresa en la caja o cuenta bancaria elegida. Los cheques van a la cartera de **Banco de cheques**.
+- El dinero ingresa en la caja o cuenta bancaria elegida. Los cheques van a la cartera de **Banco de Cheques**: ver [Cheques: cartera, depósito y rechazo](/finanzas/cheques).
 
 ## Corregir un cobro mal cargado
 

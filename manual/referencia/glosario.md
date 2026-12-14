@@ -12,6 +12,9 @@
 **CAE**
 : Código de Autorización Electrónico. Lo otorga ARCA al aprobar una factura electrónica y tiene fecha de vencimiento.
 
+**Cheque en cartera**
+: Cheque recibido que todavía tenés: no se depositó, endosó ni devolvió. Ver [Cheques](/finanzas/cheques).
+
 **Cierre de caja**
 : Resumen de los ingresos y egresos de una caja desde el cierre anterior. Lo que entra en un cierre ya no se puede anular.
 

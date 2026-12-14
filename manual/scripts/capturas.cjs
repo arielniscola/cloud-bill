@@ -55,6 +55,18 @@ async function pickListbox(page, label, optionText) {
   await clickText(page, optionText, '[role="option"]');
 }
 
+/** Abre el menú «Acción» de la fila del Banco de Cheques con ese número de cheque. */
+async function openChequeMenuIn(page, numero) {
+  const ok = await page.evaluate((numero) => {
+    const row = [...document.querySelectorAll('tbody tr')].find((tr) => tr.innerText.includes(numero));
+    const btn = row && [...row.querySelectorAll('button')].find((b) => b.innerText.trim().startsWith('Acción'));
+    if (btn) btn.click();
+    return !!btn;
+  }, numero);
+  if (!ok) throw new Error(`No encontré el cheque ${numero}`);
+  await sleep(500);
+}
+
 /** Escribe en un input reemplazando lo que tenía. */
 async function typeInto(page, selector, text) {
   await page.click(selector, { clickCount: 3 });
@@ -120,6 +132,7 @@ async function main() {
 
 
 
+  const openChequeMenu = (numero) => openChequeMenuIn(page, numero);
   const go = async (route, height = 900) => {
     await page.setViewport({ width: 1440, height });
     await page.goto(WEB + route, { waitUntil: 'networkidle2' });
@@ -266,6 +279,49 @@ async function main() {
     'stock/movimientos-transferencia': async () => {
       await go('/stock/movements');
       await shot('stock/movimientos-transferencia');
+    },
+    'finanzas/cheque-cobro': async () => {
+      await go(`/invoices/${ccConSaldo.id}`, 1050);
+      await clickText(page, 'Registrar cobro');
+      await sleep(800);
+      await clickText(page, 'Cheque', '[role="dialog"] button');
+      await sleep(400);
+      await page.type('[role="dialog"] input[placeholder="Banco"]', '0007');
+      await page.type('[role="dialog"] input[placeholder="Suc."]', '0285');
+      await page.type('[role="dialog"] input[placeholder="N° cheque"]', '00045902');
+      await page.evaluate(() => {
+        const input = document.querySelector('[role="dialog"] input[type="date"]');
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        const d = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+        set.call(input, d);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await sleep(400);
+      await shot('finanzas/cheque-cobro', { modal: true });
+    },
+    'finanzas/cheques-cartera': async () => { await go('/banco-cheques', 1000); await shot('finanzas/cheques-cartera'); },
+    'finanzas/cheque-depositar': async () => {
+      const [cuenta] = list(await api('/banks'));
+      await go('/banco-cheques', 1000);
+      await openChequeMenu('0007-0285-00045871');
+      await clickText(page, 'Marcar como depositado');
+      await sleep(600);
+      await pickListbox(page, 'Cuenta bancaria', `${cuenta.name} — ${cuenta.bank}`);
+      await sleep(300);
+      await shot('finanzas/cheque-depositar', { modal: true });
+    },
+    'finanzas/cheque-rechazar': async () => {
+      await go('/banco-cheques', 1000);
+      await openChequeMenu('0007-0285-00045871');
+      await clickText(page, 'Marcar como rechazado');
+      await sleep(600);
+      await shot('finanzas/cheque-rechazar', { modal: true });
+    },
+    'finanzas/banco-rechazo': async () => {
+      const [cuenta] = list(await api('/banks'));
+      await go(`/banks/${cuenta.id}`);
+      await shot('finanzas/banco-rechazo');
     },
     'config/empresa': async () => {
       await go('/settings', 1250);

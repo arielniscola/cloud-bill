@@ -413,6 +413,57 @@ async function seedEquipo() {
   console.log('Usuarios, puntos de venta y depósito cargados.');
 }
 
+// ── Etapa 5: cheques de cobranzas ───────────────────────────────────────────
+// Ventas a cuenta corriente cobradas con cheque: dos quedan en cartera (una
+// vencida), una se deposita y se acredita y otra se deposita y se rechaza.
+async function seedCheques() {
+  // Ventas mayoristas que salen del depósito (el salón tiene stock reservado).
+  const warehouse = list(await api('GET', '/warehouses')).find((w) => w.name === 'Depósito');
+  const [banco] = list(await api('GET', '/banks'));
+  const prod = {};
+  for (const p of list(await api('GET', '/products?limit=100'))) prod[p.sku] = p;
+  const customer = async (name) => list(await api('GET', `/customers?search=${encodeURIComponent(name)}`))[0];
+  const almacen = await customer('DON PEPE');
+  const bar = await customer('BAR EL FARO');
+  const line = (sku, quantity) => ({
+    productId: prod[sku].id, quantity, unitPrice: Number(prod[sku].price), discountPct: 0, taxRate: Number(prod[sku].taxRate),
+  });
+
+  const cobrarConCheque = async (cliente, items, cheque) => {
+    const inv = await api('POST', '/invoices', {
+      type: 'FACTURA_A', customerId: cliente.id, saleCondition: 'CUENTA_CORRIENTE', paymentTerms: 'Cuenta corriente',
+      currency: 'ARS', stockBehavior: 'DISCOUNT', warehouseId: warehouse.id, items: items.map(([sku, q]) => line(sku, q)),
+    });
+    await api('PATCH', `/invoices/${inv.id}/status`, { status: 'ISSUED' });
+    // La respuesta trae el recibo fuera de `data`: se pide con fetch directo.
+    const res = await fetch(`${API}/invoices/${inv.id}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ amount: Number(inv.total), paymentMethod: 'CHECK', ...cheque }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(`Cobro con cheque → ${res.status} ${JSON.stringify(json).slice(0, 300)}`);
+    return json.recibo;
+  };
+
+  await cobrarConCheque(almacen, [['ALM-001', 12], ['BEB-002', 24]],
+    { bank: 'Banco Galicia', reference: '0007-0285-00045871', checkDueDate: isoDays(25) });
+  await cobrarConCheque(bar, [['BEB-001', 12], ['BEB-002', 24]],
+    { bank: 'Banco Nación', reference: '0011-0320-00918244', checkDueDate: isoDays(-3) });
+  const acreditado = await cobrarConCheque(bar, [['LIM-002', 12], ['BEB-002', 12]],
+    { bank: 'Banco Nación', reference: '0011-0320-00918190', checkDueDate: isoDays(-12) });
+  const rechazado = await cobrarConCheque(almacen, [['ALM-001', 12], ['LIM-002', 12], ['BEB-002', 12]],
+    { bank: 'Banco de Córdoba', reference: '0020-0901-00310077', checkDueDate: isoDays(-6) });
+
+  if (banco) {
+    await api('POST', `/banks/${banco.id}/deposit-check/${acreditado.id}`);
+    await api('PATCH', `/recibos/${acreditado.id}/check-status`, { checkStatus: 'CLEARED' });
+    await api('POST', `/banks/${banco.id}/deposit-check/${rechazado.id}`);
+    await api('PATCH', `/recibos/${rechazado.id}/check-status`, { checkStatus: 'BOUNCED', bounceMode: 'INTERNAL_NOTE' });
+  }
+  console.log('Cheques de cobranzas cargados.');
+}
+
 const round2 = (n) => Math.round(n * 100) / 100;
 const isoDays = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const list = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items)) || []);
@@ -429,6 +480,8 @@ async function main() {
   else console.log('Etapa 3 (NC, remitos, presupuestos y pedidos) ya cargada.');
   if (!(await has('/pdv'))) await seedEquipo();
   else console.log('Etapa 4 (usuarios, puntos de venta y depósito) ya cargada.');
+  if (!(await has('/recibos/checks/list?limit=1'))) await seedCheques();
+  else console.log('Etapa 5 (cheques) ya cargada.');
 
   // Bases cargadas con una versión anterior del seed: la cuenta bancaria sin saldo inicial.
   for (const b of list(await api('GET', '/banks'))) {

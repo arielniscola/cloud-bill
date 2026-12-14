@@ -61,6 +61,7 @@ export default defineConfig({
         text: 'Finanzas',
         items: [
           { text: 'Movimientos y cierre de caja', link: '/finanzas/caja' },
+          { text: 'Cheques: cartera, depósito y rechazo', link: '/finanzas/cheques' },
           { text: 'Sacar el libro IVA', link: '/fiscal/libro-iva' },
         ],
       },

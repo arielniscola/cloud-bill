@@ -84,6 +84,6 @@ Siguientes:
 - [x] Emitir una nota de crédito
 - [x] Remitos de venta y entrega de mercadería
 - [x] Presupuestos y órdenes de pedido
-- [ ] Cheques (cartera, depósito, rechazo)
+- [x] Cheques (cartera, depósito, rechazo)
 - [x] Transferir stock entre almacenes
 - [x] Configuración inicial: empresa, ARCA y usuarios
