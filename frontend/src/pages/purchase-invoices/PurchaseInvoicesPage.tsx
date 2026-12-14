@@ -404,7 +404,7 @@ export default function PurchaseInvoicesPage() {
         title="Ver detalle e historia">
         <Eye className="w-4 h-4" />
       </button>
-      <button
+      {!inv.type.startsWith('NOTA_') && <button
         disabled={fullyReceived}
         onClick={(e) => { e.stopPropagation(); if (!fullyReceived) handleGenerateRemito(inv); }}
         className={`w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors ${
@@ -416,7 +416,7 @@ export default function PurchaseInvoicesPage() {
           ? 'Mercadería ya recibida por completo en remitos de compra'
           : 'Registrar mercadería (remito de compra)'}>
         <PackagePlus className="w-4 h-4" />
-      </button>
+      </button>}
       {canModify(inv) && (
         <button
           onClick={(e) => { e.stopPropagation(); setToDelete(inv); }}

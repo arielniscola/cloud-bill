@@ -17,7 +17,7 @@ export function confirmLogoutWithPendingSales(): boolean {
   return window.confirm(
     `Quedan ${pending} venta${pending === 1 ? '' : 's'} sin subir al servidor.\n\n` +
       'No se pierden: quedan guardadas en esta computadora y suben cuando ' +
-      'vuelva la conexion. Pero hasta entonces solo existen aca.\n\n' +
-      '¿Cerrar sesion igual?'
+      'vuelva la conexión. Pero hasta entonces solo existen acá.\n\n' +
+      '¿Cerrar sesión igual?'
   );
 }

@@ -663,7 +663,7 @@ export function AddPurchaseInvoiceModal({
   // Se muestra en la columna de totales para no obligar a buscar el error.
   const missing: string[] = [];
   if (standalone && !supplierId)  missing.push('Elegí el proveedor');
-  if (!form.number.trim())        missing.push('Cargá el número de factura');
+  if (!form.number.trim())        missing.push(isNote ? 'Cargá el número del comprobante' : 'Cargá el número de factura');
   if (!(form.amount > 0))         missing.push('El total tiene que ser mayor a cero');
 
   const buildPayload = (): CreatePurchaseInvoiceDTO => ({
@@ -847,7 +847,7 @@ export function AddPurchaseInvoiceModal({
             </button>
           )}
           <h2 className={`flex-1 font-bold text-slate-900 dark:text-white ${isPage ? 'text-xl' : 'text-base'}`}>
-            {existing ? 'Editar factura de compra' : 'Nueva factura de compra'}
+            {`${existing ? 'Editar' : 'Nueva'} ${form.type.startsWith('NOTA_CREDITO') ? 'nota de crédito de compra' : form.type.startsWith('NOTA_DEBITO') ? 'nota de débito de compra' : 'factura de compra'}`}
           </h2>
           {isDraftMode && isDirty && (
             <span className="text-xs text-slate-500 dark:text-slate-400">Borrador guardado · se restaura si salís</span>
@@ -1362,7 +1362,7 @@ export function AddPurchaseInvoiceModal({
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={attemptClose} disabled={isLoading}>Cancelar</Button>
               <Button className="flex-[2]" onClick={handleSaveClick} isLoading={isLoading || checkingCosts} disabled={!isValid}>
-                {existing ? 'Guardar cambios' : 'Guardar factura'}
+                {existing ? 'Guardar cambios' : form.type.startsWith('NOTA_CREDITO') ? 'Guardar nota de crédito' : form.type.startsWith('NOTA_DEBITO') ? 'Guardar nota de débito' : 'Guardar factura'}
               </Button>
             </div>
             {isDraftMode && isDirty && (

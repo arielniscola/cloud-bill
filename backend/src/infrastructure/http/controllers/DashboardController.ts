@@ -145,11 +145,13 @@ export class DashboardController {
             AND date >= ${monthStart} AND date <= ${monthEnd}
         `,
 
-        // Pagos del mes — Órdenes de Pago EMITIDAS este mes
+        // Pagos del mes — Órdenes de Pago PAGADAS este mes (una EMITTED
+        // todavía no movió plata: queda fuera hasta que se paga). Neto de
+        // retenciones, igual que el gráfico: lo retenido no sale de caja.
         prisma.$queryRaw<{ total: any; count: bigint }[]>`
-          SELECT COALESCE(SUM(${ARS_AMOUNT}), 0) AS total, COUNT(*) AS count
+          SELECT COALESCE(SUM(${ARS('(amount - "retentionAmount")')}), 0) AS total, COUNT(*) AS count
           FROM "orden_pagos"
-          WHERE status = 'EMITTED'
+          WHERE status = 'PAID'
             AND "companyId" = ${companyId}
             ${fmFilter}
             AND date >= ${monthStart} AND date <= ${monthEnd}
@@ -256,7 +258,7 @@ export class DashboardController {
                  s.name AS "supplierName"
           FROM "orden_pagos" op
           LEFT JOIN "suppliers" s ON s.id = op."supplierId"
-          WHERE op.status = 'EMITTED'
+          WHERE op.status IN ('EMITTED', 'PAID')
             AND op."companyId" = ${companyId}
             ${fmOf('op')}
           ORDER BY op."createdAt" DESC
@@ -436,7 +438,7 @@ export class DashboardController {
         // retenido no sale de caja, queda como impuesto a depositar.
         prisma.$queryRaw<{ date: Date; amount: any }[]>`
           SELECT date, ${ARS('(amount - "retentionAmount")')} AS amount FROM "orden_pagos"
-          WHERE status = 'EMITTED'
+          WHERE status = 'PAID'
             AND "companyId" = ${companyId}
             ${fmFilter}
             AND date >= ${months[0].start} AND date <= ${months[11].end}

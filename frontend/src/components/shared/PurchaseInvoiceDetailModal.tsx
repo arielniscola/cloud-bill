@@ -320,8 +320,8 @@ export function PurchaseInvoiceDetailBody({ invoice, onGenerateRemito, className
         }
       />
 
-      {/* CTA — registrar mercadería */}
-      {onGenerateRemito && (
+      {/* CTA — registrar mercadería (no aplica a notas de crédito o débito) */}
+      {onGenerateRemito && !invoice.type.startsWith('NOTA_') && (
         fullyReceived ? (
           <div className="w-full flex items-center justify-center gap-2 px-4 py-2.5
             rounded-xl text-sm font-medium

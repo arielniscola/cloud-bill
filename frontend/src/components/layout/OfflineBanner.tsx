@@ -19,12 +19,12 @@ const STALE_MINUTES = 24 * 60;
 
 function formatAge(minutes: number | null): string {
   if (minutes === null) return 'sin datos guardados';
-  if (minutes < 1) return 'actualizados recien';
+  if (minutes < 1) return 'actualizados recién';
   if (minutes < 60) return `actualizados hace ${minutes} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `actualizados hace ${hours} h`;
   const days = Math.floor(hours / 24);
-  return `actualizados hace ${days} ${days === 1 ? 'dia' : 'dias'}`;
+  return `actualizados hace ${days} ${days === 1 ? 'día' : 'días'}`;
 }
 
 /**
@@ -49,9 +49,9 @@ export default function OfflineBanner() {
       <div className="z-50 flex w-full items-center gap-3 bg-amber-500 px-4 py-2 text-sm text-white">
         <WifiOff className="h-4 w-4 flex-shrink-0" />
         <span className="min-w-0">
-          <strong>Sin conexion.</strong> Estas viendo datos{' '}
+          <strong>Sin conexión.</strong> Estás viendo datos{' '}
           {formatAge(cacheAgeMinutes)}. Los precios y el stock pueden haber
-          cambiado. No se puede facturar en ARCA hasta recuperar la conexion.
+          cambiado. No se puede facturar en ARCA hasta recuperar la conexión.
           {pendingSales > 0 && <PendingLink count={pendingSales} />}
         </span>
         <button
@@ -90,7 +90,7 @@ export default function OfflineBanner() {
     <div className="z-50 flex w-full items-center gap-3 bg-slate-700 px-4 py-2 text-sm text-white">
       <AlertTriangle className="h-4 w-4 flex-shrink-0" />
       <span className="min-w-0">
-        Los datos para trabajar sin conexion estan {formatAge(cacheAgeMinutes)}.
+        Los datos para trabajar sin conexión están {formatAge(cacheAgeMinutes)}.
       </span>
     </div>
   );

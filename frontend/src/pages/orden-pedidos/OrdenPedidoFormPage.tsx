@@ -1021,7 +1021,7 @@ export default function OrdenPedidoFormPage() {
     // Sin conexion no se puede editar una venta ya guardada en el servidor:
     // no la tenemos y no hay forma de resolver el conflicto despues.
     if (isOffline() && isEditing) {
-      toast.error('Sin conexion no se pueden editar ordenes ya guardadas');
+      toast.error('Sin conexión no se pueden editar órdenes ya guardadas');
       return;
     }
 

@@ -1040,7 +1040,7 @@ export default function InvoiceDetailPage() {
         onClose={() => setShowCancelDialog(false)}
         onConfirm={handleCancel}
         title="Cancelar factura"
-        message="¿Estás seguro de que deseas cancelar esta factura? Esta acción revertirá los movimientos de stock y cuenta corriente asociados."
+        message="¿Seguro que querés cancelar esta factura? Esta acción revertirá los movimientos de stock y cuenta corriente asociados."
         confirmText="Cancelar factura"
         isLoading={isCanceling}
       />
@@ -1058,7 +1058,7 @@ export default function InvoiceDetailPage() {
         onClose={() => setShowIssueDialog(false)}
         onConfirm={handleIssue}
         title="Emitir factura"
-        message="¿Confirmás que deseas emitir esta factura? Al emitirla se generan los movimientos de stock y cuenta corriente, y ya no podrás editar los ítems."
+        message="¿Confirmás que querés emitir esta factura? Al emitirla se generan los movimientos de stock y cuenta corriente, y ya no podrás editar los ítems."
         confirmText="Emitir"
         variant="info"
         isLoading={isUpdating}
@@ -1068,7 +1068,7 @@ export default function InvoiceDetailPage() {
         onClose={() => setShowEmitDialog(false)}
         onConfirm={handleEmitArca}
         title="Emitir ante ARCA"
-        message="¿Confirmás que deseas emitir esta factura ante ARCA (AFIP)? Se obtendrá el CAE y la factura pasará a estado Emitida."
+        message="¿Confirmás que querés emitir esta factura ante ARCA? Se obtiene el CAE y la factura queda Autorizada."
         confirmText="Emitir ante ARCA"
         variant="info"
         isLoading={isEmitting}
@@ -1094,7 +1094,7 @@ export default function InvoiceDetailPage() {
         onClose={() => setCancelReciboId(null)}
         onConfirm={handleCancelRecibo}
         title="Cancelar recibo"
-        message="¿Estás seguro de que deseas cancelar este recibo? Se revertirá el movimiento de cuenta corriente y el estado de la factura se actualizará."
+        message="¿Seguro que querés cancelar este recibo? Se revertirá el movimiento de cuenta corriente y el estado de la factura se actualizará."
         confirmText="Cancelar recibo"
         isLoading={isCancellingRecibo}
       />

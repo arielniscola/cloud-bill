@@ -61,7 +61,7 @@ export default function PurchaseInvoiceDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Factura de compra ${invoice.number}`}
+        title={`${invoice.type.startsWith('NOTA_CREDITO') ? 'Nota de crédito de compra' : invoice.type.startsWith('NOTA_DEBITO') ? 'Nota de débito de compra' : 'Factura de compra'} ${invoice.number}`}
         subtitle={invoice.supplier?.name}
         backTo="/purchase-invoices"
         actions={canWritePurchases && (
