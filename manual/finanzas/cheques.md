@@ -74,7 +74,7 @@ Si el cliente te da el mismo cheque para presentarlo de nuevo, usá **Acción �
 - **Endosar a un proveedor**: se hace desde la orden de pago, con **Pagar con cheques**. Ver [Pagar a un proveedor](/compras/orden-de-pago).
 - **Egresar de cartera**: para cualquier otra salida (por ejemplo, cambio en una financiera), usá el botón **Egresar de cartera**, elegí el cheque y el motivo. Queda registrado quién y cuándo, en la pestaña **Egresos de cartera**.
 
-Los cheques que no vienen de un cobro (por ejemplo, uno que te dieron por otra operación) se cargan con **Ingreso** y se ven en **Ingresos manuales**.
+Los cheques que no vienen de un cobro (por ejemplo, uno que te dieron por otra operación) se cargan con **Ingreso** y se ven en **Ingresos manuales**. Funcionan igual: con **Marcar depositado** elegís la cuenta bancaria y el importe se acredita; si después se rechaza, se debita. Un cheque recibido no se puede marcar como acreditado sin depositarlo antes.
 
 ## Errores comunes
 

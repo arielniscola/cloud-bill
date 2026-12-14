@@ -18,7 +18,7 @@ Si tenés más de un lugar con mercadería (el salón de ventas y un depósito, 
 1. Andá a **Catálogo → Transferencias**, o hacé clic en **Transferir** desde **Catálogo → Inventario**.
 2. En **Producto**, buscá por SKU, nombre o marca y elegilo.
 3. En **Ruta de transferencia**, elegí el **Origen** y el **Destino**. Debajo del origen ves cuántas unidades hay **disponibles** ahí.
-4. En **Detalle**, escribí la **Cantidad a transferir** y, si querés, el **Motivo** (por ejemplo, «Reposición de góndola»). El motivo queda en los movimientos y sirve para entender la transferencia después.
+4. En **Detalle**, escribí la **Cantidad a transferir** (acepta decimales, para productos por kilo o por litro) y, si querés, el **Motivo** (por ejemplo, «Reposición de góndola»). El motivo queda en los movimientos y sirve para entender la transferencia después.
 5. Si el producto lleva lotes, elegí de qué lote sale. Si no elegís, se mueve el que vence primero.
 6. Revisá el resumen (origen → destino y producto) y hacé clic en **Realizar transferencia**.
 
@@ -38,11 +38,14 @@ Si tenés más de un lugar con mercadería (el salón de ventas y un depósito, 
 **«El origen y destino deben ser diferentes»**
 : Elegiste el mismo almacén en los dos lados.
 
-**«Stock insuficiente · disponibles: N unidades»** debajo de la cantidad
-: Querés mover más de lo **disponible** en el origen. Lo disponible ya descuenta lo reservado para ventas pendientes de entrega: si transferís igual, esas entregas pueden quedarse sin mercadería en el origen. Bajá la cantidad salvo que sepas que la reserva se va a entregar desde el destino.
+**«Stock insuficiente · disponibles: N»** debajo de la cantidad
+: Querés mover más de lo **disponible** en el origen, y el botón **Realizar transferencia** queda deshabilitado. Lo disponible ya descuenta lo reservado para ventas pendientes de entrega: esa mercadería no se puede transferir.
+
+**«Stock disponible insuficiente para "…" en el origen: disponible N (M reservado para entregas pendientes)…»**
+: Lo mismo, si alguien reservó mercadería mientras cargabas la transferencia. Bajá la cantidad, o entregá primero el pedido reservado.
 
 **«Stock insuficiente para "…". Disponible: N, Solicitado: M»**
-: En el origen no hay tantas unidades, ni contando lo reservado. La transferencia no se hace.
+: En el origen no hay tantas unidades. La transferencia no se hace.
 
 **No veo el menú Transferencias**
 : Tu plan permite un solo almacén. Hablá con tu proveedor del sistema.
